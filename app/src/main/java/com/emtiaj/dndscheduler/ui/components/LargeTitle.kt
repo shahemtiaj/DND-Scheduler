@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,7 +66,7 @@ fun LargeTitleList(
     Box(modifier.fillMaxSize().background(AppTheme.ext.groupedBackground)) {
         LazyColumn(
             state = state,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("screen-list"),
             contentPadding = PaddingValues(
                 top = status.calculateTopPadding() + if (onBack != null) 48.dp else 8.dp,
                 bottom = contentPadding.calculateBottomPadding() + 24.dp,
@@ -118,11 +119,12 @@ fun LargeTitleList(
 
 /** Round tonal icon button used in title rows ("+", "…"). */
 @Composable
-fun CircleIconButton(icon: ImageVector, contentDescription: String?, onClick: () -> Unit, filled: Boolean = false) {
+fun CircleIconButton(icon: ImageVector, contentDescription: String?, onClick: () -> Unit, filled: Boolean = false, tag: String? = null) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape)
+        Modifier.size(40.dp).clip(CircleShape)
             .background(if (filled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f))
-            .clickable(onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription, tint = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))

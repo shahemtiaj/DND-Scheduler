@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_dnd_other">DND চালু আছে</string>
+    <string name="dnd_on_title">ডু নট ডিস্টার্ব চালু আছে</string>
+    <string name="dnd_on_outside">অ্যাপের বাইরে থেকে চালু করা হয়েছে</string>
+    <string name="action_turn_off">বন্ধ করুন</string>
+    <string name="action_plus_1h">+১ ঘণ্টা</string>
+    <string name="paused_until_x">%1$s পর্যন্ত থামানো</string>
+    <string name="x_paused">%1$s থামানো আছে</string>
+    <string name="allow_access">অনুমতি দিন</string>
+    <string name="needs_access_hero">ফোন সাইলেন্ট করতে অ্যাপটার ডু নট ডিস্টার্ব-এর অনুমতি লাগবে।</string>
+    <string name="ends_in_x">আর %1$s বাকি</string>
+
+    <string name="access_dialog_text">অনুমতি না দিলে অ্যান্ড্রয়েড অ্যাপটাকে DND চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>
+
+    <string name="snack_quiet_for">%1$s সাইলেন্ট · %2$s পর্যন্ত</string>
+    <string name="snack_quiet_until_off">আপনি বন্ধ না করা পর্যন্ত সাইলেন্ট</string>
+    <string name="snack_quiet_until_alarm">%1$s-এর অ্যালার্ম পর্যন্ত সাইলেন্ট</string>
+    <string name="snack_extended">%1$s পর্যন্ত বাড়ানো হলো</string>
+    <string name="snack_dnd_off">ডু নট ডিস্টার্ব বন্ধ হয়েছে</string>
+    <string name="snack_resumed">শিডিউল আবার চালু হলো</string>
+    <string name="snack_skipping">%1$s বাদ যাবে · %2$s</string>
+    <string name="snack_nothing_to_skip">সামনের এক সপ্তাহে বাদ দেওয়ার মতো কিছু নেই</string>
+    <string name="skip_needs_master">আগে স্বয়ংক্রিয় শিডিউল চালু করুন</string>
+    <string name="skip_needs_enabled">আগে শিডিউলটা চালু করুন</string>
+
+    <string name="more_options">আরও অপশন</string>
+    <string name="edit">এডিট করুন</string>
+    <string name="coming_up">সামনে যা আছে</string>
+    <string name="coming_up_empty">সামনের ২৪ ঘণ্টায় কিছু নেই</string>
+    <string name="day_today">আজ</string>
+    <string name="day_tomorrow">কাল</string>
+    <string name="now_label">এখন</string>
+
+    <string name="whats_new_title">৩.০-তে নতুন যা আছে</string>
+    <string name="wn1_title">বাটন এখন সবসময় কাজ করে</string>
+    <string name="wn1_text">কুইক সেটিংস থেকে DND চালু থাকলেও কুইক ফোকাস আর “এখনই বন্ধ করুন” ঠিকঠাক কাজ করে।</string>
+    <string name="wn2_title">৪টা নতুন উইজেট</string>
+    <string name="wn2_text">পরের নামাজ, সপ্তাহের শিডিউল, এক চাপে DND আর ফোকাসের হিসাব।</string>
+    <string name="wn3_title">আরও সহজ হোম স্ক্রিন</string>
+    <string name="wn3_text">আজ সামনে কী আছে এক নজরে দেখুন, আর প্রতিটা চাপের পর ছোট একটা মেসেজ আর আনডু পাবেন।</string>
+    <string name="wn4_title">সব জেলা</string>
+    <string name="wn4_text">নামাজের সময় সাইলেন্ট-এ এখন বাংলাদেশের ৬৪টা জেলাই আছে।</string>
+    <string name="wn5_title">এডিট করা আরও সহজ</string>
+    <string name="wn5_text">টাইম হুইল আপনার বাছাই করা সময় ধরে রাখে, আর হ্যাপটিকস সুইচ এখন সত্যিই কাজ করে।</string>
+    <string name="got_it">বুঝেছি</string>
+
+    <string name="widget_prayer_label">পরের নামাজ</string>
+    <string name="widget_prayer_desc">কাউন্টডাউনসহ পরের নামাজের সময়</string>
+    <string name="widget_prayer_in">আর %1$s</string>
+    <string name="widget_prayer_quiet_at">%1$s থেকে সাইলেন্ট</string>
+    <string name="widget_prayer_quiet_now">এখন নামাজের জন্য সাইলেন্ট</string>
+    <string name="widget_prayer_off">নামাজের সময় সাইলেন্ট বন্ধ · চালু করতে চাপুন</string>
+    <string name="widget_week_label">সপ্তাহের শিডিউল</string>
+    <string name="widget_week_desc">সামনের ৭ দিনের সাইলেন্ট সময়</string>
+    <string name="widget_toggle_label">এক চাপে DND</string>
+    <string name="widget_toggle_desc">চাপলে সাইলেন্ট, আবার চাপলে বন্ধ</string>
+    <string name="widget_stats_label">ফোকাসের হিসাব</string>
+    <string name="widget_stats_desc">আজকের সাইলেন্ট সময় আর টানা কতদিন</string>
+    <string name="widget_stats_today">আজ</string>
+    <string name="widget_no_schedules">এই সপ্তাহে কোনো সাইলেন্ট সময় নেই</string>
+</resources>

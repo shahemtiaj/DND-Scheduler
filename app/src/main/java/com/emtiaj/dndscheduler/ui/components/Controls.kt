@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -145,28 +147,45 @@ fun WheelPicker(
     itemHeight: Dp = 40.dp,
     visible: Int = 5,
     width: Dp = 64.dp,
+    tag: String? = null,
 ) {
     val haptic = LocalHapticFeedback.current
     val count = if (cyclic) items.size * 400 else items.size
     val base = if (cyclic) items.size * 200 else 0
     val state = rememberLazyListState(initialFirstVisibleItemIndex = base + selectedIndex)
+    val latestSelected = remember { androidx.compose.runtime.mutableIntStateOf(selectedIndex) }
     val fling = rememberSnapFlingBehavior(state)
     val itemPx = with(LocalDensity.current) { itemHeight.toPx() }
     val centre by remember {
         derivedStateOf { state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > itemPx / 2) 1 else 0 }
     }
+    // The callback changes on every recomposition (it closes over the other wheels' values),
+    // so always call the latest one. v2 kept the first one, which made the minute wheel
+    // jump back after turning the hour wheel.
+    val latestOnSelected by rememberUpdatedState(onSelected)
     LaunchedEffect(state) {
         snapshotFlow { centre }.distinctUntilChanged().collect { haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.isScrollInProgress to centre }.collect { (scrolling, c) ->
-            if (!scrolling) onSelected(c.mod(items.size))
+            if (!scrolling) {
+                val idx = c.mod(items.size)
+                if (idx != latestSelected.value) latestOnSelected(idx)
+            }
+        }
+    }
+    // Follow changes made from outside (for example picking a template while the wheel is open).
+    LaunchedEffect(selectedIndex, items.size) {
+        latestSelected.value = selectedIndex
+        if (!state.isScrollInProgress && centre.mod(items.size) != selectedIndex) {
+            val target = if (cyclic) centre - centre.mod(items.size) + selectedIndex else selectedIndex
+            state.scrollToItem(target.coerceIn(0, count - 1))
         }
     }
     LazyColumn(
         state = state,
         flingBehavior = fling,
-        modifier = modifier.width(width).height(itemHeight * visible),
+        modifier = modifier.width(width).height(itemHeight * visible).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         contentPadding = PaddingValues(vertical = itemHeight * (visible / 2)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -209,22 +228,22 @@ fun WheelTimePicker(
         )
         Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             if (is24h) {
-                WheelPicker((0..23).map { digits("%02d".format(it)) }, hour, { onChange(it, minute) })
+                WheelPicker((0..23).map { digits("%02d".format(it)) }, hour, { onChange(it, minute) }, tag = "wheel-hour")
             } else {
                 val h12 = if (hour % 12 == 0) 12 else hour % 12
                 WheelPicker((1..12).map { digits(it.toString()) }, h12 - 1, { idx ->
                     val newH12 = idx + 1
                     val pm = hour >= 12
                     onChange((newH12 % 12) + if (pm) 12 else 0, minute)
-                })
+                }, tag = "wheel-hour")
             }
             Text(":", fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            WheelPicker((0..59).map { digits("%02d".format(it)) }, minute, { onChange(hour, it) })
+            WheelPicker((0..59).map { digits("%02d".format(it)) }, minute, { onChange(hour, it) }, tag = "wheel-minute")
             if (!is24h) {
                 WheelPicker(listOf(amPm.first, amPm.second), if (hour >= 12) 1 else 0, { idx ->
                     val base = hour % 12
                     onChange(base + if (idx == 1) 12 else 0, minute)
-                }, cyclic = false, width = 72.dp)
+                }, cyclic = false, width = 72.dp, tag = "wheel-ampm")
             }
         }
     }

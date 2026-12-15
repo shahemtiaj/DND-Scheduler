@@ -254,7 +254,8 @@ private fun CityDialog(selected: String, bangla: Boolean, onDismiss: () -> Unit,
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(if (bangla) c.nameBn else c.name, style = MaterialTheme.typography.bodyLarge)
-                                Text(c.country, style = MaterialTheme.typography.labelSmall, color = AppTheme.ext.textSecondary)
+                                Text(java.util.Locale("", c.country).getDisplayCountry(java.util.Locale(if (bangla) "bn" else "en")),
+                                    style = MaterialTheme.typography.labelSmall, color = AppTheme.ext.textSecondary)
                             }
                             if (c.id == selected) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
                         }

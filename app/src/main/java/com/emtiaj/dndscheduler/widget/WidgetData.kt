@@ -7,12 +7,10 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.SweepGradient
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.updateAll
 import com.emtiaj.dndscheduler.R
-import com.emtiaj.dndscheduler.data.Prefs
-import com.emtiaj.dndscheduler.engine.DndController
-import com.emtiaj.dndscheduler.engine.FocusEngine
-import com.emtiaj.dndscheduler.engine.FocusPlanner
+import com.emtiaj.dndscheduler.engine.FocusStatus
 import com.emtiaj.dndscheduler.engine.QuietSource
 import com.emtiaj.dndscheduler.engine.QuietWindow
 import com.emtiaj.dndscheduler.ui.util.TimeFormat
@@ -24,55 +22,72 @@ import java.time.ZoneId
 data class WidgetData(
     val isOn: Boolean,
     val isQuick: Boolean,
-    val title: String,          // "Sleep" / "Quick Focus" / "Focus off"
-    val subtitle: String,       // "until 7:00 AM" / "Next: Work · 9:00 AM"
+    val title: String,          // "Sleep" / "Quick Focus" / "Focus is off"
+    val subtitle: String,       // "Until 7:00 AM" / "Next: Work · 9:00 AM"
     val todayWindows: List<QuietWindow>,
     val upcoming: List<QuietWindow>,
     val hasAccess: Boolean,
     val masterEnabled: Boolean,
+    val status: FocusStatus,
 ) {
     companion object {
         suspend fun load(context: Context): WidgetData {
-            val now = Instant.now()
-            val windows = FocusEngine.timeline(context, now)
-            val state = FocusPlanner.stateAt(windows, now)
-                ?.takeIf { Prefs.get(context).overrideUntil <= now.toEpochMilli() || it.primary.source == QuietSource.QUICK }
-            val next = FocusPlanner.nextWindow(windows, now)
+            val st = FocusStatus.load(context)
+            val now = st.now
             val zone = ZoneId.systemDefault()
             val dayStart = LocalDate.now(zone).atStartOfDay(zone).toInstant()
             val dayEnd = dayStart.plusSeconds(86_400)
-            val today = windows.filter { it.end.isAfter(dayStart) && it.start.isBefore(dayEnd) }
-            val quickLabel = context.getString(R.string.quick_focus)
+            val today = st.windows.filter { it.end.isAfter(dayStart) && it.start.isBefore(dayEnd) }
+            val state = st.state
+            val next = st.next
             val title = when {
-                state == null -> context.getString(R.string.state_off)
-                state.primary.source == QuietSource.QUICK -> quickLabel
-                else -> state.primary.label
+                state != null && state.primary.source == QuietSource.QUICK -> context.getString(R.string.quick_focus)
+                state != null -> state.primary.label
+                st.systemDndOn -> context.getString(R.string.dnd_on_title)
+                else -> context.getString(R.string.state_off)
             }
             val subtitle = when {
                 state != null -> state.until?.let { context.getString(R.string.until_x, TimeFormat.time(context, it)) }
                     ?: context.getString(R.string.until_off)
+                st.systemDndOn -> context.getString(R.string.dnd_on_outside)
+                st.pausedUntil != null -> context.getString(R.string.paused_until_x, TimeFormat.time(context, st.pausedUntil))
                 next != null -> context.getString(R.string.next_x_at_y, next.label, TimeFormat.time(context, next.start))
                 else -> context.getString(R.string.nothing_planned)
             }
             return WidgetData(
-                isOn = state != null,
-                isQuick = state?.primary?.source == QuietSource.QUICK,
+                isOn = st.anyQuiet,
+                isQuick = st.isQuick,
                 title = title,
                 subtitle = subtitle,
                 todayWindows = today,
-                upcoming = windows.filter { it.end.isAfter(now) && it.source != QuietSource.QUICK }.take(4),
-                hasAccess = DndController(context).hasAccess,
-                masterEnabled = Prefs.get(context).current.masterEnabled,
+                upcoming = st.windows.filter { it.end.isAfter(now) && it.source != QuietSource.QUICK }
+                    .filterNot { st.isPaused && now in it }.take(4),
+                hasAccess = st.hasAccess,
+                masterEnabled = st.masterEnabled,
+                status = st,
             )
         }
     }
 }
 
 object WidgetSync {
+    private val all: List<() -> GlanceAppWidget> = listOf(
+        { QuickFocusWidget() }, { StatusWidget() }, { TodayWidget() },
+        { PrayerWidget() }, { WeekWidget() }, { ToggleWidget() }, { StatsWidget() },
+    )
+
     suspend fun updateAll(context: Context) {
-        runCatching { QuickFocusWidget().updateAll(context) }
+        all.forEach { make -> runCatching { make().updateAll(context) } }
+        WidgetTicker.schedule(context)
+    }
+
+    /** Only the widgets whose text depends on the clock (countdowns, stats). */
+    suspend fun updateTimeBased(context: Context) {
+        runCatching { PrayerWidget().updateAll(context) }
+        runCatching { StatsWidget().updateAll(context) }
         runCatching { StatusWidget().updateAll(context) }
-        runCatching { TodayWidget().updateAll(context) }
+        runCatching { WeekWidget().updateAll(context) }
+        WidgetTicker.schedule(context)
     }
 }
 

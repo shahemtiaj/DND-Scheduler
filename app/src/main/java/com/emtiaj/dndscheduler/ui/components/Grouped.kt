@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -142,9 +143,10 @@ fun ListRow(
 }
 
 @Composable
-fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
+fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true, tag: String? = null) {
     val haptic = LocalHapticFeedback.current
     Switch(
+        modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
         checked = checked,
         onCheckedChange = { haptic.performHapticFeedback(HapticFeedbackType.ToggleOn); onCheckedChange(it) },
         enabled = enabled,

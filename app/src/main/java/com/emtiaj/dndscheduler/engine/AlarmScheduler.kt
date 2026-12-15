@@ -45,7 +45,12 @@ object AlarmScheduler {
 
     fun ensureSafetyNet(context: Context) {
         val req = PeriodicWorkRequestBuilder<SafetyWorker>(15, TimeUnit.MINUTES).build()
-        WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork("focus-safety-net", ExistingPeriodicWorkPolicy.KEEP, req)
+        try {
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork("focus-safety-net", ExistingPeriodicWorkPolicy.KEEP, req)
+        } catch (e: IllegalStateException) {
+            // WorkManager not ready (only happens in tests or a broken install); alarms still run.
+            Log.w("AlarmScheduler", "Safety net not scheduled", e)
+        }
     }
 }

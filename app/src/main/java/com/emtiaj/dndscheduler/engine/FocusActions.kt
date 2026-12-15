@@ -1,26 +1,35 @@
 package com.emtiaj.dndscheduler.engine
 
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.content.Context
 import androidx.core.content.getSystemService
 import com.emtiaj.dndscheduler.data.DndDatabase
 import com.emtiaj.dndscheduler.data.Prefs
+import com.emtiaj.dndscheduler.model.DndUsage
 import com.emtiaj.dndscheduler.model.FocusMode
 import java.time.Instant
 
-/** User actions shared by the app, widgets, notification buttons and the Quick Settings tile. */
+/**
+ * User actions shared by the app, widgets, notification buttons and the Quick Settings tile.
+ *
+ * A tap is a clear instruction, so these always win: starting Quick Focus takes
+ * over DND even if it was already on from somewhere else, and "turn off" turns
+ * the phone's DND off no matter who switched it on. (Before 3.0 both could look
+ * like they did nothing when DND had been turned on outside the app.)
+ */
 object FocusActions {
 
-    /** Start Quick Focus. [minutes] null = until turned off. */
-    suspend fun startQuick(context: Context, minutes: Int?, mode: FocusMode? = null) {
+    /** Start Quick Focus. [minutes] null = until turned off. Returns false without DND access. */
+    suspend fun startQuick(context: Context, minutes: Int?, mode: FocusMode? = null): Boolean {
         val prefs = Prefs.get(context)
         val now = Instant.now()
         val m = mode ?: prefs.current.quickDefaultMode
         prefs.overrideUntil = 0
-        // Starting a new focus restarts the session so it is logged as Quick Focus.
         prefs.setQuick(QuickFocus(now, minutes?.let { now.plusSeconds(it * 60L) }, m))
-        takeOverIfManagedBySchedule(prefs)
+        takeOver(context, prefs)
         FocusEngine.reconcile(context, "quick-start")
+        return DndController(context).hasAccess
     }
 
     /** Quiet until the user's next alarm clock. Returns false if no alarm is set. */
@@ -30,7 +39,7 @@ object FocusActions {
         val now = Instant.now()
         prefs.overrideUntil = 0
         prefs.setQuick(QuickFocus(now, Instant.ofEpochMilli(next), mode ?: prefs.current.quickDefaultMode))
-        takeOverIfManagedBySchedule(prefs)
+        takeOver(context, prefs)
         FocusEngine.reconcile(context, "quick-alarm")
         return true
     }
@@ -48,22 +57,58 @@ object FocusActions {
         FocusEngine.reconcile(context, "quick-stop")
     }
 
-    /** "Turn off now": ends Quick Focus, or pauses the running schedule until it would end. */
-    suspend fun endNow(context: Context) {
+    /**
+     * "Turn off now": ends Quick Focus, or pauses the running schedule until it
+     * would end, and in every case makes sure the phone's DND is really off.
+     * Returns when the pause ends (null if nothing was paused).
+     */
+    suspend fun endNow(context: Context): Instant? {
         val prefs = Prefs.get(context)
-        if (prefs.current.quick != null) { stopQuick(context); return }
-        val st = FocusPlanner.stateAt(FocusEngine.timeline(context), Instant.now()) ?: return
-        prefs.overrideUntil = (st.until ?: Instant.now().plusSeconds(3600)).toEpochMilli()
+        var pausedUntil: Instant? = null
+        if (prefs.current.quick != null) {
+            prefs.setQuick(null)
+        }
+        // If a schedule or prayer window is still running underneath, pause it until it ends.
+        val st = FocusPlanner.stateAt(FocusEngine.timeline(context), Instant.now())
+        if (st != null && st.primary.source != QuietSource.QUICK) {
+            val until = st.until ?: Instant.now().plusSeconds(3600)
+            prefs.overrideUntil = until.toEpochMilli()
+            pausedUntil = until
+        }
         FocusEngine.reconcile(context, "end-now")
+        // DND that the app doesn't own (Quick Settings, another app) is switched off too.
+        val dnd = DndController(context)
+        if (dnd.hasAccess && dnd.isDndOn) {
+            prefs.managedFilter = 0
+            dnd.turnOff()
+        }
+        return pausedUntil
     }
 
-    /** Skip the next (or current) occurrence of a schedule. */
-    suspend fun skipNext(context: Context, scheduleId: Long) {
+    /** Undo for "turn off now": lets the paused schedule switch DND back on. */
+    suspend fun resume(context: Context) {
+        Prefs.get(context).overrideUntil = 0
+        FocusEngine.reconcile(context, "resume")
+    }
+
+    /** Toggle used by the 1×1 widget and the tile: quiet → off, off → Quick Focus. */
+    suspend fun toggle(context: Context): Boolean {
+        val status = FocusStatus.load(context)
+        return if (status.anyQuiet) {
+            endNow(context); false
+        } else {
+            startQuick(context, Prefs.get(context).current.tileMinutes); true
+        }
+    }
+
+    /** Skip the next (or current) occurrence of a schedule. Returns the skipped window, if any. */
+    suspend fun skipNext(context: Context, scheduleId: Long): QuietWindow? {
         val now = Instant.now()
         val windows = FocusEngine.timeline(context, now).filter { it.scheduleId == scheduleId && it.end.isAfter(now) }
-        val target = windows.minByOrNull { it.start } ?: return
+        val target = windows.minByOrNull { it.start } ?: return null
         DndDatabase.get(context).dndDao().setSkipUntil(scheduleId, target.end.toEpochMilli())
         FocusEngine.reconcile(context, "skip")
+        return target
     }
 
     suspend fun clearSkip(context: Context, scheduleId: Long) {
@@ -80,10 +125,21 @@ object FocusActions {
         context.getSystemService<AlarmManager>()?.nextAlarmClock?.triggerTime
             ?.takeIf { it > System.currentTimeMillis() }
 
-    /** If a schedule currently owns DND, let the new Quick Focus own it instead (keeps stats honest). */
-    private fun takeOverIfManagedBySchedule(prefs: Prefs) {
-        if (prefs.managedFilter != 0 && prefs.sessionKind != com.emtiaj.dndscheduler.model.DndUsage.KIND_QUICK) {
-            prefs.sessionKind = com.emtiaj.dndscheduler.model.DndUsage.KIND_QUICK
+    /**
+     * Makes the app the owner of DND before a Quick Focus starts:
+     * - if a schedule owns it, the session is relabelled as Quick Focus (keeps stats honest);
+     * - if DND was turned on outside the app, the app adopts it so "End" can turn it off later.
+     */
+    private fun takeOver(context: Context, prefs: Prefs) {
+        val dnd = DndController(context)
+        if (!dnd.hasAccess) return
+        val current = dnd.currentFilter
+        if (prefs.managedFilter == 0 && current > NotificationManager.INTERRUPTION_FILTER_ALL) {
+            prefs.managedFilter = current
+            prefs.sessionStart = System.currentTimeMillis()
+        }
+        if (prefs.managedFilter != 0) {
+            prefs.sessionKind = DndUsage.KIND_QUICK
             prefs.sessionLabel = "Quick Focus"
         }
     }

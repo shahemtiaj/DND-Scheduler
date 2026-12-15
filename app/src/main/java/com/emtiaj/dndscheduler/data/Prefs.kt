@@ -27,6 +27,8 @@ data class AppSettings(
     val tileMinutes: Int = 60,
     val prayer: PrayerConfig = PrayerConfig(),
     val quick: QuickFocus? = null,
+    /** Last "What's new" version the user has seen (0 = none yet). */
+    val seenVersion: Int = 0,
 )
 
 /**
@@ -42,7 +44,22 @@ class Prefs private constructor(context: Context) {
 
     init { sp.registerOnSharedPreferenceChangeListener(listener) }
 
-    val current: AppSettings get() = _settings.value
+    /**
+     * Always read straight from SharedPreferences.
+     *
+     * v2 returned the cached flow value here. That cache is refreshed by a listener
+     * that Android runs on the main thread a moment *after* a background write, so
+     * the engine (which runs in the background) often saw the old value: tapping a
+     * Quick Focus tile saved it, but the engine still thought it was off and never
+     * switched DND on. Reading the preferences directly is always up to date.
+     */
+    val current: AppSettings get() = read()
+
+    /** Pushes a change to the UI straight away instead of waiting for the listener. */
+    private inline fun write(commit: Boolean = false, block: SharedPreferences.Editor.() -> Unit) {
+        sp.edit(commit = commit, action = block)
+        _settings.value = read()
+    }
 
     private fun read(): AppSettings = AppSettings(
         masterEnabled = sp.getBoolean(K_MASTER, true),
@@ -70,18 +87,20 @@ class Prefs private constructor(context: Context) {
             until = sp.getLong(K_Q_UNTIL, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
             mode = FocusMode.fromId(sp.getInt(K_Q_MODE, 1)),
         ) else null,
+        seenVersion = sp.getInt(K_SEEN_VERSION, 0),
     )
 
-    fun setMaster(v: Boolean) = sp.edit { putBoolean(K_MASTER, v) }
-    fun setOnboardingDone() = sp.edit { putBoolean(K_ONBOARDING, true) }
-    fun setTheme(v: ThemeMode) = sp.edit { putInt(K_THEME, v.ordinal) }
-    fun setDynamic(v: Boolean) = sp.edit { putBoolean(K_DYNAMIC, v) }
-    fun setHaptics(v: Boolean) = sp.edit { putBoolean(K_HAPTICS, v) }
-    fun setNotify(v: Boolean) = sp.edit { putBoolean(K_NOTIFY, v) }
-    fun setQuickDefaultMode(v: FocusMode) = sp.edit { putInt(K_QUICK_DEFAULT_MODE, v.id) }
-    fun setTileMinutes(v: Int) = sp.edit { putInt(K_TILE_MINUTES, v) }
+    fun setMaster(v: Boolean) = write { putBoolean(K_MASTER, v) }
+    fun setOnboardingDone() = write { putBoolean(K_ONBOARDING, true) }
+    fun setTheme(v: ThemeMode) = write { putInt(K_THEME, v.ordinal) }
+    fun setDynamic(v: Boolean) = write { putBoolean(K_DYNAMIC, v) }
+    fun setHaptics(v: Boolean) = write { putBoolean(K_HAPTICS, v) }
+    fun setNotify(v: Boolean) = write { putBoolean(K_NOTIFY, v) }
+    fun setQuickDefaultMode(v: FocusMode) = write { putInt(K_QUICK_DEFAULT_MODE, v.id) }
+    fun setTileMinutes(v: Int) = write { putInt(K_TILE_MINUTES, v) }
+    fun setSeenVersion(v: Int) = write { putInt(K_SEEN_VERSION, v) }
 
-    fun setPrayer(c: PrayerConfig) = sp.edit {
+    fun setPrayer(c: PrayerConfig) = write {
         putBoolean(K_PR_ENABLED, c.enabled)
         putString(K_PR_CITY, c.cityId)
         putInt(K_PR_METHOD, c.method.ordinal)
@@ -93,7 +112,7 @@ class Prefs private constructor(context: Context) {
         putInt(K_PR_MODE, c.mode.id)
     }
 
-    fun setQuick(q: QuickFocus?) = sp.edit(commit = true) {
+    fun setQuick(q: QuickFocus?) = write(commit = true) {
         if (q == null) {
             putBoolean(K_Q_ACTIVE, false)
         } else {
@@ -153,8 +172,13 @@ class Prefs private constructor(context: Context) {
         private const val K_SESSION_KIND = "v2_session_kind"
         private const val K_OVERRIDE_UNTIL = "v2_override_until"
         private const val K_LAST_ACTIVE_KEY = "v2_last_active_key"
+        private const val K_SEEN_VERSION = "v3_seen_version"
 
         @Volatile private var instance: Prefs? = null
+
+        /** Tests only: each Robolectric test gets a new app, so forget the old one. */
+        @androidx.annotation.VisibleForTesting
+        fun resetForTests() { instance = null }
         fun get(context: Context): Prefs = instance ?: synchronized(this) {
             instance ?: Prefs(context).also { instance = it }
         }

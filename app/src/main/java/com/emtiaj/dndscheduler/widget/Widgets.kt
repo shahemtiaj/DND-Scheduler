@@ -47,16 +47,16 @@ import com.emtiaj.dndscheduler.ui.util.TimeFormat
 import java.time.Instant
 
 // ---------- shared look ----------
-private val TextPrimary = ColorProvider(day = Color(0xFF0E1526), night = Color(0xFFEEF2FA))
-private val TextSecondary = ColorProvider(day = Color(0xFF5B6478), night = Color(0xFF96A0B8))
-private val TextOnAccent = ColorProvider(day = Color.White, night = Color.White)
-private val Accent = ColorProvider(day = Color(0xFF1D5BD6), night = Color(0xFF8DB6FF))
+internal val TextPrimary = ColorProvider(day = Color(0xFF0E1526), night = Color(0xFFEEF2FA))
+internal val TextSecondary = ColorProvider(day = Color(0xFF5B6478), night = Color(0xFF96A0B8))
+internal val TextOnAccent = ColorProvider(day = Color.White, night = Color.White)
+internal val Accent = ColorProvider(day = Color(0xFF1D5BD6), night = Color(0xFF8DB6FF))
 
-private fun isNight(context: Context) =
+internal fun isNight(context: Context) =
     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 @Composable
-private fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
+internal fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
     Box(
         modifier = modifier.height(40.dp)
             .background(ImageProvider(if (primary) R.drawable.wbg_primary else R.drawable.wbg_chip)),
@@ -67,7 +67,7 @@ private fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
 }
 
 @Composable
-private fun NoAccess() {
+internal fun NoAccess() {
     val ctx = LocalContext.current
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp)
@@ -271,6 +271,14 @@ class ExtendCallback : ActionCallback {
 }
 
 class EndCallback : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         FocusActions.endNow(context)
+    }
+}
+
+/** One-tap toggle: quiet → off, off → Quick Focus for the tile length. */
+class ToggleCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        FocusActions.toggle(context)
+    }
 }

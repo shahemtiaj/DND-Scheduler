@@ -16,8 +16,7 @@ import com.emtiaj.dndscheduler.engine.DndController
 import com.emtiaj.dndscheduler.engine.FocusActions
 import com.emtiaj.dndscheduler.engine.FocusEngine
 import com.emtiaj.dndscheduler.engine.FocusPlanner
-import com.emtiaj.dndscheduler.engine.FocusState
-import com.emtiaj.dndscheduler.engine.QuietSource
+import com.emtiaj.dndscheduler.engine.FocusStatus
 import com.emtiaj.dndscheduler.engine.QuietWindow
 import com.emtiaj.dndscheduler.model.DndSchedule
 import com.emtiaj.dndscheduler.model.DndUsage
@@ -43,14 +42,8 @@ data class Permissions(
     val battery: Boolean = true,
 )
 
-data class TimelineUi(
-    val now: Instant = Instant.now(),
-    val windows: List<QuietWindow> = emptyList(),
-    val state: FocusState? = null,
-    val next: QuietWindow? = null,
-    val pausedByUser: Boolean = false,
-    val systemDndOn: Boolean = false,
-)
+/** The UI's view of [FocusStatus]. Kept as its own name so screens read naturally. */
+typealias TimelineUi = FocusStatus
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val ctx: Context get() = getApplication()
@@ -73,22 +66,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val timeline: StateFlow<TimelineUi> = combine(schedules, settings, tick) { _, _, t -> t }
-        .mapLatest {
-            withContext(Dispatchers.Default) {
-                val now = Instant.now()
-                val ws = FocusEngine.timeline(ctx, now)
-                val raw = FocusPlanner.stateAt(ws, now)
-                val paused = raw != null && raw.primary.source != QuietSource.QUICK && prefs.overrideUntil > now.toEpochMilli()
-                TimelineUi(
-                    now = now,
-                    windows = ws,
-                    state = if (paused) null else raw,
-                    next = FocusPlanner.nextWindow(ws, now),
-                    pausedByUser = paused,
-                    systemDndOn = DndController(ctx).isDndOn,
-                )
-            }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, TimelineUi())
+        .mapLatest { withContext(Dispatchers.Default) { FocusStatus.load(ctx) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, FocusStatus())
 
     private val filterReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -105,7 +84,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         viewModelScope.launch {
-            while (true) { delay(30_000); tick.value++ }
+            // Refresh at the top of every minute so countdowns stay right.
+            while (true) {
+                delay(60_000 - System.currentTimeMillis() % 60_000 + 200)
+                tick.value++
+            }
         }
         refreshPermissions()
     }
@@ -128,60 +111,81 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    /** Runs a change, then re-plans so the phone matches right away. */
-    private fun act(reason: String, block: suspend () -> Unit) {
+    /** Runs a change in the background, re-plans, then refreshes the UI. [done] runs on the main thread. */
+    private fun <T> launchAction(reason: String?, block: suspend () -> T, done: ((T) -> Unit)? = null) {
         viewModelScope.launch(Dispatchers.Default) {
-            block()
-            FocusEngine.reconcile(ctx, reason)
+            val r = block()
+            if (reason != null) FocusEngine.reconcile(ctx, reason)
             tick.value++
+            if (done != null) withContext(Dispatchers.Main) { done(r) }
         }
     }
 
-    fun saveSchedule(s: DndSchedule) = act("save") {
+    fun saveSchedule(s: DndSchedule) = launchAction("save", {
         if (s.id == 0L) db.dndDao().insert(s) else db.dndDao().update(s.copy(skipUntil = 0))
-    }
+    })
 
-    fun setEnabled(id: Long, enabled: Boolean) = act("toggle") { db.dndDao().setEnabled(id, enabled) }
+    fun setEnabled(id: Long, enabled: Boolean) = launchAction("toggle", { db.dndDao().setEnabled(id, enabled) })
 
     /** Soft delete so the snackbar can undo it. */
-    fun delete(id: Long) = act("delete") { db.dndDao().setDeleted(id, true) }
-    fun undoDelete(id: Long) = act("undo") { db.dndDao().setDeleted(id, false) }
+    fun delete(id: Long) = launchAction("delete", { db.dndDao().setDeleted(id, true) })
+    fun undoDelete(id: Long) = launchAction("undo", { db.dndDao().setDeleted(id, false) })
     fun purgeDeleted() = viewModelScope.launch(Dispatchers.Default) { db.dndDao().purgeDeleted() }
 
-    fun duplicate(s: DndSchedule, copyName: String) = act("duplicate") {
+    fun duplicate(s: DndSchedule, copyName: String) = launchAction("duplicate", {
         db.dndDao().insert(s.copy(id = 0, name = copyName, skipUntil = 0))
-    }
+    })
 
-    fun skipNext(id: Long) = viewModelScope.launch(Dispatchers.Default) { FocusActions.skipNext(ctx, id); tick.value++ }
-    fun clearSkip(id: Long) = viewModelScope.launch(Dispatchers.Default) { FocusActions.clearSkip(ctx, id); tick.value++ }
-    fun setMaster(v: Boolean) = viewModelScope.launch(Dispatchers.Default) { FocusActions.setMaster(ctx, v); tick.value++ }
+    fun skipNext(id: Long, done: (QuietWindow?) -> Unit = {}) = launchAction(null, { FocusActions.skipNext(ctx, id) }, done)
+    fun clearSkip(id: Long) = launchAction(null, { FocusActions.clearSkip(ctx, id) })
+    fun setMaster(v: Boolean) = launchAction(null, { FocusActions.setMaster(ctx, v) })
 
-    fun startQuick(minutes: Int?, mode: FocusMode? = null) =
-        viewModelScope.launch(Dispatchers.Default) { FocusActions.startQuick(ctx, minutes, mode); tick.value++ }
+    fun startQuick(minutes: Int?, mode: FocusMode? = null, done: (Instant?) -> Unit = {}) =
+        launchAction(null, { FocusActions.startQuick(ctx, minutes, mode); prefs.current.quick?.until }, done)
 
-    fun startUntilAlarm(onNoAlarm: () -> Unit) = viewModelScope.launch(Dispatchers.Default) {
-        if (!FocusActions.startUntilAlarm(ctx)) withContext(Dispatchers.Main) { onNoAlarm() }
-        tick.value++
-    }
+    fun startUntilAlarm(done: (Instant?) -> Unit) = launchAction(null, {
+        if (FocusActions.startUntilAlarm(ctx)) prefs.current.quick?.until else null
+    }, done)
 
-    fun extendQuick(minutes: Int) = viewModelScope.launch(Dispatchers.Default) { FocusActions.extendQuick(ctx, minutes); tick.value++ }
-    fun endNow() = viewModelScope.launch(Dispatchers.Default) { FocusActions.endNow(ctx); tick.value++ }
-    fun resumeAfterPause() = act("resume") { prefs.overrideUntil = 0 }
+    fun extendQuick(minutes: Int, done: (Instant?) -> Unit = {}) =
+        launchAction(null, { FocusActions.extendQuick(ctx, minutes); prefs.current.quick?.until }, done)
+
+    /** Returns (via [done]) the moment a paused schedule would end, or null. */
+    fun endNow(done: (Instant?) -> Unit = {}) = launchAction(null, { FocusActions.endNow(ctx) }, done)
+    fun resumeAfterPause() = launchAction(null, { FocusActions.resume(ctx) })
 
     fun nextAlarm(): Long? = FocusActions.nextAlarm(ctx)
 
     fun clearHistory() = viewModelScope.launch(Dispatchers.Default) { db.usageDao().clear() }
 
-    // settings passthroughs
-    fun updatePrayer(cfg: com.emtiaj.dndscheduler.engine.PrayerConfig) = act("prayer") { prefs.setPrayer(cfg) }
+    // ---- settings ----
+    // Saved straight away on the calling (main) thread so fast taps never read a stale value,
+    // then the engine re-plans in the background.
+    fun updatePrayer(cfg: com.emtiaj.dndscheduler.engine.PrayerConfig) {
+        prefs.setPrayer(cfg)
+        launchAction("prayer", {})
+    }
     fun setTheme(v: com.emtiaj.dndscheduler.data.ThemeMode) = prefs.setTheme(v)
     fun setDynamic(v: Boolean) = prefs.setDynamic(v)
     fun setHaptics(v: Boolean) = prefs.setHaptics(v)
     fun setNotify(v: Boolean) = prefs.setNotify(v)
     fun setQuickDefaultMode(v: FocusMode) = prefs.setQuickDefaultMode(v)
-    fun setTileMinutes(v: Int) = prefs.setTileMinutes(v)
-    fun finishOnboarding() = act("onboarding") { prefs.setOnboardingDone() }
+    fun setTileMinutes(v: Int) {
+        prefs.setTileMinutes(v)
+        launchAction("tile", {})
+    }
+    fun finishOnboarding() {
+        prefs.setOnboardingDone()
+        prefs.setSeenVersion(WHATS_NEW_VERSION)
+        launchAction("onboarding", {})
+    }
+    fun markWhatsNewSeen() = prefs.setSeenVersion(WHATS_NEW_VERSION)
 
     fun conflicts(candidate: DndSchedule): List<DndSchedule> =
         FocusPlanner.conflictsWith(candidate, schedules.value, ZoneId.systemDefault(), Instant.now())
+
+    companion object {
+        /** Bump when there is something new to show in the "What's new" sheet. */
+        const val WHATS_NEW_VERSION = 3
+    }
 }

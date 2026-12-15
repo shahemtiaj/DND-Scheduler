@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text added in 3.0 -->
+<resources>
+    <!-- Home: status card -->
+    <string name="state_dnd_other">DND is on</string>
+    <string name="dnd_on_title">Do Not Disturb is on</string>
+    <string name="dnd_on_outside">Turned on outside this app</string>
+    <string name="action_turn_off">Turn off</string>
+    <string name="action_plus_1h">+1 hour</string>
+    <string name="paused_until_x">Paused until %1$s</string>
+    <string name="x_paused">%1$s paused</string>
+    <string name="allow_access">Allow access</string>
+    <string name="needs_access_hero">Allow Do Not Disturb access so the app can quiet your phone.</string>
+    <string name="ends_in_x">Ends in %1$s</string>
+
+    <!-- Home: access dialog -->
+    <string name="access_dialog_text">Without this, Android won\'t let the app switch Do Not Disturb on or off, so nothing would happen when you tap. On the next screen, find “DND Scheduler” and turn it on.</string>
+
+    <!-- Home: confirmations -->
+    <string name="snack_quiet_for">Quiet for %1$s · until %2$s</string>
+    <string name="snack_quiet_until_off">Quiet until you turn it off</string>
+    <string name="snack_quiet_until_alarm">Quiet until your alarm at %1$s</string>
+    <string name="snack_extended">Extended until %1$s</string>
+    <string name="snack_dnd_off">Do Not Disturb is off</string>
+    <string name="snack_resumed">Schedule is back on</string>
+    <string name="snack_skipping">Skipping %1$s · %2$s</string>
+    <string name="snack_nothing_to_skip">Nothing to skip in the coming week</string>
+    <string name="skip_needs_master">Turn on Automatic schedules first</string>
+    <string name="skip_needs_enabled">Turn this schedule on first</string>
+
+    <!-- Home: schedule card + coming up -->
+    <string name="more_options">More options</string>
+    <string name="edit">Edit</string>
+    <string name="coming_up">Coming up</string>
+    <string name="coming_up_empty">Nothing in the next 24 hours</string>
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="now_label">Now</string>
+
+    <!-- What's new -->
+    <string name="whats_new_title">What\'s new in 3.0</string>
+    <string name="wn1_title">Buttons that always work</string>
+    <string name="wn1_text">Quick Focus and Turn off now work even when DND was switched on from Quick Settings.</string>
+    <string name="wn2_title">4 new widgets</string>
+    <string name="wn2_text">Next prayer, Week schedule, One-tap DND and Focus stats.</string>
+    <string name="wn3_title">A clearer home screen</string>
+    <string name="wn3_text">See what\'s coming up today, and get a short message with Undo after every tap.</string>
+    <string name="wn4_title">Every district</string>
+    <string name="wn4_text">Salah Silence now covers all 64 districts of Bangladesh.</string>
+    <string name="wn5_title">Smoother editing</string>
+    <string name="wn5_text">The time wheels keep what you pick, and the Haptics switch really works now.</string>
+    <string name="got_it">Got it</string>
+
+    <!-- New widgets -->
+    <string name="widget_prayer_label">Next prayer</string>
+    <string name="widget_prayer_desc">The next prayer time with a countdown</string>
+    <string name="widget_prayer_in">in %1$s</string>
+    <string name="widget_prayer_quiet_at">Quiet from %1$s</string>
+    <string name="widget_prayer_quiet_now">Quiet for prayer now</string>
+    <string name="widget_prayer_off">Salah Silence is off · tap to set up</string>
+    <string name="widget_week_label">Week schedule</string>
+    <string name="widget_week_desc">Your quiet hours for the next 7 days</string>
+    <string name="widget_toggle_label">One-tap DND</string>
+    <string name="widget_toggle_desc">Tap to go quiet, tap again to turn it off</string>
+    <string name="widget_stats_label">Focus stats</string>
+    <string name="widget_stats_desc">Today\'s quiet time and your streak</string>
+    <string name="widget_stats_today">Today</string>
+    <string name="widget_no_schedules">No quiet time this week</string>
+</resources>
