@@ -1,0 +1,276 @@
+package com.emtiaj.dndscheduler.widget
+
+import android.content.Context
+import android.content.res.Configuration
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.color.ColorProvider
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import com.emtiaj.dndscheduler.MainActivity
+import com.emtiaj.dndscheduler.R
+import com.emtiaj.dndscheduler.engine.FocusActions
+import com.emtiaj.dndscheduler.ui.util.TimeFormat
+import java.time.Instant
+
+// ---------- shared look ----------
+private val TextPrimary = ColorProvider(day = Color(0xFF0E1526), night = Color(0xFFEEF2FA))
+private val TextSecondary = ColorProvider(day = Color(0xFF5B6478), night = Color(0xFF96A0B8))
+private val TextOnAccent = ColorProvider(day = Color.White, night = Color.White)
+private val Accent = ColorProvider(day = Color(0xFF1D5BD6), night = Color(0xFF8DB6FF))
+
+private fun isNight(context: Context) =
+    (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+@Composable
+private fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
+    Box(
+        modifier = modifier.height(40.dp)
+            .background(ImageProvider(if (primary) R.drawable.wbg_primary else R.drawable.wbg_chip)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = TextStyle(color = if (primary) TextOnAccent else TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+    }
+}
+
+@Composable
+private fun NoAccess() {
+    val ctx = LocalContext.current
+    Column(
+        modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp)
+            .clickable(actionStartActivity<MainActivity>()),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(28.dp))
+        Spacer(GlanceModifier.height(6.dp))
+        Text(ctx.getString(R.string.widget_needs_access), style = TextStyle(color = TextSecondary, fontSize = 12.sp))
+    }
+}
+
+// ---------- Quick Focus widget (class name kept from v1.0's Temporary DND widget) ----------
+class QuickFocusWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(DpSize(130.dp, 110.dp), DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val data = WidgetData.load(context)
+        provideContent { if (!data.hasAccess) NoAccess() else Content(data) }
+    }
+
+    @Composable
+    private fun Content(d: WidgetData) {
+        val ctx = LocalContext.current
+        val wide = LocalSize.current.width >= 240.dp
+        val tall = LocalSize.current.height >= 170.dp
+        Column(
+            modifier = GlanceModifier.fillMaxSize()
+                .background(ImageProvider(if (d.isOn) R.drawable.wbg_active else R.drawable.wbg_card))
+                .padding(14.dp),
+        ) {
+            Row(GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>()), verticalAlignment = Alignment.CenterVertically) {
+                Image(ImageProvider(if (d.isOn) R.drawable.ic_w_moon_light else R.drawable.ic_w_moon), null, GlanceModifier.size(22.dp))
+                Spacer(GlanceModifier.width(8.dp))
+                Column(GlanceModifier.defaultWeight()) {
+                    Text(if (d.isOn) d.title else ctx.getString(R.string.quick_focus),
+                        style = TextStyle(color = if (d.isOn) TextOnAccent else TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                    Text(if (d.isOn) d.subtitle else ctx.getString(R.string.widget_tap_to_quiet),
+                        style = TextStyle(color = if (d.isOn) ColorProvider(Color(0xCCFFFFFF), Color(0xCCFFFFFF)) else TextSecondary, fontSize = 12.sp), maxLines = 1)
+                }
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            if (d.isOn) {
+                Row(GlanceModifier.fillMaxWidth()) {
+                    if (d.isQuick && wide) {
+                        Chip(ctx.getString(R.string.action_plus_15), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<ExtendCallback>()))
+                        Spacer(GlanceModifier.width(8.dp))
+                    }
+                    Chip(ctx.getString(R.string.action_end), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<EndCallback>()))
+                }
+            } else {
+                val opts = if (wide) listOf(30, 60, 120, -1) else listOf(30, 60)
+                Row(GlanceModifier.fillMaxWidth()) {
+                    opts.forEachIndexed { i, m ->
+                        if (i > 0) Spacer(GlanceModifier.width(8.dp))
+                        Chip(
+                            label = if (m < 0) "∞" else TimeFormat.duration(ctx, m),
+                            primary = i == 0,
+                            modifier = GlanceModifier.defaultWeight().clickable(
+                                actionRunCallback<StartQuickCallback>(actionParametersOf(MinutesKey to m))
+                            ),
+                        )
+                    }
+                }
+                if (tall) {
+                    Spacer(GlanceModifier.height(8.dp))
+                    Chip(ctx.getString(R.string.until_next_alarm), false, GlanceModifier.fillMaxWidth().clickable(actionRunCallback<UntilAlarmCallback>()))
+                }
+            }
+        }
+    }
+}
+
+class TemporaryDndWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = QuickFocusWidget()
+}
+
+// ---------- Status widget with the 24h dial ----------
+class StatusWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 120.dp)))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val data = WidgetData.load(context)
+        val density = context.resources.displayMetrics.density
+        val bmp = DialRenderer.render(data.todayWindows, Instant.now(), (96 * density).toInt(), isNight(context), data.isOn)
+        provideContent {
+            if (!data.hasAccess) { NoAccess(); return@provideContent }
+            val ctx = LocalContext.current
+            val wide = LocalSize.current.width >= 240.dp
+            Box(
+                modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(12.dp)
+                    .clickable(actionStartActivity<MainActivity>()),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (wide) {
+                    Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        DialBox(bmp, data, 96)
+                        Spacer(GlanceModifier.width(14.dp))
+                        Column(GlanceModifier.defaultWeight()) {
+                            Text(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.state_off),
+                                style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+                            Text(data.title, style = TextStyle(color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                            Text(data.subtitle, style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 2)
+                        }
+                    }
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        DialBox(bmp, data, 78)
+                        Spacer(GlanceModifier.height(4.dp))
+                        Text(data.subtitle, style = TextStyle(color = TextSecondary, fontSize = 11.sp), maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun DialBox(bmp: android.graphics.Bitmap, d: WidgetData, sizeDp: Int) {
+        val ctx = LocalContext.current
+        Box(GlanceModifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
+            Image(ImageProvider(bmp), null, GlanceModifier.fillMaxSize())
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(if (sizeDp > 85) 20.dp else 16.dp))
+                Text(if (d.isOn) ctx.getString(R.string.state_on) else ctx.getString(R.string.state_off_short),
+                    style = TextStyle(color = TextPrimary, fontSize = if (sizeDp > 85) 13.sp else 11.sp, fontWeight = FontWeight.Bold))
+            }
+        }
+    }
+}
+
+class StatusWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = StatusWidget()
+}
+
+// ---------- Today / Up next widget ----------
+class TodayWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val data = WidgetData.load(context)
+        provideContent {
+            if (!data.hasAccess) { NoAccess(); return@provideContent }
+            val ctx = LocalContext.current
+            val tall = LocalSize.current.height >= 170.dp
+            Column(
+                GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp)
+                    .clickable(actionStartActivity<MainActivity>()),
+            ) {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(ctx.getString(R.string.widget_up_next), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        modifier = GlanceModifier.defaultWeight())
+                    Text(if (data.isOn) ctx.getString(R.string.state_on) else ctx.getString(R.string.state_off_short),
+                        style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+                }
+                Spacer(GlanceModifier.height(8.dp))
+                val items = data.upcoming.take(if (tall) 4 else 2)
+                if (items.isEmpty() || !data.masterEnabled) {
+                    Text(ctx.getString(if (data.masterEnabled) R.string.nothing_planned else R.string.schedules_paused),
+                        style = TextStyle(color = TextSecondary, fontSize = 13.sp))
+                }
+                items.forEach { w ->
+                    Row(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(GlanceModifier.width(4.dp).height(28.dp).background(ImageProvider(R.drawable.wbg_primary))) {}
+                        Spacer(GlanceModifier.width(10.dp))
+                        Column(GlanceModifier.defaultWeight()) {
+                            Text(w.label, style = TextStyle(color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                            Text("${TimeFormat.time(ctx, w.start)} – ${TimeFormat.time(ctx, w.end)}",
+                                style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TodayWidget()
+}
+
+// ---------- actions ----------
+val MinutesKey = ActionParameters.Key<Int>("minutes")
+
+class StartQuickCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val m = parameters[MinutesKey] ?: 30
+        FocusActions.startQuick(context, if (m < 0) null else m)
+    }
+}
+
+class UntilAlarmCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        if (!FocusActions.startUntilAlarm(context)) FocusActions.startQuick(context, 8 * 60)
+    }
+}
+
+class ExtendCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
+        FocusActions.extendQuick(context, 15)
+}
+
+class EndCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
+        FocusActions.endNow(context)
+}

@@ -1,0 +1,107 @@
+package com.emtiaj.dndscheduler
+
+import android.app.Application
+import android.app.NotificationManager
+import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.test.core.app.ApplicationProvider
+import com.emtiaj.dndscheduler.data.DndDatabase
+import com.emtiaj.dndscheduler.data.Prefs
+import com.emtiaj.dndscheduler.engine.PrayerConfig
+import com.emtiaj.dndscheduler.model.DndSchedule
+import com.emtiaj.dndscheduler.model.DndUsage
+import com.emtiaj.dndscheduler.model.FocusMode
+import com.emtiaj.dndscheduler.ui.MainViewModel
+import com.emtiaj.dndscheduler.ui.theme.DNDSchedulerTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Assume
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalTime
+
+/**
+ * Renders the main screens to PNGs for design review.
+ * Run: ./gradlew testDebugUnitTest --tests '*ScreenshotTest*' -Proborazzi.record=true
+ * Output: app/build/outputs/roborazzi/
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], application = Application::class, qualifiers = "w393dp-h852dp-xxhdpi")
+class ScreenshotTest {
+    @Before fun onlyWhenRecording() {
+        // Image renders are for design review; skip them in normal test runs.
+        Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")
+    }
+
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+
+    @Before fun seed() = runBlocking {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        shadowOf(nm).setNotificationPolicyAccessGranted(true)
+        val db = DndDatabase.get(ctx)
+        val dao = db.dndDao()
+        if (dao.getAll().isEmpty()) {
+            val now = LocalTime.now()
+            val h = now.hour
+            dao.insert(DndSchedule(name = "Sleep", startHour = 23, startMinute = 0, endHour = 6, endMinute = 30, mode = FocusMode.PRIORITY.id, icon = "moon", color = 1))
+            dao.insert(DndSchedule(name = "Office", startHour = (h + 23) % 24, startMinute = 0, endHour = (h + 2) % 24, endMinute = 30, days = DndSchedule.ALL_DAYS, mode = FocusMode.ALARMS.id, icon = "work", color = 0))
+            dao.insert(DndSchedule(name = "Study", startHour = 19, startMinute = 30, endHour = 21, endMinute = 0, days = "6,7,1,2,3", mode = FocusMode.ALARMS.id, icon = "book", color = 2, isEnabled = false))
+            dao.insert(DndSchedule(name = "Jumu'ah", startHour = 12, startMinute = 45, endHour = 14, endMinute = 0, days = "5", mode = FocusMode.SILENCE.id, icon = "mosque", color = 5))
+            val day = 86_400_000L
+            val t0 = System.currentTimeMillis()
+            for (d in 0..12) {
+                val start = t0 - d * day - 8 * 3_600_000L
+                val len = (4 + (d * 37) % 5) * 3_600_000L + (d % 3) * 1_200_000L
+                db.usageDao().insert(DndUsage(startTimeMillis = start, endTimeMillis = start + len, durationMillis = len, label = if (d % 2 == 0) "Sleep" else "Office", kind = DndUsage.KIND_SCHEDULE))
+                if (d % 3 == 0) db.usageDao().insert(DndUsage(startTimeMillis = start + len, endTimeMillis = start + len + 3_600_000L, durationMillis = 3_600_000L, label = "Quick Focus", kind = DndUsage.KIND_QUICK))
+                if (d % 2 == 1) db.usageDao().insert(DndUsage(startTimeMillis = start - 7_200_000L, endTimeMillis = start - 6_000_000L, durationMillis = 1_200_000L, label = "Asr", kind = DndUsage.KIND_PRAYER))
+            }
+        }
+        Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true))
+    }
+
+    private fun shoot(name: String, onboarding: Boolean = false, steps: () -> Unit = {}) {
+        val vm = MainViewModel(ctx as Application)
+        compose.setContent { DNDSchedulerTheme { AppRoot(vm, startOnboarding = onboarding) } }
+        Thread.sleep(1500); compose.waitForIdle()
+        steps()
+        Thread.sleep(800); compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+    }
+
+    @Test fun today() = shoot("01_today")
+    @Test @Config(qualifiers = "+night") fun todayDark() = shoot("02_today_dark")
+    @Test fun editor() = shoot("03_editor") { compose.onNodeWithContentDescription("New schedule").performClick() }
+    @Test fun insights() = shoot("04_insights") { compose.onNodeWithText("Insights").performClick() }
+    @Test fun settings() = shoot("05_settings") { compose.onNodeWithText("Settings").performClick() }
+    @Test fun prayer() = shoot("06_prayer") {
+        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("Salah Silence").performClick()
+    }
+    @Test fun todaySchedules() = shoot("10_today_schedules") {
+        compose.onRoot().performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + 100f, durationMillis = 400) }
+    }
+    @Test fun editorLower() = shoot("11_editor_lower") {
+        compose.onNodeWithContentDescription("New schedule").performClick(); compose.waitForIdle(); Thread.sleep(500)
+        compose.onNodeWithText("Sleep").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("Starts").performClick(); compose.waitForIdle()
+    }
+    @Test fun onboarding() = shoot("07_onboarding", onboarding = true)
+    @Test @Config(qualifiers = "+bn") fun todayBangla() = shoot("08_today_bn")
+    @Test @Config(qualifiers = "+night") fun insightsDark() = shoot("09_insights_dark") { compose.onNodeWithText("Insights").performClick() }
+}

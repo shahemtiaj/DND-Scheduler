@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">DND Scheduler</string>
+
+    <!-- Tabs -->
+    <string name="tab_today">Today</string>
+    <string name="tab_insights">Insights</string>
+    <string name="tab_settings">Settings</string>
+    <string name="today_title">Today</string>
+
+    <!-- State -->
+    <string name="state_on">On</string>
+    <string name="state_off">Focus is off</string>
+    <string name="state_off_short">Off</string>
+    <string name="state_quiet_now">Quiet now</string>
+    <string name="state_paused">Paused by you</string>
+    <string name="needs_access_short">Needs access</string>
+    <string name="next_up">Next up</string>
+    <string name="all_clear">All clear</string>
+    <string name="until_x">Until %1$s</string>
+    <string name="until_off">Until you turn it off</string>
+    <string name="next_x_at_y">Next: %1$s · %2$s</string>
+    <string name="next_x_at_y_in_z">%1$s at %2$s · in %3$s</string>
+    <string name="nothing_planned">Nothing planned</string>
+    <string name="nothing_planned_long">No quiet time planned. Add a schedule or start Quick Focus.</string>
+    <string name="resume_schedule">Resume schedule</string>
+
+    <!-- Quick Focus -->
+    <string name="quick_focus">Quick Focus</string>
+    <string name="quick_focus_on">Quick Focus is on</string>
+    <string name="until_alarm_short">Alarm</string>
+    <string name="until_alarm_caption">Until alarm</string>
+    <string name="until_off_short">No end</string>
+    <string name="until_next_alarm">Until next alarm</string>
+    <string name="custom">Custom</string>
+    <string name="custom_quick_title">Quiet for…</string>
+    <string name="no_alarm_set">No alarm is set on your phone.</string>
+    <string name="unit_h">h</string>
+    <string name="unit_m">m</string>
+    <string name="start">Start</string>
+
+    <!-- Actions -->
+    <string name="action_end">End</string>
+    <string name="action_plus_15">+15 min</string>
+    <string name="action_turn_off_now">Turn off now</string>
+    <string name="allow">Allow</string>
+    <string name="fix">Fix</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
+    <string name="undo">Undo</string>
+    <string name="delete">Delete</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="reset">Reset</string>
+    <string name="skip">Skip</string>
+    <string name="search">Search</string>
+    <string name="open_settings">Open settings</string>
+
+    <!-- Banners -->
+    <string name="banner_access_title">Allow Do Not Disturb access</string>
+    <string name="banner_access_text">Android needs your OK before this app can turn DND on and off. Find “DND Scheduler” in the list and switch it on.</string>
+    <string name="banner_exact_title">Make it start on the dot</string>
+    <string name="banner_exact_text">Allow “Alarms &amp; reminders” so schedules start exactly on time instead of a few minutes late.</string>
+
+    <!-- Schedules -->
+    <string name="schedules">Schedules</string>
+    <string name="auto_schedules">Automatic schedules</string>
+    <string name="auto_schedules_on">Running on their own</string>
+    <string name="schedules_paused">All schedules are paused</string>
+    <string name="schedule_hint">Long-press a schedule to skip it once or duplicate it. Swipe left to delete.</string>
+    <string name="deleted_x">“%1$s” deleted</string>
+    <string name="copy_of">%1$s copy</string>
+    <string name="skip_next">Skip next time</string>
+    <string name="dont_skip">Don’t skip</string>
+    <string name="skipping_next_tap_undo">Skipping the next one · tap to undo</string>
+    <string name="empty_title">No schedules yet</string>
+    <string name="empty_text">Pick a ready-made one below, or build your own.</string>
+    <string name="custom_schedule">Make my own</string>
+
+    <!-- Editor -->
+    <string name="new_schedule">New schedule</string>
+    <string name="edit_schedule">Edit schedule</string>
+    <string name="start_from_template">Start from a template</string>
+    <string name="name">Name</string>
+    <string name="name_hint">e.g. Sleep, Office, Class</string>
+    <string name="untitled_schedule">Quiet time</string>
+    <string name="time">Time</string>
+    <string name="starts">Starts</string>
+    <string name="ends">Ends</string>
+    <string name="ends_next_day">ends the next day</string>
+    <string name="repeat">Repeat</string>
+    <string name="pick_a_day">Pick at least one day.</string>
+    <string name="how_quiet">How quiet?</string>
+    <string name="icon_and_color">Icon &amp; colour</string>
+    <string name="overlaps_with">Overlaps with %1$s. That’s fine — the stricter level wins while both are on.</string>
+    <string name="delete_schedule">Delete schedule</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+
+    <string name="tpl_sleep">Sleep</string>
+    <string name="tpl_work">Work</string>
+    <string name="tpl_study">Study</string>
+    <string name="tpl_jumuah">Jumu’ah</string>
+    <string name="tpl_family">Family time</string>
+    <string name="tpl_gym">Workout</string>
+    <string name="tpl_meeting">Meeting</string>
+    <string name="tpl_movie">Movie night</string>
+
+    <!-- Modes -->
+    <string name="mode_priority">Priority only</string>
+    <string name="mode_alarms">Alarms only</string>
+    <string name="mode_silence">Total silence</string>
+    <string name="mode_priority_short">Priority</string>
+    <string name="mode_alarms_short">Alarms</string>
+    <string name="mode_silence_short">Silence</string>
+    <string name="mode_priority_desc">Calls and messages from people you’ve starred in your phone’s DND settings still get through. Alarms always ring.</string>
+    <string name="mode_alarms_desc">Everything is muted except alarms and media. Good for work and study.</string>
+    <string name="mode_silence_desc">Nothing makes a sound — not even alarms. Use with care.</string>
+
+    <!-- Days -->
+    <string name="days_every_day">Every day</string>
+    <string name="days_never">No days</string>
+    <string name="days_sun_thu">Sun – Thu</string>
+    <string name="days_weekdays">Mon – Fri</string>
+    <string name="days_fri_sat">Fri &amp; Sat</string>
+    <string name="days_weekend">Weekend</string>
+    <string-array name="days_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="days_letter">
+        <item>M</item><item>T</item><item>W</item><item>T</item><item>F</item><item>S</item><item>S</item>
+    </string-array>
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Durations -->
+    <string name="dur_h_m">%1$dh %2$dm</string>
+    <string name="dur_h">%1$dh</string>
+    <string name="dur_m">%1$dm</string>
+
+    <!-- Salah -->
+    <string name="salah_silence">Salah Silence</string>
+    <string name="salah_intro">Quiet your phone at every prayer time, worked out offline for your city.</string>
+    <string name="salah_sub_off">Auto-quiet at prayer times</string>
+    <string name="on_for_city">On · %1$s</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_jumuah">Jumu’ah</string>
+    <string name="location">Location</string>
+    <string name="city_hint">Times are calculated for this city</string>
+    <string name="choose_city">Choose your city</string>
+    <string name="todays_times">Today’s times</string>
+    <string name="sunrise_x">Sunrise %1$s</string>
+    <string name="times_disclaimer">Times may differ from your mosque by a few minutes.</string>
+    <string name="quiet_window">Quiet window</string>
+    <string name="start_after_adhan">Start after adhan</string>
+    <string name="at_adhan">At adhan</string>
+    <string name="stay_quiet_for">Stay quiet for</string>
+    <string name="jumuah_duration">Jumu’ah on Friday</string>
+    <string name="jumuah_footer">On Fridays, Dhuhr is replaced by a longer Jumu’ah window that starts at adhan time.</string>
+    <string name="calculation">Calculation</string>
+    <string name="calc_method">Method</string>
+    <string name="asr_method">Asr time</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="asr_standard">Shafi’i / Standard</string>
+    <string name="calc_footer">Bangladesh, India and Pakistan usually use Karachi with Hanafi Asr. Picking a city sets this for you.</string>
+    <string name="method_karachi">University of Islamic Sciences, Karachi</string>
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_isna">ISNA (North America)</string>
+    <string name="method_egypt">Egyptian General Authority</string>
+    <string name="method_makkah">Umm al-Qura, Makkah</string>
+
+    <!-- Insights -->
+    <string name="insights_title">Insights</string>
+    <string name="last_7_days">Last 7 days</string>
+    <string name="stat_quiet_time">Quiet time</string>
+    <string name="stat_daily_avg">Daily average</string>
+    <string name="stat_longest">Longest stretch</string>
+    <string name="stat_streak">Streak</string>
+    <string name="streak_hint">days with 30m+ focus</string>
+    <string name="trend_up">↑ %1$d%% vs last week</string>
+    <string name="trend_down">↓ %1$d%% vs last week</string>
+    <string name="this_week">This week</string>
+    <string name="chart_scale">Top of chart = %1$s</string>
+    <string name="where_it_came_from">Where it came from</string>
+    <string name="src_schedules">Schedules</string>
+    <string name="top_focus">Most used</string>
+    <string name="insights_footer">Only time when this app turned DND on is counted. History stays on your phone.</string>
+    <string name="reset_history">Reset history</string>
+    <string name="reset_history_q">Reset history?</string>
+    <string name="reset_history_text">This clears all Insights. Your schedules stay as they are.</string>
+
+    <!-- Settings -->
+    <string name="reliability">Reliability check</string>
+    <string name="reliability_good">Everything needed is allowed. Schedules will run on time, even after a restart.</string>
+    <string name="reliability_fix">Fix the items above so schedules don’t get missed.</string>
+    <string name="perm_dnd">Do Not Disturb access</string>
+    <string name="perm_dnd_sub">Required to turn DND on and off</string>
+    <string name="perm_exact">Alarms &amp; reminders</string>
+    <string name="perm_exact_sub">Starts schedules exactly on time</string>
+    <string name="perm_notif">Notifications</string>
+    <string name="perm_notif_sub">Quick Focus timer and start/end alerts</string>
+    <string name="perm_battery">Battery: unrestricted</string>
+    <string name="perm_battery_sub">Stops the phone from putting the app to sleep</string>
+    <string name="oem_title">%1$s phones</string>
+    <string name="oem_sub">One more setting some phones need</string>
+    <string name="oem_dialog_title">Keep it running</string>
+    <string name="oem_dialog_text">Some phones close background apps to save battery. If a schedule is ever missed:\n\n• Set battery use for DND Scheduler to “Unrestricted” or “No restrictions”.\n• Turn on “Autostart” / “Auto-launch” for it, if your phone has that option.\n• Lock the app in recent apps (pull down on its card or tap the lock).</string>
+    <string name="features">Features</string>
+    <string name="quick_focus_level">Quick Focus level</string>
+    <string name="tile_duration">Quick Settings tile</string>
+    <string name="tile_duration_sub">How long one tap stays quiet</string>
+    <string name="notify_transitions">Start &amp; end alerts</string>
+    <string name="notify_transitions_sub">A silent notification when a schedule begins or ends</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="wallpaper_colors">Wallpaper colours</string>
+    <string name="wallpaper_colors_sub">Use Material You colours from your wallpaper</string>
+    <string name="language">Language</string>
+    <string name="lang_system">Phone language</string>
+    <string name="haptics">Haptic feedback</string>
+    <string name="support">Support</string>
+    <string name="rate_app">Rate on Google Play</string>
+    <string name="share_app">Share with a friend</string>
+    <string name="share_text">I use DND Scheduler to keep my phone quiet when it matters. Try it: %1$s</string>
+    <string name="send_feedback">Send feedback</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="about_developer">About the developer</string>
+    <string name="version_footer">DND Scheduler %1$s · Made in Bangladesh</string>
+
+    <!-- About -->
+    <string name="dev_name">Shah Emtiaj</string>
+    <string name="dev_role">Video editor · indie app maker</string>
+    <string name="dev_bio">I build small, honest tools I want on my own phone. Thanks for using DND Scheduler — feedback is always welcome.</string>
+    <string name="find_me">Find me</string>
+    <string name="credits">Typeface: Inter (SIL Open Font License).</string>
+
+    <!-- Privacy -->
+    <string name="pp_h1">Short version</string>
+    <string name="pp_b1">DND Scheduler doesn’t collect, send or sell any personal data. It has no account, no ads, no analytics and doesn’t use the internet.</string>
+    <string name="pp_h2">What stays on your phone</string>
+    <string name="pp_b2">Your schedules, settings, chosen prayer city and focus history are stored only on your device. Uninstalling the app deletes them.</string>
+    <string name="pp_h3">Permissions</string>
+    <string name="pp_b3">Do Not Disturb access lets the app switch DND on and off. Alarms &amp; reminders lets schedules start on time. Notifications show the Quick Focus timer. Run at startup re-arms your schedules after a restart.</string>
+    <string name="pp_h4">Backups</string>
+    <string name="pp_b4">If Android backup is on, your schedules may be included in your personal Google backup, which only you can restore.</string>
+    <string name="pp_h5">Contact</string>
+    <string name="pp_b5">Questions? Reach me through shahemtiaj.com.</string>
+    <string name="pp_updated">Last updated: November 2026</string>
+
+    <!-- Onboarding -->
+    <string name="ob_welcome_title">Quiet hours, on autopilot</string>
+    <string name="ob_welcome_text">Set it once. Your phone goes quiet for sleep, work, study and prayer — and comes back on its own.</string>
+    <string name="ob_features_title">What’s new in 2.0</string>
+    <string name="ob_f1_title">Schedules that just work</string>
+    <string name="ob_f1_text">Rebuilt from scratch. Back-to-back schedules flow together, and if you turn DND off yourself, the app won’t fight you.</string>
+    <string name="ob_f2_title">Salah Silence</string>
+    <string name="ob_f2_text">Automatic quiet at each prayer time for your city, with a longer window for Jumu’ah.</string>
+    <string name="ob_f3_title">Quick Focus</string>
+    <string name="ob_f3_text">One tap for 30 minutes, an hour, or until your alarm — with a live countdown.</string>
+    <string name="ob_f4_title">Widgets &amp; tile</string>
+    <string name="ob_f4_text">See your day on a 24-hour dial and start focus right from the home screen or Quick Settings.</string>
+    <string name="ob_perm_title">A few quick permissions</string>
+    <string name="ob_perm_text">Android asks you to allow these yourself. Tap each one, switch it on, then come back.</string>
+    <string name="ob_perm_dnd_sub">Required — lets the app turn DND on and off</string>
+    <string name="ob_perm_battery_sub">Recommended on Xiaomi, Oppo, Vivo, Realme and Samsung</string>
+    <string name="ob_perm_footer">You can change any of these later in Settings → Reliability check.</string>
+    <string name="continue_">Continue</string>
+    <string name="get_started">Get started</string>
+    <string name="continue_without">Continue without DND access</string>
+
+    <!-- Notifications -->
+    <string name="channel_status">Schedule alerts</string>
+    <string name="channel_status_desc">Silent alerts when a schedule starts or ends</string>
+    <string name="channel_quick">Quick Focus</string>
+    <string name="channel_quick_desc">Shows the Quick Focus countdown</string>
+    <string name="notif_started_title">%1$s is on</string>
+    <string name="notif_until">Quiet until %1$s</string>
+    <string name="notif_no_end">Quiet until you turn it off</string>
+    <string name="notif_ended_title">Focus ended</string>
+    <string name="notif_ended_text">Your phone can ring again.</string>
+
+    <!-- Tile & widgets -->
+    <string name="tile_label">Quick Focus</string>
+    <string name="tile_until">Until %1$s</string>
+    <string name="tile_minutes">Tap for %1$s</string>
+    <string name="widget_needs_access">Open the app to allow DND access</string>
+    <string name="widget_tap_to_quiet">Tap a time to go quiet</string>
+    <string name="widget_up_next">Up next</string>
+    <string name="widget_quick_label">Quick Focus</string>
+    <string name="widget_quick_desc">Go quiet for 30 min, 1 hour or until your alarm</string>
+    <string name="widget_status_label">Focus status</string>
+    <string name="widget_status_desc">Your day on a 24-hour dial</string>
+    <string name="widget_today_label">Up next</string>
+    <string name="widget_today_desc">Your next quiet times</string>
+</resources>

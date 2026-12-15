@@ -1,0 +1,96 @@
+package com.emtiaj.dndscheduler.ui.util
+
+import android.content.Context
+import android.text.format.DateFormat
+import com.emtiaj.dndscheduler.R
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * Time and duration text that follows the phone's 12/24-hour setting and,
+ * in Bangla, reads the way people actually say it ("রাত ১১:০০", "সকাল ৭:৩০").
+ */
+object TimeFormat {
+
+    fun isBangla(context: Context): Boolean =
+        context.resources.configuration.locales[0].language == "bn"
+
+    fun digits(context: Context, s: String): String =
+        if (!isBangla(context)) s else buildString {
+            s.forEach { ch -> append(if (ch in '0'..'9') ('০' + (ch - '0')) else ch) }
+        }
+
+    fun time(context: Context, instant: Instant): String =
+        time(context, instant.atZone(ZoneId.systemDefault()).toLocalTime())
+
+    fun time(context: Context, t: LocalTime): String {
+        val is24 = DateFormat.is24HourFormat(context)
+        if (isBangla(context)) {
+            if (is24) return digits(context, "%d:%02d".format(t.hour, t.minute))
+            val period = when (t.hour) {
+                in 4..5 -> "ভোর"
+                in 6..11 -> "সকাল"
+                in 12..14 -> "দুপুর"
+                in 15..17 -> "বিকেল"
+                in 18..19 -> "সন্ধ্যা"
+                else -> "রাত"
+            }
+            val h = if (t.hour % 12 == 0) 12 else t.hour % 12
+            return "$period " + digits(context, "%d:%02d".format(h, t.minute))
+        }
+        val pattern = if (is24) "HH:mm" else "h:mm a"
+        return t.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+    }
+
+    /** Just the clock digits ("5:03", "১১:৪৭"), for tight spaces like the prayer strip. */
+    fun compactTime(context: Context, t: LocalTime): String {
+        val h = if (DateFormat.is24HourFormat(context)) t.hour else (if (t.hour % 12 == 0) 12 else t.hour % 12)
+        return digits(context, "%d:%02d".format(h, t.minute))
+    }
+
+    fun time(context: Context, hour: Int, minute: Int) = time(context, LocalTime.of(hour, minute))
+
+    /** "1h 30m", "45m", "2h" — or "১ ঘণ্টা ৩০ মিনিট". */
+    fun duration(context: Context, totalMinutes: Int): String {
+        val h = totalMinutes / 60
+        val m = totalMinutes % 60
+        val s = when {
+            h > 0 && m > 0 -> context.getString(R.string.dur_h_m, h, m)
+            h > 0 -> context.getString(R.string.dur_h, h)
+            else -> context.getString(R.string.dur_m, m)
+        }
+        return digits(context, s)
+    }
+
+    fun durationBetween(context: Context, from: Instant, to: Instant): String {
+        val min = ((to.toEpochMilli() - from.toEpochMilli() + 59_999) / 60_000).toInt().coerceAtLeast(1)
+        return duration(context, min)
+    }
+
+    fun dayShort(context: Context, d: DayOfWeek): String =
+        context.resources.getStringArray(R.array.days_short)[d.value - 1]
+
+    fun dayLetter(context: Context, d: DayOfWeek): String =
+        context.resources.getStringArray(R.array.days_letter)[d.value - 1]
+
+    /** "Every day", "Weekdays", "Sun – Thu", "Mon, Wed, Fri" … */
+    fun daysSummary(context: Context, days: Set<DayOfWeek>): String {
+        if (days.size == 7) return context.getString(R.string.days_every_day)
+        if (days.isEmpty()) return context.getString(R.string.days_never)
+        if (days == setOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY))
+            return context.getString(R.string.days_sun_thu)
+        if (days == setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY))
+            return context.getString(R.string.days_weekdays)
+        if (days == setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)) return context.getString(R.string.days_fri_sat)
+        if (days == setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)) return context.getString(R.string.days_weekend)
+        // Start the week on Saturday in Bangla (common in BD calendars), else Monday.
+        val order = if (isBangla(context))
+            listOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+        else DayOfWeek.entries
+        return order.filter { it in days }.joinToString(", ") { dayShort(context, it) }
+    }
+}

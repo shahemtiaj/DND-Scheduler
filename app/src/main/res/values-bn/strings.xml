@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tabs -->
+    <string name="tab_today">আজ</string>
+    <string name="tab_insights">পরিসংখ্যান</string>
+    <string name="tab_settings">সেটিংস</string>
+    <string name="today_title">আজ</string>
+
+    <!-- State -->
+    <string name="state_on">চালু</string>
+    <string name="state_off">ফোকাস বন্ধ আছে</string>
+    <string name="state_off_short">বন্ধ</string>
+    <string name="state_quiet_now">এখন সাইলেন্ট</string>
+    <string name="state_paused">আপনি থামিয়েছেন</string>
+    <string name="needs_access_short">অনুমতি লাগবে</string>
+    <string name="next_up">এরপর</string>
+    <string name="all_clear">কিছু নেই</string>
+    <string name="until_x">%1$s পর্যন্ত</string>
+    <string name="until_off">আপনি বন্ধ না করা পর্যন্ত</string>
+    <string name="next_x_at_y">এরপর: %1$s · %2$s</string>
+    <string name="next_x_at_y_in_z">%1$s, %2$s · আর %3$s বাকি</string>
+    <string name="nothing_planned">কিছু সেট করা নেই</string>
+    <string name="nothing_planned_long">কোনো সাইলেন্ট সময় সেট করা নেই। একটা শিডিউল বানান বা কুইক ফোকাস চালু করুন।</string>
+    <string name="resume_schedule">শিডিউল আবার চালু করুন</string>
+
+    <!-- Quick Focus -->
+    <string name="quick_focus">কুইক ফোকাস</string>
+    <string name="quick_focus_on">কুইক ফোকাস চালু আছে</string>
+    <string name="until_alarm_short">অ্যালার্ম</string>
+    <string name="until_alarm_caption">অ্যালার্ম পর্যন্ত</string>
+    <string name="until_off_short">যতক্ষণ চান</string>
+    <string name="until_next_alarm">পরের অ্যালার্ম পর্যন্ত</string>
+    <string name="custom">নিজে ঠিক করুন</string>
+    <string name="custom_quick_title">কতক্ষণ সাইলেন্ট থাকবে?</string>
+    <string name="no_alarm_set">ফোনে কোনো অ্যালার্ম সেট করা নেই।</string>
+    <string name="unit_h">ঘণ্টা</string>
+    <string name="unit_m">মিনিট</string>
+    <string name="start">শুরু করুন</string>
+
+    <!-- Actions -->
+    <string name="action_end">বন্ধ করুন</string>
+    <string name="action_plus_15">+১৫ মিনিট</string>
+    <string name="action_turn_off_now">এখনই বন্ধ করুন</string>
+    <string name="allow">অনুমতি দিন</string>
+    <string name="fix">ঠিক করুন</string>
+    <string name="ok">ঠিক আছে</string>
+    <string name="cancel">বাতিল</string>
+    <string name="save">সেভ</string>
+    <string name="done">ঠিক আছে</string>
+    <string name="undo">ফিরিয়ে আনুন</string>
+    <string name="delete">মুছে ফেলুন</string>
+    <string name="duplicate">কপি করুন</string>
+    <string name="reset">রিসেট</string>
+    <string name="skip">বাদ দিন</string>
+    <string name="search">খুঁজুন</string>
+    <string name="open_settings">সেটিংস খুলুন</string>
+
+    <!-- Banners -->
+    <string name="banner_access_title">ডু নট ডিস্টার্ব-এর অনুমতি দিন</string>
+    <string name="banner_access_text">DND নিজে থেকে চালু-বন্ধ করতে অ্যান্ড্রয়েড আগে আপনার অনুমতি চায়। লিস্টে “DND Scheduler” খুঁজে চালু করে দিন।</string>
+    <string name="banner_exact_title">একদম ঠিক সময়ে চালু হোক</string>
+    <string name="banner_exact_text">“অ্যালার্ম ও রিমাইন্ডার” চালু করুন, তাহলে শিডিউল কয়েক মিনিট দেরিতে না, ঠিক সময়েই শুরু হবে।</string>
+
+    <!-- Schedules -->
+    <string name="schedules">শিডিউল</string>
+    <string name="auto_schedules">স্বয়ংক্রিয় শিডিউল</string>
+    <string name="auto_schedules_on">নিজে থেকেই চলছে</string>
+    <string name="schedules_paused">সব শিডিউল থামানো আছে</string>
+    <string name="schedule_hint">একবারের জন্য বাদ দিতে বা কপি করতে শিডিউলে চেপে ধরুন। মুছতে বাঁয়ে সোয়াইপ করুন।</string>
+    <string name="deleted_x">“%1$s” মুছে ফেলা হয়েছে</string>
+    <string name="copy_of">%1$s (কপি)</string>
+    <string name="skip_next">পরেরবার বাদ দিন</string>
+    <string name="dont_skip">বাদ দেবেন না</string>
+    <string name="skipping_next_tap_undo">পরেরটা বাদ যাবে · ফেরাতে চাপুন</string>
+    <string name="empty_title">এখনো কোনো শিডিউল নেই</string>
+    <string name="empty_text">নিচে থেকে একটা বেছে নিন, অথবা নিজের মতো বানিয়ে নিন।</string>
+    <string name="custom_schedule">নিজে বানাই</string>
+
+    <!-- Editor -->
+    <string name="new_schedule">নতুন শিডিউল</string>
+    <string name="edit_schedule">শিডিউল এডিট</string>
+    <string name="start_from_template">রেডিমেড থেকে শুরু করুন</string>
+    <string name="name">নাম</string>
+    <string name="name_hint">যেমন: ঘুম, অফিস, ক্লাস</string>
+    <string name="untitled_schedule">সাইলেন্ট সময়</string>
+    <string name="time">সময়</string>
+    <string name="starts">শুরু</string>
+    <string name="ends">শেষ</string>
+    <string name="ends_next_day">শেষ হবে পরদিন</string>
+    <string name="repeat">কোন কোন দিন</string>
+    <string name="pick_a_day">অন্তত একটা দিন বেছে নিন।</string>
+    <string name="how_quiet">কতটা সাইলেন্ট?</string>
+    <string name="icon_and_color">আইকন ও রং</string>
+    <string name="overlaps_with">%1$s-এর সাথে সময় মিলে যাচ্ছে। সমস্যা নেই — দুটো একসাথে চললে যেটা বেশি কড়া, সেটাই কাজ করবে।</string>
+    <string name="delete_schedule">শিডিউল মুছে ফেলুন</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+
+    <string name="tpl_sleep">ঘুম</string>
+    <string name="tpl_work">অফিস</string>
+    <string name="tpl_study">পড়াশোনা</string>
+    <string name="tpl_jumuah">জুমা</string>
+    <string name="tpl_family">পরিবারের সময়</string>
+    <string name="tpl_gym">ব্যায়াম</string>
+    <string name="tpl_meeting">মিটিং</string>
+    <string name="tpl_movie">মুভি নাইট</string>
+
+    <!-- Modes -->
+    <string name="mode_priority">শুধু জরুরি</string>
+    <string name="mode_alarms">শুধু অ্যালার্ম</string>
+    <string name="mode_silence">পুরো নীরব</string>
+    <string name="mode_priority_short">জরুরি</string>
+    <string name="mode_alarms_short">অ্যালার্ম</string>
+    <string name="mode_silence_short">নীরব</string>
+    <string name="mode_priority_desc">ফোনের DND সেটিংসে যাদের স্টার দেওয়া আছে, তাদের কল আর মেসেজ আসবে। অ্যালার্ম সবসময় বাজবে।</string>
+    <string name="mode_alarms_desc">অ্যালার্ম আর মিডিয়া ছাড়া সব চুপ। অফিস বা পড়াশোনার জন্য ভালো।</string>
+    <string name="mode_silence_desc">কোনো শব্দই হবে না — অ্যালার্মও না। একটু বুঝেশুনে ব্যবহার করুন।</string>
+
+    <!-- Days -->
+    <string name="days_every_day">প্রতিদিন</string>
+    <string name="days_never">কোনো দিন না</string>
+    <string name="days_sun_thu">রবি – বৃহস্পতি</string>
+    <string name="days_weekdays">সোম – শুক্র</string>
+    <string name="days_fri_sat">শুক্র ও শনি</string>
+    <string name="days_weekend">শনি ও রবি</string>
+    <string-array name="days_short">
+        <item>সোম</item><item>মঙ্গল</item><item>বুধ</item><item>বৃহঃ</item><item>শুক্র</item><item>শনি</item><item>রবি</item>
+    </string-array>
+    <string-array name="days_letter">
+        <item>সো</item><item>ম</item><item>বু</item><item>বৃ</item><item>শু</item><item>শ</item><item>র</item>
+    </string-array>
+    <plurals name="days_count">
+        <item quantity="one">%d দিন</item>
+        <item quantity="other">%d দিন</item>
+    </plurals>
+
+    <!-- Durations -->
+    <string name="dur_h_m">%1$d ঘণ্টা %2$d মি.</string>
+    <string name="dur_h">%1$d ঘণ্টা</string>
+    <string name="dur_m">%1$d মিনিট</string>
+
+    <!-- Salah -->
+    <string name="salah_silence">নামাজের সময় সাইলেন্ট</string>
+    <string name="salah_intro">প্রতি ওয়াক্তে ফোন নিজে থেকেই সাইলেন্ট হবে। আপনার শহরের সময় ইন্টারনেট ছাড়াই হিসাব হয়।</string>
+    <string name="salah_sub_off">নামাজের সময় অটো সাইলেন্ট</string>
+    <string name="on_for_city">চালু · %1$s</string>
+    <string name="prayer_fajr">ফজর</string>
+    <string name="prayer_dhuhr">যোহর</string>
+    <string name="prayer_asr">আসর</string>
+    <string name="prayer_maghrib">মাগরিব</string>
+    <string name="prayer_isha">এশা</string>
+    <string name="prayer_jumuah">জুমা</string>
+    <string name="location">এলাকা</string>
+    <string name="city_hint">এই শহরের হিসাবে সময় বের হয়</string>
+    <string name="choose_city">আপনার শহর বেছে নিন</string>
+    <string name="todays_times">আজকের সময়</string>
+    <string name="sunrise_x">সূর্যোদয় %1$s</string>
+    <string name="times_disclaimer">আপনার মসজিদের সময়ের সাথে কয়েক মিনিট এদিক-ওদিক হতে পারে।</string>
+    <string name="quiet_window">কতক্ষণ সাইলেন্ট</string>
+    <string name="start_after_adhan">আজানের কতক্ষণ পর</string>
+    <string name="at_adhan">আজানের সময়েই</string>
+    <string name="stay_quiet_for">সাইলেন্ট থাকবে</string>
+    <string name="jumuah_duration">শুক্রবার জুমা</string>
+    <string name="jumuah_footer">শুক্রবার যোহরের বদলে জুমার জন্য লম্বা সময় সাইলেন্ট থাকবে, আজানের সময় থেকেই।</string>
+    <string name="calculation">হিসাবের নিয়ম</string>
+    <string name="calc_method">পদ্ধতি</string>
+    <string name="asr_method">আসরের সময়</string>
+    <string name="asr_hanafi">হানাফি</string>
+    <string name="asr_standard">শাফেয়ি / সাধারণ</string>
+    <string name="calc_footer">বাংলাদেশ, ভারত আর পাকিস্তানে সাধারণত করাচি পদ্ধতি আর হানাফি আসর ব্যবহার হয়। শহর বাছলে এটা নিজেই সেট হয়ে যায়।</string>
+    <string name="method_karachi">ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস, করাচি</string>
+    <string name="method_mwl">মুসলিম ওয়ার্ল্ড লিগ</string>
+    <string name="method_isna">ISNA (উত্তর আমেরিকা)</string>
+    <string name="method_egypt">মিশরীয় জেনারেল অথরিটি</string>
+    <string name="method_makkah">উম্মুল কুরা, মক্কা</string>
+
+    <!-- Insights -->
+    <string name="insights_title">পরিসংখ্যান</string>
+    <string name="last_7_days">গত ৭ দিন</string>
+    <string name="stat_quiet_time">সাইলেন্ট সময়</string>
+    <string name="stat_daily_avg">দিনে গড়ে</string>
+    <string name="stat_longest">সবচেয়ে লম্বা</string>
+    <string name="stat_streak">টানা</string>
+    <string name="streak_hint">৩০ মিনিটের বেশি ফোকাসের দিন</string>
+    <string name="trend_up">↑ গত সপ্তাহের চেয়ে %1$d%% বেশি</string>
+    <string name="trend_down">↓ গত সপ্তাহের চেয়ে %1$d%% কম</string>
+    <string name="this_week">এই সপ্তাহ</string>
+    <string name="chart_scale">চার্টের সর্বোচ্চ = %1$s</string>
+    <string name="where_it_came_from">কোথা থেকে এলো</string>
+    <string name="src_schedules">শিডিউল</string>
+    <string name="top_focus">সবচেয়ে বেশি ব্যবহৃত</string>
+    <string name="insights_footer">শুধু এই অ্যাপ যতক্ষণ DND চালু রেখেছে, সেটুকুই গোনা হয়। সব তথ্য আপনার ফোনেই থাকে।</string>
+    <string name="reset_history">হিস্টোরি মুছে ফেলুন</string>
+    <string name="reset_history_q">হিস্টোরি মুছবেন?</string>
+    <string name="reset_history_text">সব পরিসংখ্যান মুছে যাবে। আপনার শিডিউলগুলো যেমন আছে তেমনই থাকবে।</string>
+
+    <!-- Settings -->
+    <string name="reliability">ঠিকমতো চলছে কি না</string>
+    <string name="reliability_good">যা যা দরকার সব অনুমতি দেওয়া আছে। ফোন রিস্টার্ট হলেও শিডিউল ঠিক সময়ে চলবে।</string>
+    <string name="reliability_fix">উপরের জিনিসগুলো ঠিক করে নিন, তাহলে কোনো শিডিউল মিস হবে না।</string>
+    <string name="perm_dnd">ডু নট ডিস্টার্ব-এর অনুমতি</string>
+    <string name="perm_dnd_sub">DND চালু-বন্ধ করতে লাগবেই</string>
+    <string name="perm_exact">অ্যালার্ম ও রিমাইন্ডার</string>
+    <string name="perm_exact_sub">শিডিউল একদম ঠিক সময়ে শুরু হয়</string>
+    <string name="perm_notif">নোটিফিকেশন</string>
+    <string name="perm_notif_sub">কুইক ফোকাসের টাইমার আর শুরু/শেষের খবর</string>
+    <string name="perm_battery">ব্যাটারি: কোনো বাধা নেই</string>
+    <string name="perm_battery_sub">ফোন যেন অ্যাপটাকে ঘুম পাড়িয়ে না দেয়</string>
+    <string name="oem_title">%1$s ফোনের জন্য</string>
+    <string name="oem_sub">কিছু ফোনে আরেকটা সেটিং লাগে</string>
+    <string name="oem_dialog_title">অ্যাপটা চালু রাখুন</string>
+    <string name="oem_dialog_text">কিছু ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ডের অ্যাপ বন্ধ করে দেয়। কখনো শিডিউল মিস হলে:\n\n• DND Scheduler-এর ব্যাটারি ব্যবহার “Unrestricted” বা “No restrictions” করে দিন।\n• ফোনে “Autostart” / “Auto-launch” অপশন থাকলে এই অ্যাপের জন্য চালু করুন।\n• রিসেন্ট অ্যাপ থেকে অ্যাপটা লক করে রাখুন (কার্ডটা নিচে টানুন বা লকে চাপুন)।</string>
+    <string name="features">ফিচার</string>
+    <string name="quick_focus_level">কুইক ফোকাস কতটা সাইলেন্ট</string>
+    <string name="tile_duration">কুইক সেটিংস টাইল</string>
+    <string name="tile_duration_sub">একবার চাপলে কতক্ষণ সাইলেন্ট থাকবে</string>
+    <string name="notify_transitions">শুরু ও শেষের খবর</string>
+    <string name="notify_transitions_sub">শিডিউল শুরু বা শেষ হলে একটা শব্দহীন নোটিফিকেশন</string>
+    <string name="appearance">দেখতে কেমন</string>
+    <string name="theme">থিম</string>
+    <string name="theme_system">ফোনের মতো</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="wallpaper_colors">ওয়ালপেপারের রং</string>
+    <string name="wallpaper_colors_sub">ওয়ালপেপার থেকে Material You রং নিন</string>
+    <string name="language">ভাষা</string>
+    <string name="lang_system">ফোনের ভাষা</string>
+    <string name="haptics">ভাইব্রেশন ফিডব্যাক</string>
+    <string name="support">সাপোর্ট</string>
+    <string name="rate_app">গুগল প্লে-তে রেটিং দিন</string>
+    <string name="share_app">বন্ধুকে শেয়ার করুন</string>
+    <string name="share_text">দরকারের সময় ফোন সাইলেন্ট রাখতে আমি DND Scheduler ব্যবহার করি। আপনিও দেখুন: %1$s</string>
+    <string name="send_feedback">মতামত জানান</string>
+    <string name="privacy_policy">প্রাইভেসি পলিসি</string>
+    <string name="about_developer">ডেভেলপার সম্পর্কে</string>
+    <string name="version_footer">DND Scheduler %1$s · বাংলাদেশে তৈরি</string>
+
+    <!-- About -->
+    <string name="dev_name">শাহ ইমতিয়াজ</string>
+    <string name="dev_role">ভিডিও এডিটর · ইন্ডি অ্যাপ মেকার</string>
+    <string name="dev_bio">নিজের ফোনে যেসব ছোট, কাজের টুল চাই, সেগুলোই বানাই। DND Scheduler ব্যবহার করার জন্য ধন্যবাদ — যেকোনো মতামত জানাতে পারেন।</string>
+    <string name="find_me">যোগাযোগ</string>
+    <string name="credits">ফন্ট: Inter (SIL Open Font License)।</string>
+
+    <!-- Privacy -->
+    <string name="pp_h1">সংক্ষেপে</string>
+    <string name="pp_b1">DND Scheduler আপনার কোনো ব্যক্তিগত তথ্য নেয় না, কোথাও পাঠায় না, বিক্রিও করে না। কোনো অ্যাকাউন্ট নেই, বিজ্ঞাপন নেই, অ্যানালিটিক্স নেই, ইন্টারনেটও লাগে না।</string>
+    <string name="pp_h2">যা আপনার ফোনেই থাকে</string>
+    <string name="pp_b2">আপনার শিডিউল, সেটিংস, নামাজের জন্য বাছা শহর আর ফোকাসের হিস্টোরি শুধু আপনার ফোনেই থাকে। অ্যাপ আনইনস্টল করলে সব মুছে যায়।</string>
+    <string name="pp_h3">অনুমতিগুলো</string>
+    <string name="pp_b3">ডু নট ডিস্টার্ব-এর অনুমতি দিয়ে অ্যাপ DND চালু-বন্ধ করে। অ্যালার্ম ও রিমাইন্ডার দিয়ে শিডিউল ঠিক সময়ে শুরু হয়। নোটিফিকেশনে কুইক ফোকাসের টাইমার দেখায়। ফোন চালু হলে অ্যাপ আবার শিডিউলগুলো সেট করে নেয়।</string>
+    <string name="pp_h4">ব্যাকআপ</string>
+    <string name="pp_b4">অ্যান্ড্রয়েড ব্যাকআপ চালু থাকলে আপনার শিডিউল আপনার নিজের গুগল ব্যাকআপে থাকতে পারে, যেটা শুধু আপনিই ফেরত আনতে পারবেন।</string>
+    <string name="pp_h5">যোগাযোগ</string>
+    <string name="pp_b5">কোনো প্রশ্ন থাকলে shahemtiaj.com-এ যোগাযোগ করুন।</string>
+    <string name="pp_updated">সর্বশেষ আপডেট: নভেম্বর ২০২৬</string>
+
+    <!-- Onboarding -->
+    <string name="ob_welcome_title">সাইলেন্ট সময়, নিজে থেকেই</string>
+    <string name="ob_welcome_text">একবার সেট করে দিন। ঘুম, অফিস, পড়াশোনা আর নামাজের সময় ফোন নিজেই সাইলেন্ট হবে, আবার নিজেই চালু হবে।</string>
+    <string name="ob_features_title">২.০-তে নতুন কী</string>
+    <string name="ob_f1_title">শিডিউল যেটা ঠিকঠাক চলে</string>
+    <string name="ob_f1_text">একদম নতুন করে বানানো। পরপর দুটো শিডিউল মিলেমিশে চলে, আর আপনি নিজে DND বন্ধ করলে অ্যাপ জোর করে আবার চালু করবে না।</string>
+    <string name="ob_f2_title">নামাজের সময় সাইলেন্ট</string>
+    <string name="ob_f2_text">আপনার শহরের প্রতি ওয়াক্তে অটো সাইলেন্ট, আর জুমার দিন একটু বেশি সময় ধরে।</string>
+    <string name="ob_f3_title">কুইক ফোকাস</string>
+    <string name="ob_f3_text">এক চাপে ৩০ মিনিট, এক ঘণ্টা বা অ্যালার্ম পর্যন্ত সাইলেন্ট — সাথে লাইভ কাউন্টডাউন।</string>
+    <string name="ob_f4_title">উইজেট ও টাইল</string>
+    <string name="ob_f4_text">২৪ ঘণ্টার ডায়ালে পুরো দিনটা দেখুন, আর হোম স্ক্রিন বা কুইক সেটিংস থেকেই ফোকাস চালু করুন।</string>
+    <string name="ob_perm_title">কয়েকটা অনুমতি লাগবে</string>
+    <string name="ob_perm_text">অ্যান্ড্রয়েড এগুলো আপনাকে নিজে চালু করতে বলে। প্রতিটায় চাপুন, চালু করুন, তারপর ফিরে আসুন।</string>
+    <string name="ob_perm_dnd_sub">লাগবেই — এটা দিয়ে অ্যাপ DND চালু-বন্ধ করে</string>
+    <string name="ob_perm_battery_sub">Xiaomi, Oppo, Vivo, Realme আর Samsung ফোনে দরকার</string>
+    <string name="ob_perm_footer">পরে যেকোনো সময় সেটিংস → ঠিকমতো চলছে কি না থেকে বদলাতে পারবেন।</string>
+    <string name="continue_">পরের ধাপ</string>
+    <string name="get_started">শুরু করি</string>
+    <string name="continue_without">DND-এর অনুমতি ছাড়াই এগোই</string>
+
+    <!-- Notifications -->
+    <string name="channel_status">শিডিউলের খবর</string>
+    <string name="channel_status_desc">শিডিউল শুরু বা শেষ হলে শব্দহীন নোটিফিকেশন</string>
+    <string name="channel_quick">কুইক ফোকাস</string>
+    <string name="channel_quick_desc">কুইক ফোকাসের কাউন্টডাউন দেখায়</string>
+    <string name="notif_started_title">%1$s চালু হয়েছে</string>
+    <string name="notif_until">%1$s পর্যন্ত সাইলেন্ট</string>
+    <string name="notif_no_end">আপনি বন্ধ না করা পর্যন্ত সাইলেন্ট</string>
+    <string name="notif_ended_title">ফোকাস শেষ</string>
+    <string name="notif_ended_text">ফোন এখন আবার বাজবে।</string>
+
+    <!-- Tile & widgets -->
+    <string name="tile_label">কুইক ফোকাস</string>
+    <string name="tile_until">%1$s পর্যন্ত</string>
+    <string name="tile_minutes">চাপলে %1$s</string>
+    <string name="widget_needs_access">DND-এর অনুমতি দিতে অ্যাপটা খুলুন</string>
+    <string name="widget_tap_to_quiet">সময় বেছে চাপ দিন</string>
+    <string name="widget_up_next">এরপর যা আছে</string>
+    <string name="widget_quick_label">কুইক ফোকাস</string>
+    <string name="widget_quick_desc">৩০ মিনিট, ১ ঘণ্টা বা অ্যালার্ম পর্যন্ত সাইলেন্ট</string>
+    <string name="widget_status_label">ফোকাসের অবস্থা</string>
+    <string name="widget_status_desc">২৪ ঘণ্টার ডায়ালে আপনার দিন</string>
+    <string name="widget_today_label">এরপর যা আছে</string>
+    <string name="widget_today_desc">সামনের সাইলেন্ট সময়গুলো</string>
+</resources>
