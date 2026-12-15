@@ -60,3 +60,11 @@ Plus picker preview images for every widget.
 - Code on GitHub branch `v3`. `main` stays as live v2.0.
 - Full project copy in `DNDScheduler/v3` on the Mac.
 - Changelog and Play release notes (English and Bangla).
+
+## 6. Result (Dec 15)
+- **Root cause of "buttons don't work":** `Prefs.current` returned a cached value that Android only refreshes on the main thread after a background save. Actions run in the background, so the engine re-planned with old settings and DND didn't change. Fixed: settings are read straight from storage and the cache updates on every save. Proven by two background-thread tests that fail on the v2 code and pass now.
+- All H1–H7, E1–E2, S1–S3, T1, W1 items fixed.
+- 7 widgets, all rendered and checked in EN/BN and light/dark.
+- `testDebugUnitTest`: all green (FocusActions 12, TodayButtons 16, WidgetLogic 6, FocusPlanner 11, Migration 2, PrayerTimes 3).
+- `bundleRelease` with R8: builds. Unsigned AAB, sign in Android Studio.
+- Lint: 39 compose-lint "LocalContext resource" notices, the same pattern as v2; no functional issues.

@@ -8,6 +8,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -53,6 +56,9 @@ class ScreenshotTest {
     @Before fun seed() = runBlocking {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
+        DndDatabase.resetForTests(); Prefs.resetForTests()
+        ctx.deleteDatabase(DndDatabase.NAME)
+        Prefs.get(ctx).setOnboardingDone(); Prefs.get(ctx).setSeenVersion(MainViewModel.WHATS_NEW_VERSION)
         val db = DndDatabase.get(ctx)
         val dao = db.dndDao()
         if (dao.getAll().isEmpty()) {
@@ -75,7 +81,8 @@ class ScreenshotTest {
         Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true))
     }
 
-    private fun shoot(name: String, onboarding: Boolean = false, steps: () -> Unit = {}) {
+    private fun shoot(name: String, onboarding: Boolean = false, before: suspend () -> Unit = {}, steps: () -> Unit = {}) {
+        runBlocking { before() }
         val vm = MainViewModel(ctx as Application)
         compose.setContent { DNDSchedulerTheme { AppRoot(vm, startOnboarding = onboarding) } }
         Thread.sleep(1500); compose.waitForIdle()
@@ -85,6 +92,22 @@ class ScreenshotTest {
     }
 
     @Test fun today() = shoot("01_today")
+    @Test fun v3QuickOn() = shoot("20_quick_on", before = { com.emtiaj.dndscheduler.engine.FocusActions.startQuick(ctx, 45) })
+    @Test fun v3External() = shoot("21_dnd_from_elsewhere", before = {
+        com.emtiaj.dndscheduler.engine.FocusActions.setMaster(ctx, false)
+        ctx.getSystemService(NotificationManager::class.java).setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+    })
+    @Test fun v3Paused() = shoot("22_paused", before = { com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "t"); com.emtiaj.dndscheduler.engine.FocusActions.endNow(ctx) })
+    @Test fun v3NoAccess() = shoot("23_no_access", before = { shadowOf(ctx.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(false) })
+    @Test fun v3WhatsNew() = shoot("24_whats_new", before = { Prefs.get(ctx).setSeenVersion(0) })
+    @Test fun v3Menu() = shoot("25_schedule_menu", steps = {
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("master-switch"))
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("More options")[0].performClick()
+    })
+    @Test @Config(qualifiers = "+night") fun v3QuickOnDark() = shoot("26_quick_on_dark", before = { com.emtiaj.dndscheduler.engine.FocusActions.startQuick(ctx, 45) })
+    @Test @Config(qualifiers = "+bn") fun v3PausedBangla() = shoot("27_paused_bn", before = { com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "t"); com.emtiaj.dndscheduler.engine.FocusActions.endNow(ctx) })
+    @Test @Config(qualifiers = "+bn") fun v3WhatsNewBangla() = shoot("28_whats_new_bn", before = { Prefs.get(ctx).setSeenVersion(0) })
     @Test @Config(qualifiers = "+night") fun todayDark() = shoot("02_today_dark")
     @Test fun editor() = shoot("03_editor") { compose.onNodeWithContentDescription("New schedule").performClick() }
     @Test fun insights() = shoot("04_insights") { compose.onNodeWithText("Insights").performClick() }
@@ -98,7 +121,6 @@ class ScreenshotTest {
     }
     @Test fun editorLower() = shoot("11_editor_lower") {
         compose.onNodeWithContentDescription("New schedule").performClick(); compose.waitForIdle(); Thread.sleep(500)
-        compose.onNodeWithText("Sleep").performClick(); compose.waitForIdle()
         compose.onNodeWithText("Starts").performClick(); compose.waitForIdle()
     }
     @Test fun onboarding() = shoot("07_onboarding", onboarding = true)

@@ -5,10 +5,12 @@
     <string name="dnd_on_outside">অ্যাপের বাইরে থেকে চালু করা হয়েছে</string>
     <string name="action_turn_off">বন্ধ করুন</string>
     <string name="action_plus_1h">+১ ঘণ্টা</string>
+    <string name="action_plus_30">+৩০ মিনিট</string>
     <string name="paused_until_x">%1$s পর্যন্ত থামানো</string>
     <string name="x_paused">%1$s থামানো আছে</string>
     <string name="allow_access">অনুমতি দিন</string>
-    <string name="needs_access_hero">ফোন সাইলেন্ট করতে অ্যাপটার ডু নট ডিস্টার্ব-এর অনুমতি লাগবে।</string>
+    <string name="needs_access_hero">ঠিক সময়ে ফোন সাইলেন্ট করতে এটা লাগবে।</string>
+    <string name="starts_at_x">%1$s-এ শুরু</string>
     <string name="ends_in_x">আর %1$s বাকি</string>
 
     <string name="access_dialog_text">অনুমতি না দিলে অ্যান্ড্রয়েড অ্যাপটাকে DND চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>

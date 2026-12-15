@@ -71,7 +71,7 @@ class FocusTileService : TileService() {
                     tile.state = Tile.STATE_ACTIVE
                     if (Build.VERSION.SDK_INT >= 29) {
                         tile.subtitle = status.state?.until?.let { getString(R.string.tile_until, TimeFormat.time(ctx, it)) }
-                            ?: getString(R.string.state_on)
+                            ?: getString(R.string.focus_on)
                     }
                 } else {
                     tile.state = Tile.STATE_INACTIVE

@@ -44,14 +44,16 @@ data class WidgetData(
                 state != null && state.primary.source == QuietSource.QUICK -> context.getString(R.string.quick_focus)
                 state != null -> state.primary.label
                 st.systemDndOn -> context.getString(R.string.dnd_on_title)
-                else -> context.getString(R.string.state_off)
+                st.pausedLabel != null -> context.getString(R.string.x_paused, st.pausedLabel)
+                next != null -> next.label
+                else -> context.getString(R.string.all_clear)
             }
             val subtitle = when {
                 state != null -> state.until?.let { context.getString(R.string.until_x, TimeFormat.time(context, it)) }
                     ?: context.getString(R.string.until_off)
                 st.systemDndOn -> context.getString(R.string.dnd_on_outside)
                 st.pausedUntil != null -> context.getString(R.string.paused_until_x, TimeFormat.time(context, st.pausedUntil))
-                next != null -> context.getString(R.string.next_x_at_y, next.label, TimeFormat.time(context, next.start))
+                next != null -> context.getString(R.string.starts_at_x, TimeFormat.time(context, next.start))
                 else -> context.getString(R.string.nothing_planned)
             }
             return WidgetData(

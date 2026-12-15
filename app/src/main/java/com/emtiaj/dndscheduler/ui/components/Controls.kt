@@ -170,13 +170,13 @@ fun WheelPicker(
         snapshotFlow { state.isScrollInProgress to centre }.collect { (scrolling, c) ->
             if (!scrolling) {
                 val idx = c.mod(items.size)
-                if (idx != latestSelected.value) latestOnSelected(idx)
+                if (idx != latestSelected.intValue) latestOnSelected(idx)
             }
         }
     }
     // Follow changes made from outside (for example picking a template while the wheel is open).
     LaunchedEffect(selectedIndex, items.size) {
-        latestSelected.value = selectedIndex
+        latestSelected.intValue = selectedIndex
         if (!state.isScrollInProgress && centre.mod(items.size) != selectedIndex) {
             val target = if (cyclic) centre - centre.mod(items.size) + selectedIndex else selectedIndex
             state.scrollToItem(target.coerceIn(0, count - 1))

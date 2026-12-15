@@ -94,7 +94,7 @@ class TodayButtonsTest {
 
     /** Real touch tap (goes through hit testing, like a finger). */
     private fun tap(tag: String) {
-        if (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && tag != TodayTags.QUICK_EXTEND) {
+        if (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && !tag.startsWith(TodayTags.QUICK_EXTEND)) {
             waitFor("quick tiles shown") { exists("quick-row") }
             if (!exists(tag)) {
                 // tiles further right in the side-scrolling row aren't composed until scrolled to
@@ -133,7 +133,7 @@ class TodayButtonsTest {
             tap(TodayTags.QUICK_PREFIX + m)
             waitFor("DND on after $m min tile") { dndOn && prefs.current.quick != null }
             seeText("Quiet for")
-            tap(TodayTags.QUICK_END)
+            tap(TodayTags.HERO_PRIMARY)                       // "End" on the status card
             waitFor("DND off after End") { !dndOn && prefs.current.quick == null }
         }
     }
@@ -143,8 +143,12 @@ class TodayButtonsTest {
         tap(TodayTags.QUICK_PREFIX + "open")
         waitFor("Quick Focus with no end") { dndOn && prefs.current.quick != null && prefs.current.quick!!.until == null }
         seeText("Quiet until you turn it off")
-        tap(TodayTags.HERO_PRIMARY)
+        tap(TodayTags.QUICK_END)                          // End tile (no end time to extend)
         waitFor("off") { !dndOn }
+        tap(TodayTags.QUICK_PREFIX + "open")
+        waitFor("on again") { dndOn }
+        tap(TodayTags.HERO_PRIMARY)                       // End on the status card
+        waitFor("off again") { !dndOn }
     }
 
     @Test fun plus15_buttons_extend() {
@@ -157,6 +161,10 @@ class TodayButtonsTest {
         tap(TodayTags.QUICK_EXTEND)
         waitFor("tile +15") { prefs.current.quick!!.until == first.plusSeconds(1800) }
         seeText("Extended until")
+        tap(TodayTags.QUICK_EXTEND + "-30")
+        waitFor("tile +30") { prefs.current.quick!!.until == first.plusSeconds(3600) }
+        tap(TodayTags.QUICK_EXTEND + "-60")
+        waitFor("tile +1h") { prefs.current.quick!!.until == first.plusSeconds(7200) }
     }
 
     @Test fun until_alarm_tile_with_and_without_alarm() {
@@ -199,7 +207,7 @@ class TodayButtonsTest {
         launch()
         tap(TodayTags.QUICK_PREFIX + 30)
         waitFor("quick active") { prefs.current.quick != null }
-        tap(TodayTags.QUICK_END)
+        tap(TodayTags.HERO_PRIMARY)
         waitFor("DND off (v2 left it on)") { !dndOn }
     }
 
@@ -212,6 +220,7 @@ class TodayButtonsTest {
         tap(TodayTags.HERO_PRIMARY)                       // "Turn off now"
         waitFor("paused + off") { !dndOn && prefs.overrideUntil > 0 }
         seeText("Paused until")
+        seeText("Office paused")
         tap(TodayTags.HERO_PRIMARY)                       // "Resume schedule"
         waitFor("back on") { dndOn && prefs.overrideUntil == 0L }
     }

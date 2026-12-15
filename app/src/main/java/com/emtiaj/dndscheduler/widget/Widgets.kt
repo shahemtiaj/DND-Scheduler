@@ -46,6 +46,11 @@ import com.emtiaj.dndscheduler.engine.FocusActions
 import com.emtiaj.dndscheduler.ui.util.TimeFormat
 import java.time.Instant
 
+/** Loads a widget's data and returns its UI, so the same UI can also be rendered in tests. */
+interface WidgetContent {
+    suspend fun content(context: Context): @Composable () -> Unit
+}
+
 // ---------- shared look ----------
 internal val TextPrimary = ColorProvider(day = Color(0xFF0E1526), night = Color(0xFFEEF2FA))
 internal val TextSecondary = ColorProvider(day = Color(0xFF5B6478), night = Color(0xFF96A0B8))
@@ -82,12 +87,17 @@ internal fun NoAccess() {
 }
 
 // ---------- Quick Focus widget (class name kept from v1.0's Temporary DND widget) ----------
-class QuickFocusWidget : GlanceAppWidget() {
+class QuickFocusWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(130.dp, 110.dp), DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
-        provideContent { if (!data.hasAccess) NoAccess() else Content(data) }
+        return { if (!data.hasAccess) NoAccess() else Content(data) }
     }
 
     @Composable
@@ -147,15 +157,20 @@ class TemporaryDndWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 // ---------- Status widget with the 24h dial ----------
-class StatusWidget : GlanceAppWidget() {
+class StatusWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 120.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
         val density = context.resources.displayMetrics.density
         val bmp = DialRenderer.render(data.todayWindows, Instant.now(), (96 * density).toInt(), isNight(context), data.isOn)
-        provideContent {
-            if (!data.hasAccess) { NoAccess(); return@provideContent }
+        return content@{
+            if (!data.hasAccess) { NoAccess(); return@content }
             val ctx = LocalContext.current
             val wide = LocalSize.current.width >= 240.dp
             Box(
@@ -168,7 +183,7 @@ class StatusWidget : GlanceAppWidget() {
                         DialBox(bmp, data, 96)
                         Spacer(GlanceModifier.width(14.dp))
                         Column(GlanceModifier.defaultWeight()) {
-                            Text(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.state_off),
+                            Text(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.focus_off),
                                 style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
                             Text(data.title, style = TextStyle(color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                             Text(data.subtitle, style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 2)
@@ -192,7 +207,7 @@ class StatusWidget : GlanceAppWidget() {
             Image(ImageProvider(bmp), null, GlanceModifier.fillMaxSize())
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(if (sizeDp > 85) 20.dp else 16.dp))
-                Text(if (d.isOn) ctx.getString(R.string.state_on) else ctx.getString(R.string.state_off_short),
+                Text(if (d.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
                     style = TextStyle(color = TextPrimary, fontSize = if (sizeDp > 85) 13.sp else 11.sp, fontWeight = FontWeight.Bold))
             }
         }
@@ -204,13 +219,18 @@ class StatusWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 // ---------- Today / Up next widget ----------
-class TodayWidget : GlanceAppWidget() {
+class TodayWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
-        provideContent {
-            if (!data.hasAccess) { NoAccess(); return@provideContent }
+        return content@{
+            if (!data.hasAccess) { NoAccess(); return@content }
             val ctx = LocalContext.current
             val tall = LocalSize.current.height >= 170.dp
             Column(
@@ -220,7 +240,7 @@ class TodayWidget : GlanceAppWidget() {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(ctx.getString(R.string.widget_up_next), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                         modifier = GlanceModifier.defaultWeight())
-                    Text(if (data.isOn) ctx.getString(R.string.state_on) else ctx.getString(R.string.state_off_short),
+                    Text(if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
                         style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
                 }
                 Spacer(GlanceModifier.height(8.dp))

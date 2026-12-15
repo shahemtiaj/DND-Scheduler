@@ -84,7 +84,11 @@ data class NextPrayer(
     val quietFrom: Instant?,      // null when Salah Silence won't quiet this one
     val all: List<Pair<Prayer, LocalTime>>,
     val nextIndex: Int,
+    val zone: ZoneId,
 ) {
+    /** Times are shown in the city's own clock, like the list of all five prayers. */
+    fun local(t: Instant): LocalTime = t.atZone(zone).toLocalTime()
+
     companion object {
         fun compute(cfg: PrayerConfig, now: Instant): NextPrayer {
             val city = Cities.byId(cfg.cityId)
@@ -98,7 +102,7 @@ data class NextPrayer(
                     if (at.isAfter(now)) {
                         val jumuah = p == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
                         val quiet = if (cfg.enabled && p in cfg.enabledPrayers) at.plusSeconds(if (jumuah) 0 else cfg.delayMinutes * 60L) else null
-                        return NextPrayer(p, jumuah, at, quiet, list, i)
+                        return NextPrayer(p, jumuah, at, quiet, list, i, zone)
                     }
                 }
                 return null
@@ -108,16 +112,21 @@ data class NextPrayer(
     }
 }
 
-class PrayerWidget : GlanceAppWidget() {
+class PrayerWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 110.dp), DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val cfg = Prefs.get(context).current.prayer
         val data = WidgetData.load(context)
         val now = Instant.now()
         val next = NextPrayer.compute(cfg, now)
         val quietNow = data.status.state?.primary?.source == QuietSource.PRAYER
-        provideContent { Content(cfg, next, now, quietNow) }
+        return { Content(cfg, next, now, quietNow) }
     }
 
     @Composable
@@ -129,7 +138,7 @@ class PrayerWidget : GlanceAppWidget() {
         val statusLine = when {
             !cfg.enabled -> ctx.getString(R.string.widget_prayer_off)
             quietNow -> ctx.getString(R.string.widget_prayer_quiet_now)
-            n.quietFrom != null -> ctx.getString(R.string.widget_prayer_quiet_at, TimeFormat.time(ctx, n.quietFrom))
+            n.quietFrom != null -> ctx.getString(R.string.widget_prayer_quiet_at, TimeFormat.time(ctx, n.local(n.quietFrom)))
             else -> ""
         }
         Column(
@@ -144,7 +153,7 @@ class PrayerWidget : GlanceAppWidget() {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Column(GlanceModifier.defaultWeight()) {
                     Text(name, style = TextStyle(color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                    Text(TimeFormat.time(ctx, n.at), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                    Text(TimeFormat.time(ctx, n.local(n.at)), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1)
                 }
                 if (wide) {
                     Text(
@@ -191,13 +200,13 @@ class PrayerWidgetReceiver : GlanceAppWidgetReceiver() {
 
 object WeekBarRenderer {
     /** One day's 24-hour track with the quiet parts filled in. */
-    fun render(windows: List<QuietWindow>, dayStart: Instant, now: Instant, widthPx: Int, heightPx: Int, dark: Boolean): Bitmap {
+    fun render(windows: List<QuietWindow>, dayStart: Instant, now: Instant, widthPx: Int, heightPx: Int): Bitmap {
+        // The grey track is the widget's own day/night background (wbg_track), so the
+        // bitmap only holds the quiet parts and works in light and dark mode.
         val bmp = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val r = heightPx / 2f
-        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) 0xFF1E2A4A.toInt() else 0xFFE6ECF7.toInt() }
-        c.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), r, r, track)
-        val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) 0xFF33416A.toInt() else 0xFFCBD5E6.toInt(); strokeWidth = heightPx * 0.08f }
+        val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x5594A3BF; strokeWidth = heightPx * 0.08f }
         for (h in listOf(6, 12, 18)) {
             val x = widthPx * h / 24f
             c.drawLine(x, heightPx * 0.3f, x, heightPx * 0.7f, tick)
@@ -219,7 +228,7 @@ object WeekBarRenderer {
         val n = now.epochSecond - dayStart.epochSecond
         if (n in 0..day) {
             val x = widthPx * n / day.toFloat()
-            val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) 0xFFFFFFFF.toInt() else 0xFF0B1C4B.toInt() }
+            val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
             val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF22C5F0.toInt() }
             c.drawCircle(x.coerceIn(r, widthPx - r), r, r * 0.95f, ring)
             c.drawCircle(x.coerceIn(r, widthPx - r), r, r * 0.55f, dot)
@@ -228,15 +237,19 @@ object WeekBarRenderer {
     }
 }
 
-class WeekWidget : GlanceAppWidget() {
+class WeekWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp), DpSize(250.dp, 250.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val now = Instant.now()
-        val dark = isNight(context)
         val density = context.resources.displayMetrics.density
         val w = (230 * density).toInt()
         val h = (10 * density).toInt().coerceAtLeast(12)
@@ -246,10 +259,10 @@ class WeekWidget : GlanceAppWidget() {
             val start = d.atStartOfDay(zone).toInstant()
             val end = d.plusDays(1).atStartOfDay(zone).toInstant()
             val list = windows.filter { it.end.isAfter(start) && it.start.isBefore(end) }
-            Triple(d, list.isNotEmpty(), WeekBarRenderer.render(list, start, now, w, h, dark))
+            Triple(d, list.isNotEmpty(), WeekBarRenderer.render(list, start, now, w, h))
         }
         val anything = days.any { it.second }
-        provideContent {
+        return {
             val ctx = LocalContext.current
             val rows = when {
                 LocalSize.current.height >= 240.dp -> 7
@@ -264,7 +277,7 @@ class WeekWidget : GlanceAppWidget() {
                     Text(ctx.getString(R.string.widget_week_label), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                         modifier = GlanceModifier.defaultWeight(), maxLines = 1)
                     Text(
-                        if (data.isOn) ctx.getString(R.string.state_on) else ctx.getString(R.string.state_off_short),
+                        if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
                         style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium),
                     )
                 }
@@ -277,7 +290,7 @@ class WeekWidget : GlanceAppWidget() {
                 Row(GlanceModifier.fillMaxWidth()) {
                     Spacer(GlanceModifier.width(44.dp))
                     listOf(0, 6, 12, 18).forEach { hr ->
-                        Text(TimeFormat.compactTime(ctx, LocalTime.of(hr, 0)), style = TextStyle(color = TextSecondary, fontSize = 9.sp),
+                        Text(TimeFormat.hourLabel(ctx, hr), style = TextStyle(color = TextSecondary, fontSize = 9.sp),
                             modifier = GlanceModifier.defaultWeight(), maxLines = 1)
                     }
                 }
@@ -288,7 +301,9 @@ class WeekWidget : GlanceAppWidget() {
                             style = TextStyle(color = if (i == 0) Accent else TextPrimary, fontSize = 12.sp, fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Medium),
                             modifier = GlanceModifier.width(44.dp), maxLines = 1,
                         )
-                        Image(ImageProvider(bmp), null, GlanceModifier.defaultWeight().height(10.dp), contentScale = ContentScale.FillBounds)
+                        Box(GlanceModifier.defaultWeight().height(10.dp).background(ImageProvider(R.drawable.wbg_track))) {
+                            Image(ImageProvider(bmp), null, GlanceModifier.fillMaxWidth().height(10.dp), contentScale = ContentScale.FillBounds)
+                        }
                     }
                 }
             }
@@ -304,13 +319,18 @@ class WeekWidgetReceiver : GlanceAppWidgetReceiver() {
 // 3. One-tap DND (1×1)
 // =====================================================================
 
-class ToggleWidget : GlanceAppWidget() {
+class ToggleWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(50.dp, 50.dp), DpSize(100.dp, 100.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
         val minutes = Prefs.get(context).current.tileMinutes
-        provideContent {
+        return {
             val ctx = LocalContext.current
             val big = LocalSize.current.height >= 90.dp && LocalSize.current.width >= 90.dp
             val action = if (data.hasAccess) actionRunCallback<ToggleCallback>() else actionStartActivity<MainActivity>()
@@ -332,7 +352,7 @@ class ToggleWidget : GlanceAppWidget() {
                         Text(
                             when {
                                 !data.hasAccess -> ctx.getString(R.string.needs_access_short)
-                                data.isOn -> data.status.state?.until?.let { TimeFormat.time(ctx, it) } ?: ctx.getString(R.string.state_on)
+                                data.isOn -> data.status.state?.until?.let { TimeFormat.time(ctx, it) } ?: ctx.getString(R.string.focus_on)
                                 else -> TimeFormat.duration(ctx, minutes)
                             },
                             style = TextStyle(color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
@@ -378,12 +398,17 @@ data class FocusStats(val todayMin: Int, val weekMin: Int, val streak: Int) {
     }
 }
 
-class StatsWidget : GlanceAppWidget() {
+class StatsWidget : GlanceAppWidget(), WidgetContent {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 110.dp), DpSize(250.dp, 110.dp)))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val c = content(context)
+        provideContent { c() }
+    }
+
+    override suspend fun content(context: Context): @Composable () -> Unit {
         val stats = FocusStats.load(context)
-        provideContent {
+        return {
             val ctx = LocalContext.current
             val wide = LocalSize.current.width >= 240.dp
             val streakText = TimeFormat.digits(ctx, ctx.resources.getQuantityString(R.plurals.days_count, stats.streak, stats.streak))

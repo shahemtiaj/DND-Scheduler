@@ -66,6 +66,18 @@ object TimeFormat {
         return digits(context, s)
     }
 
+    /** Hour marks for charts: "12 AM", "6 PM" (or "00", "18" in 24-hour mode; Bangla digits in Bangla). */
+    fun hourLabel(context: Context, hour: Int): String {
+        val full = time(context, hour, 0)
+        return full.replace(":00", "").replace(":০০", "")
+    }
+
+    /** Short countdown for tight spaces like the dial: "2:17" from an hour up, "45m" below. */
+    fun countdown(context: Context, from: Instant, to: Instant): String {
+        val min = ((to.toEpochMilli() - from.toEpochMilli() + 59_999) / 60_000).toInt().coerceAtLeast(1)
+        return if (min >= 60) digits(context, "%d:%02d".format(min / 60, min % 60)) else duration(context, min)
+    }
+
     fun durationBetween(context: Context, from: Instant, to: Instant): String {
         val min = ((to.toEpochMilli() - from.toEpochMilli() + 59_999) / 60_000).toInt().coerceAtLeast(1)
         return duration(context, min)

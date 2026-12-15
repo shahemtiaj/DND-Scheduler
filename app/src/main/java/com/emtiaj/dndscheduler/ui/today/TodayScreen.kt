@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -252,12 +253,16 @@ fun TodayScreen(
         item(key = "quick-h") { SectionHeader(stringResource(R.string.quick_focus)) }
         item(key = "quick") {
             if (status.isQuick) {
+                // While Quick Focus runs, the card above has End; here you can add time.
                 val until = status.state?.until
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (until != null) {
                         QuickTile(stringResource(R.string.action_plus_15), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND) { extend(15) }
+                        QuickTile(stringResource(R.string.action_plus_30), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-30") { extend(30) }
+                        QuickTile(stringResource(R.string.action_plus_1h), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-60") { extend(60) }
+                    } else {
+                        QuickTile(stringResource(R.string.action_end), Icons.Rounded.NotificationsOff, Modifier.weight(1f), accent = true, tag = TodayTags.QUICK_END) { turnOff() }
                     }
-                    QuickTile(stringResource(R.string.action_end), Icons.Rounded.NotificationsOff, Modifier.weight(1f), accent = true, tag = TodayTags.QUICK_END) { turnOff() }
                 }
             } else {
                 val alarm = remember(status.now.epochSecond / 60) { vm.nextAlarm() }
@@ -430,10 +435,11 @@ private fun HeroCard(
                 FocusDial(arcs = arcs, nowFraction = nowFrac, size = 120.dp, stroke = 11.dp, onDark = on) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Rounded.Bedtime, null, tint = if (on) Brand.Cyan else MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                        val remaining = s.state?.until?.let { TimeFormat.durationBetween(ctx, s.now, it) }
+                        val remaining = if (hasAccess) s.state?.until?.let { TimeFormat.countdown(ctx, s.now, it) } else null
                         Text(
-                            remaining ?: if (on) stringResource(R.string.state_on) else stringResource(R.string.state_off_short),
-                            style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 1,
+                            remaining ?: if (on) stringResource(R.string.focus_on) else stringResource(R.string.state_off_short),
+                            style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 2, textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = 74.dp),
                         )
                     }
                 }
@@ -444,7 +450,7 @@ private fun HeroCard(
                         s.state != null -> stringResource(R.string.state_quiet_now)
                         s.systemDndOn -> stringResource(R.string.state_dnd_other)
                         s.isPaused -> stringResource(R.string.state_paused)
-                        else -> stringResource(R.string.state_off)
+                        else -> stringResource(R.string.focus_off)
                     }
                     Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = if (on) Brand.Cyan else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
@@ -454,6 +460,7 @@ private fun HeroCard(
                         st != null && st.primary.source == QuietSource.QUICK -> stringResource(R.string.quick_focus)
                         st != null -> st.primary.label
                         s.systemDndOn -> stringResource(R.string.dnd_on_title)
+                        s.isPaused && s.pausedLabel != null -> stringResource(R.string.x_paused, s.pausedLabel)
                         s.next != null -> stringResource(R.string.next_up)
                         else -> stringResource(R.string.all_clear)
                     }
@@ -641,7 +648,7 @@ private fun ScheduleCard(
                             Text(s.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             if (active) {
                                 Spacer(Modifier.width(8.dp))
-                                Pill(stringResource(R.string.state_on), MaterialTheme.colorScheme.primary)
+                                Pill(stringResource(R.string.focus_on), MaterialTheme.colorScheme.primary)
                             }
                         }
                         Text(

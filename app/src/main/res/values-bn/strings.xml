@@ -7,8 +7,8 @@
     <string name="today_title">আজ</string>
 
     <!-- State -->
-    <string name="state_on">চালু</string>
-    <string name="state_off">ফোকাস বন্ধ আছে</string>
+    <string name="focus_on">চালু</string>
+    <string name="focus_off">ফোকাস বন্ধ আছে</string>
     <string name="state_off_short">বন্ধ</string>
     <string name="state_quiet_now">এখন সাইলেন্ট</string>
     <string name="state_paused">আপনি থামিয়েছেন</string>
@@ -66,7 +66,7 @@
     <string name="auto_schedules">স্বয়ংক্রিয় শিডিউল</string>
     <string name="auto_schedules_on">নিজে থেকেই চলছে</string>
     <string name="schedules_paused">সব শিডিউল থামানো আছে</string>
-    <string name="schedule_hint">একবারের জন্য বাদ দিতে বা কপি করতে শিডিউলে চেপে ধরুন। মুছতে বাঁয়ে সোয়াইপ করুন।</string>
+    <string name="schedule_hint">একবার বাদ দিতে, কপি করতে বা মুছতে শিডিউলের ⋯ চাপুন। মুছতে বাঁয়ে সোয়াইপও করতে পারেন।</string>
     <string name="deleted_x">“%1$s” মুছে ফেলা হয়েছে</string>
     <string name="copy_of">%1$s (কপি)</string>
     <string name="skip_next">পরেরবার বাদ দিন</string>

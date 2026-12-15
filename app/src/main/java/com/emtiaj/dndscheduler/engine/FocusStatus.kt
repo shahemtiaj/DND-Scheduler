@@ -18,6 +18,8 @@ data class FocusStatus(
     val windows: List<QuietWindow> = emptyList(),
     val state: FocusState? = null,
     val pausedUntil: Instant? = null,
+    /** Name of the schedule or prayer that is paused ("Office"). */
+    val pausedLabel: String? = null,
     val next: QuietWindow? = null,
     val systemDndOn: Boolean = false,
     val systemMode: FocusMode? = null,
@@ -48,6 +50,7 @@ data class FocusStatus(
                 windows = windows,
                 state = if (paused) null else raw,
                 pausedUntil = if (paused) Instant.ofEpochMilli(override) else null,
+                pausedLabel = if (paused) raw?.primary?.label else null,
                 next = FocusPlanner.nextWindow(windows, now),
                 systemDndOn = dnd.isDndOn,
                 systemMode = FocusMode.fromFilter(filter),

@@ -7,10 +7,12 @@
     <string name="dnd_on_outside">Turned on outside this app</string>
     <string name="action_turn_off">Turn off</string>
     <string name="action_plus_1h">+1 hour</string>
+    <string name="action_plus_30">+30 min</string>
     <string name="paused_until_x">Paused until %1$s</string>
     <string name="x_paused">%1$s paused</string>
     <string name="allow_access">Allow access</string>
-    <string name="needs_access_hero">Allow Do Not Disturb access so the app can quiet your phone.</string>
+    <string name="needs_access_hero">The app needs this to quiet your phone on time.</string>
+    <string name="starts_at_x">Starts at %1$s</string>
     <string name="ends_in_x">Ends in %1$s</string>
 
     <!-- Home: access dialog -->

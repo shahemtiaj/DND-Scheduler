@@ -55,14 +55,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val schedules: StateFlow<List<DndSchedule>> =
         db.dndDao().observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val usage: StateFlow<List<DndUsage>> =
-        db.usageDao().observeSince(System.currentTimeMillis() - 35L * 86_400_000)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
     private val _permissions = MutableStateFlow(Permissions())
     val permissions = _permissions.asStateFlow()
 
     private val tick = MutableStateFlow(0L)
+
+    /** History plus the quiet time that is running right now, so Insights is never behind. */
+    val usage: StateFlow<List<DndUsage>> =
+        combine(db.usageDao().observeSince(System.currentTimeMillis() - 35L * 86_400_000), tick) { list, _ ->
+            val now = System.currentTimeMillis()
+            if (prefs.managedFilter != 0 && prefs.sessionStart in 1 until now) {
+                list + DndUsage(startTimeMillis = prefs.sessionStart, endTimeMillis = now, durationMillis = now - prefs.sessionStart,
+                    label = prefs.sessionLabel, kind = prefs.sessionKind)
+            } else list
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val timeline: StateFlow<TimelineUi> = combine(schedules, settings, tick) { _, _, t -> t }

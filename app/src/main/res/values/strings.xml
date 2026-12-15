@@ -9,8 +9,8 @@
     <string name="today_title">Today</string>
 
     <!-- State -->
-    <string name="state_on">On</string>
-    <string name="state_off">Focus is off</string>
+    <string name="focus_on">On</string>
+    <string name="focus_off">Focus is off</string>
     <string name="state_off_short">Off</string>
     <string name="state_quiet_now">Quiet now</string>
     <string name="state_paused">Paused by you</string>
@@ -68,7 +68,7 @@
     <string name="auto_schedules">Automatic schedules</string>
     <string name="auto_schedules_on">Running on their own</string>
     <string name="schedules_paused">All schedules are paused</string>
-    <string name="schedule_hint">Long-press a schedule to skip it once or duplicate it. Swipe left to delete.</string>
+    <string name="schedule_hint">Tap ⋯ on a schedule to skip it once, copy it or delete it. You can also swipe left to delete.</string>
     <string name="deleted_x">“%1$s” deleted</string>
     <string name="copy_of">%1$s copy</string>
     <string name="skip_next">Skip next time</string>
