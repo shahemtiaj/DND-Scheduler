@@ -176,8 +176,8 @@ class MarketingShots {
     @Test @Config(qualifiers = "+night") fun dk24() = d("24_onboarding3", onboarding = true) { tab("Skip") }
     @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun dk25() = d("25_bn_today")
     @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun dk26() = d("26_bn_settings") { tab("সেটিংস") }
-    @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun dk27() = d("27_bn_prayer") { tab("সেটিংস"); tab("নামাজের সময় সাইলেন্ট") }
-    @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun dk28() = d("28_bn_insights") { tab("পরিসংখ্যান") }
+    @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun dk27() = d("27_bn_prayer") { tab("সেটিংস"); tab("নামাজে সাইলেন্ট") }
+    @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun dk28() = d("28_bn_insights") { tab("হিসাব") }
 
     // ---- Bangla ----
     @Test @Config(qualifiers = "+bn") fun bn1Today() = shoot("bn_1_today")
@@ -189,9 +189,9 @@ class MarketingShots {
     }
     @Test @Config(qualifiers = "+bn") fun bn4Prayer() = shoot("bn_4_prayer") {
         compose.onNodeWithText("সেটিংস").performClick(); compose.waitForIdle()
-        compose.onNodeWithText("নামাজের সময় সাইলেন্ট").performClick()
+        compose.onNodeWithText("নামাজে সাইলেন্ট").performClick()
     }
-    @Test @Config(qualifiers = "+bn") fun bn5Insights() = shoot("bn_5_insights") { compose.onNodeWithText("পরিসংখ্যান").performClick() }
+    @Test @Config(qualifiers = "+bn") fun bn5Insights() = shoot("bn_5_insights") { compose.onNodeWithText("হিসাব").performClick() }
     @Test @Config(qualifiers = "bn-w393dp-h852dp-night-xxhdpi") fun bn6Dark() = shoot("bn_6_dark")
     @Test @Config(qualifiers = "+bn") fun bn7Settings() = shoot("bn_7_settings") { compose.onNodeWithText("সেটিংস").performClick() }
 }

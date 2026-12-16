@@ -2,27 +2,27 @@
 <resources>
     <string name="state_dnd_other">DND চালু আছে</string>
     <string name="dnd_on_title">ডু নট ডিস্টার্ব চালু আছে</string>
-    <string name="dnd_on_outside">অ্যাপের বাইরে থেকে চালু করা হয়েছে</string>
+    <string name="dnd_on_outside">অন্য কোথাও থেকে চালু করা হয়েছে</string>
     <string name="action_turn_off">বন্ধ করুন</string>
     <string name="action_plus_1h">+১ ঘণ্টা</string>
     <string name="action_plus_30">+৩০ মিনিট</string>
-    <string name="paused_until_x">%1$s পর্যন্ত থামানো</string>
-    <string name="x_paused">%1$s থামানো আছে</string>
-    <string name="allow_access">অনুমতি দিন</string>
+    <string name="paused_until_x">%1$s পর্যন্ত বন্ধ</string>
+    <string name="x_paused">%1$s এখন বন্ধ</string>
+    <string name="allow_access">পারমিশন দিন</string>
     <string name="needs_access_hero">ঠিক সময়ে ফোন সাইলেন্ট করতে এটা লাগবে।</string>
     <string name="starts_at_x">%1$s-এ শুরু</string>
 
-    <string name="access_dialog_text">অনুমতি না দিলে অ্যান্ড্রয়েড অ্যাপটাকে DND চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>
+    <string name="access_dialog_text">এই পারমিশন না দিলে Android অ্যাপটাকে DND চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>
 
     <string name="snack_quiet_for">%1$s সাইলেন্ট · %2$s পর্যন্ত</string>
     <string name="snack_quiet_until_off">আপনি বন্ধ না করা পর্যন্ত সাইলেন্ট</string>
     <string name="snack_quiet_until_alarm">%1$s-এর অ্যালার্ম পর্যন্ত সাইলেন্ট</string>
     <string name="snack_extended">%1$s পর্যন্ত বাড়ানো হলো</string>
-    <string name="snack_dnd_off">ডু নট ডিস্টার্ব বন্ধ হয়েছে</string>
+    <string name="snack_dnd_off">ডু নট ডিস্টার্ব বন্ধ হলো</string>
     <string name="snack_resumed">শিডিউল আবার চালু হলো</string>
     <string name="snack_skipping">%1$s বাদ যাবে · %2$s</string>
     <string name="snack_nothing_to_skip">সামনের এক সপ্তাহে বাদ দেওয়ার মতো কিছু নেই</string>
-    <string name="skip_needs_master">আগে স্বয়ংক্রিয় শিডিউল চালু করুন</string>
+    <string name="skip_needs_master">আগে অটো শিডিউল চালু করুন</string>
     <string name="skip_needs_enabled">আগে শিডিউলটা চালু করুন</string>
 
     <string name="more_options">আরও অপশন</string>
@@ -33,31 +33,31 @@
     <string name="day_tomorrow">কাল</string>
     <string name="now_label">এখন</string>
 
-    <string name="whats_new_title">৩.০-তে নতুন যা আছে</string>
-    <string name="wn1_title">যেকোনো জায়গায় নামাজের সাইলেন্স</string>
-    <string name="wn1_text">মসজিদের জামাতের সময় ধরে চুপ থাকুন, জামাতের একটু আগে থেকে একটু পর পর্যন্ত। চাইলে আজান ধরেও। বাংলাদেশে ইসলামিক ফাউন্ডেশনের সময়সূচি, অন্য দেশে সেখানকার নিয়ম।</string>
+    <string name="whats_new_title">৩.০-তে নতুন কী</string>
+    <string name="wn1_title">যেকোনো জায়গায় নামাজে সাইলেন্ট</string>
+    <string name="wn1_text">আপনার মসজিদের জামাতের সময় ধরে ফোন সাইলেন্ট হবে, জামাতের একটু আগে থেকে একটু পর পর্যন্ত। চাইলে আজানের সময় ধরেও। বাংলাদেশে ইসলামিক ফাউন্ডেশনের সময়সূচি, অন্য দেশে সেখানকার নিয়ম।</string>
     <string name="wn2_title">রমজান আর হিজরি তারিখ</string>
-    <string name="wn2_text">হোম স্ক্রিনে সেহরি-ইফতারের সময়, তারাবির জন্য বাড়তি সাইলেন্স, আর সবখানে হিজরি তারিখ।</string>
+    <string name="wn2_text">হোম স্ক্রিনে সেহরি-ইফতারের সময়, তারাবির জন্য বাড়তি সাইলেন্ট সময়, আর সবখানে হিজরি তারিখ।</string>
     <string name="wn3_title">ফোকাস টাইমার</string>
-    <string name="wn3_text">২৫ মিনিট চুপ, ৫ মিনিট বিরতি, আবার শুরু। সময় নিজের মতো বদলে নিন।</string>
+    <string name="wn3_text">২৫ মিনিট সাইলেন্ট, ৫ মিনিট বিরতি, তারপর আবার। সময়গুলো নিজের মতো বদলে নিন।</string>
     <string name="wn4_title">অটোমেশন</string>
-    <string name="wn4_text">রাতে চার্জে দিলেই ঘুম মোড, ক্যালেন্ডারের মিটিংয়ে চুপ, আর ঘুমানোর আগে একটা ছোট মনে করিয়ে দেওয়া।</string>
+    <string name="wn4_text">রাতে চার্জে দিলেই ঘুম মোড, ক্যালেন্ডারের মিটিংয়ে সাইলেন্ট, আর ঘুমানোর আগে ছোট্ট একটা রিমাইন্ডার।</string>
     <string name="wn5_title">৪টা নতুন উইজেট আর ব্যাকআপ</string>
-    <string name="wn5_text">পরের নামাজ, সপ্তাহের শিডিউল, এক ট্যাপে DND আর ফোকাসের হিসাব। সাথে শিডিউলের ব্যাকআপ-রিস্টোর।</string>
+    <string name="wn5_text">পরের নামাজ, সপ্তাহের শিডিউল, এক চাপে DND আর ফোকাসের হিসাব। সাথে শিডিউলের ব্যাকআপ আর রিস্টোর।</string>
     <string name="got_it">বুঝেছি</string>
 
     <string name="widget_prayer_label">পরের নামাজ</string>
-    <string name="widget_prayer_desc">কাউন্টডাউনসহ পরের নামাজের সময়</string>
+    <string name="widget_prayer_desc">পরের নামাজের সময় আর কাউন্টডাউন</string>
     <string name="widget_prayer_in">আর %1$s</string>
     <string name="widget_prayer_quiet_at">%1$s থেকে সাইলেন্ট</string>
     <string name="widget_prayer_quiet_now">এখন নামাজের জন্য সাইলেন্ট</string>
-    <string name="widget_prayer_off">নামাজের সময় সাইলেন্ট বন্ধ · চালু করতে চাপুন</string>
+    <string name="widget_prayer_off">নামাজে সাইলেন্ট বন্ধ · চালু করতে চাপুন</string>
     <string name="widget_week_label">সপ্তাহের শিডিউল</string>
     <string name="widget_week_desc">সামনের ৭ দিনের সাইলেন্ট সময়</string>
     <string name="widget_toggle_label">এক চাপে DND</string>
     <string name="widget_toggle_desc">চাপলে সাইলেন্ট, আবার চাপলে বন্ধ</string>
     <string name="widget_stats_label">ফোকাসের হিসাব</string>
-    <string name="widget_stats_desc">আজকের সাইলেন্ট সময় আর টানা কতদিন</string>
+    <string name="widget_stats_desc">আজ কতক্ষণ সাইলেন্ট ছিল আর টানা কত দিন</string>
     <string name="widget_stats_today">আজ</string>
     <string name="widget_no_schedules">এই সপ্তাহে কোনো সাইলেন্ট সময় নেই</string>
 </resources>

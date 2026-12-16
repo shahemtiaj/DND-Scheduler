@@ -18,6 +18,8 @@ data class QuietWindow(
     val scheduleId: Long? = null,
     val icon: String = "moon",
     val color: Int = 0,
+    /** A moment inside the window worth marking, like the jamaat starting. */
+    val marker: Instant? = null,
 ) {
     operator fun contains(t: Instant) = !t.isBefore(start) && t.isBefore(end)
 }

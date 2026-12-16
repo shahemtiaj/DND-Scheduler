@@ -38,6 +38,21 @@ class LiveNotificationTest {
         assertEquals(1000, Live.progress(s, e, e.plusSeconds(5)))
     }
 
+    @Test fun line_moves_often_for_short_windows_and_once_a_minute_for_long_ones() {
+        assertEquals(15_000L, Live.tickFor(java.time.Duration.ofMinutes(30)))
+        assertEquals(60_000L, Live.tickFor(java.time.Duration.ofHours(8)))
+    }
+
+    @Test fun prayer_card_marks_the_jamaat() {
+        val now = Instant.now()
+        val jamaat = now.plusSeconds(300)
+        Prefs.get(ctx).liveCard = "Dhuhr|${now.minusSeconds(600).toEpochMilli()}|${now.plusSeconds(1200).toEpochMilli()}|mosque|${jamaat.toEpochMilli()}"
+        Notifier.postWindowCard(ctx, now)
+        val n = shadowOf(nm).allNotifications.single()
+        assertEquals("Jamaat " + com.emtiaj.dndscheduler.ui.util.TimeFormat.time(ctx, jamaat), n.extras.getString("android.subText"))
+        assertTrue(n.extras.getInt("android.progress") in 320..345)
+    }
+
     @Test fun chip_reads_short() {
         val now = Instant.parse("2026-12-16T10:00:00Z")
         assertEquals("25m", Live.chip(ctx, now.plusSeconds(25 * 60), now))

@@ -36,5 +36,6 @@
     <string name="a11y_more">Increase %s</string>
     <string name="perm_sheet_allow">Allow</string>
     <string name="wn7_title">Live notifications</string>
-    <string name="wn7_text">Quick Focus, the timer and every quiet window show a bar that fills as time passes. On Android 16 you also get a small time left chip in the status bar.</string>
+    <string name="wn7_text">Quick Focus, the timer and every quiet window show a line that fills as time passes, with its own icon riding along. At prayer times a gold dot marks when the jamaat starts. On Android 16 you also get a time left chip in the status bar.</string>
+    <string name="live_jamaat_x">Jamaat %1$s</string>
 </resources>

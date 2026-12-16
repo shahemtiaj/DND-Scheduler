@@ -267,7 +267,8 @@ object PrayerSilence {
                 val isJumuah = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
                 val (start, end) = window(cfg, date, prayer, day)
                 if (end.toInstant().isAfter(from) && start.toInstant().isBefore(to)) {
-                    out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5)
+                    val marker = if (cfg.timing == PrayerTiming.JAMAAT) jamaatTime(cfg, date, prayer, day).at.toInstant() else null
+                    out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5, marker = marker)
                 }
             }
             date = date.plusDays(1)

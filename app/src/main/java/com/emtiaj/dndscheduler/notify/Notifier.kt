@@ -158,6 +158,8 @@ object Notifier {
             state.primary.label.replace("|", " "),
             state.primary.start.toEpochMilli(),
             state.until?.toEpochMilli() ?: 0L,
+            if (src == com.emtiaj.dndscheduler.engine.QuietSource.PRAYER) "mosque" else state.primary.icon,
+            state.primary.marker?.toEpochMilli() ?: 0L,
         ).joinToString("|")
         postWindowCard(context, java.time.Instant.now())
     }
@@ -169,7 +171,9 @@ object Notifier {
     fun postWindowCard(context: Context, now: java.time.Instant) {
         val nm = NotificationManagerCompat.from(context)
         val parts = Prefs.get(context).liveCard.split("|")
-        if (parts.size != 3 || !canPost(context) || !Prefs.get(context).current.notifyTransitions) { nm.cancel(ID_TRANSITION); return }
+        if (parts.size < 3 || !canPost(context) || !Prefs.get(context).current.notifyTransitions) { nm.cancel(ID_TRANSITION); return }
+        val kind = parts.getOrNull(3) ?: ""
+        val marker = parts.getOrNull(4)?.toLongOrNull()?.takeIf { it > 0 }?.let { java.time.Instant.ofEpochMilli(it) }
         val start = java.time.Instant.ofEpochMilli(parts[1].toLongOrNull() ?: 0)
         val until = parts[2].toLongOrNull()?.takeIf { it > 0 }?.let { java.time.Instant.ofEpochMilli(it) }
         if (until != null && !now.isBefore(until)) { nm.cancel(ID_TRANSITION); return }
@@ -187,7 +191,8 @@ object Notifier {
         if (until != null) {
             b.setWhen(until.toEpochMilli()).setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true)
                 .setTimeoutAfter(until.toEpochMilli() - System.currentTimeMillis() + 5_000)
-            Live.window(context, b, start, until, now)
+            Live.window(context, b, start, until, now, kind, marker)
+            if (marker != null) b.setSubText(context.getString(R.string.live_jamaat_x, TimeFormat.time(context, marker)))
         }
         try { nm.notify(ID_TRANSITION, b.build()) } catch (_: SecurityException) {}
     }
@@ -224,7 +229,7 @@ object Notifier {
                 .setShowWhen(true)
                 .addAction(0, context.getString(R.string.action_plus_15), action(context, ActionReceiver.ACTION_EXTEND, 23))
                 .setTimeoutAfter(quick.until.toEpochMilli() - System.currentTimeMillis() + 5_000)
-            Live.window(context, b, quick.startedAt, quick.until, java.time.Instant.now())
+            Live.window(context, b, quick.startedAt, quick.until, java.time.Instant.now(), "quick", null)
         } else {
             b.setContentText(context.getString(R.string.notif_no_end))
         }

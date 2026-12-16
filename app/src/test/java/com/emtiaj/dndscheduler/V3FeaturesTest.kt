@@ -460,4 +460,15 @@ class V3FeaturesTest {
         assertEquals(end, prefs.current.quick!!.until!!.toEpochMilli())
         assertTrue(nm.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL)
     }
+
+    @Test fun jamaat_windows_carry_the_jamaat_moment() {
+        val cfg = com.emtiaj.dndscheduler.engine.PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT, cityId = "dhaka")
+        val from = java.time.ZonedDateTime.of(2026, 12, 16, 0, 0, 0, 0, java.time.ZoneId.of("Asia/Dhaka")).toInstant()
+        val ws = com.emtiaj.dndscheduler.engine.PrayerSilence.windows(cfg, from, from.plusSeconds(86_400)) { p, _ -> p.name }
+        val dhuhr = ws.first { it.label == "DHUHR" && it.start.isAfter(from) }
+        assertEquals(java.time.LocalTime.of(13, 30), dhuhr.marker!!.atZone(java.time.ZoneId.of("Asia/Dhaka")).toLocalTime())
+        assertEquals(15L, java.time.Duration.between(dhuhr.start, dhuhr.marker).toMinutes())
+        val adhan = com.emtiaj.dndscheduler.engine.PrayerSilence.windows(cfg.copy(timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN), from, from.plusSeconds(86_400)) { p, _ -> p.name }
+        assertTrue(adhan.all { it.marker == null })
+    }
 }
