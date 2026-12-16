@@ -60,7 +60,16 @@ import com.emtiaj.dndscheduler.ui.MainViewModel
 import com.emtiaj.dndscheduler.ui.insights.InsightsScreen
 import com.emtiaj.dndscheduler.ui.onboarding.OnboardingScreen
 import com.emtiaj.dndscheduler.ui.settings.AboutScreen
-import com.emtiaj.dndscheduler.ui.settings.PrayerScreen
+import com.emtiaj.dndscheduler.ui.salah.SalahScreen
+import com.emtiaj.dndscheduler.ui.settings.AutomationsScreen
+import com.emtiaj.dndscheduler.ui.settings.ImportantCallsScreen
+import com.emtiaj.dndscheduler.ui.today.TutorialOverlay
+import com.emtiaj.dndscheduler.ui.today.TutorialSteps
+import com.emtiaj.dndscheduler.ui.today.TutorialTargets
+import com.emtiaj.dndscheduler.ui.today.tutorialTarget
+import com.emtiaj.dndscheduler.ui.update.rememberAppUpdate
+import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.ui.platform.testTag
 import com.emtiaj.dndscheduler.ui.settings.PrivacyScreen
 import com.emtiaj.dndscheduler.ui.settings.SettingsScreen
 import com.emtiaj.dndscheduler.ui.theme.AppTheme
@@ -111,16 +120,29 @@ object Routes {
     const val PRAYER = "prayer"
     const val ABOUT = "about"
     const val PRIVACY = "privacy"
+    const val AUTOMATIONS = "automations"
+    const val CALLS = "calls"
+}
+
+object Tabs {
+    const val TODAY = 0
+    const val SALAH = 1
+    const val INSIGHTS = 2
+    const val SETTINGS = 3
 }
 
 @Composable
 fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableState<String?> = remember { mutableStateOf(null) }) {
     val nav = rememberNavController()
     val start = remember { if (startOnboarding) Routes.ONBOARDING else Routes.MAIN }
+    val tab = rememberSaveable { mutableIntStateOf(Tabs.TODAY) }
     LaunchedEffect(pendingRoute.value) {
         val r = pendingRoute.value ?: return@LaunchedEffect
         pendingRoute.value = null
-        if (r == Routes.PRAYER && nav.currentDestination?.route != Routes.ONBOARDING) nav.navigate(Routes.PRAYER) { launchSingleTop = true }
+        if (r == Routes.PRAYER && nav.currentDestination?.route != Routes.ONBOARDING) {
+            nav.popBackStack(Routes.MAIN, inclusive = false)
+            tab.intValue = Tabs.SALAH
+        }
     }
     NavHost(
         navController = nav,
@@ -137,61 +159,89 @@ fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableSt
                 nav.navigate(Routes.MAIN) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
             }
         }
-        composable(Routes.MAIN) { MainTabs(vm, nav) }
-        composable(Routes.PRAYER) { PrayerScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.MAIN) { MainTabs(vm, nav, tab) }
         composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.AUTOMATIONS) { AutomationsScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.CALLS) { ImportantCallsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
     }
 }
 
 @Composable
-private fun MainTabs(vm: MainViewModel, nav: NavHostController) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androidx.compose.runtime.MutableIntState) {
+    var tab by tabState
     val snackbar = remember { SnackbarHostState() }
-    Scaffold(
-        containerColor = AppTheme.ext.groupedBackground,
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            Column(Modifier.fillMaxWidth()) {
-                HorizontalDivider(thickness = 0.5.dp, color = AppTheme.ext.separator)
-                NavigationBar(containerColor = AppTheme.ext.card, tonalElevation = 0.dp) {
-                    val items = listOf(
-                        Triple(R.string.tab_today, Icons.Rounded.Bedtime, 0),
-                        Triple(R.string.tab_insights, Icons.Rounded.Insights, 1),
-                        Triple(R.string.tab_settings, Icons.Rounded.Settings, 2),
-                    )
-                    items.forEach { (label, icon, i) ->
-                        NavigationBarItem(
-                            selected = tab == i,
-                            onClick = { tab = i },
-                            icon = { Icon(icon, null) },
-                            label = { Text(stringResource(label), style = MaterialTheme.typography.labelSmall) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                unselectedIconColor = AppTheme.ext.textTertiary,
-                                unselectedTextColor = AppTheme.ext.textSecondary,
-                            ),
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val targets = remember { TutorialTargets() }
+    var tutorialStep by remember { mutableIntStateOf(0) }
+    val showTutorial = settings.onboardingDone && !settings.tutorialDone && tab == Tabs.TODAY
+    val update = rememberAppUpdate()
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = AppTheme.ext.groupedBackground,
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                Column(Modifier.fillMaxWidth()) {
+                    HorizontalDivider(thickness = 0.5.dp, color = AppTheme.ext.separator)
+                    NavigationBar(containerColor = AppTheme.ext.card, tonalElevation = 0.dp) {
+                        val items = listOf(
+                            Triple(R.string.tab_today, Icons.Rounded.Bedtime, Tabs.TODAY),
+                            Triple(R.string.tab_salah, Icons.Rounded.Mosque, Tabs.SALAH),
+                            Triple(R.string.tab_insights, Icons.Rounded.Insights, Tabs.INSIGHTS),
+                            Triple(R.string.tab_settings, Icons.Rounded.Settings, Tabs.SETTINGS),
+                        )
+                        items.forEach { (label, icon, i) ->
+                            NavigationBarItem(
+                                selected = tab == i,
+                                onClick = { tab = i },
+                                icon = { Icon(icon, null) },
+                                label = { Text(stringResource(label), style = MaterialTheme.typography.labelSmall) },
+                                modifier = Modifier.testTag("tab-$i").then(if (i == Tabs.SALAH) Modifier.tutorialTarget(targets, "salah-tab") else Modifier),
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                                    unselectedIconColor = AppTheme.ext.textTertiary,
+                                    unselectedTextColor = AppTheme.ext.textSecondary,
+                                ),
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize()) {
+                AnimatedContent(tab, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) }, label = "tabs") { t ->
+                    when (t) {
+                        Tabs.TODAY -> TodayScreen(
+                            vm, padding, snackbar,
+                            onOpenPrayer = { tab = Tabs.SALAH },
+                            onOpenAutomations = { nav.navigate(Routes.AUTOMATIONS) },
+                            targets = targets,
+                            update = update,
+                        )
+                        Tabs.SALAH -> SalahScreen(vm, padding)
+                        Tabs.INSIGHTS -> InsightsScreen(vm, padding)
+                        else -> SettingsScreen(
+                            vm, padding,
+                            onOpenPrayer = { tab = Tabs.SALAH },
+                            onOpenAbout = { nav.navigate(Routes.ABOUT) },
+                            onOpenPrivacy = { nav.navigate(Routes.PRIVACY) },
+                            onOpenAutomations = { nav.navigate(Routes.AUTOMATIONS) },
+                            onOpenCalls = { nav.navigate(Routes.CALLS) },
+                            onReplayTutorial = { tutorialStep = 0; vm.replayTutorial(); tab = Tabs.TODAY },
                         )
                     }
                 }
             }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize()) {
-            AnimatedContent(tab, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) }, label = "tabs") { t ->
-                when (t) {
-                    0 -> TodayScreen(vm, padding, snackbar, onOpenPrayer = { nav.navigate(Routes.PRAYER) })
-                    1 -> InsightsScreen(vm, padding)
-                    else -> SettingsScreen(
-                        vm, padding,
-                        onOpenPrayer = { nav.navigate(Routes.PRAYER) },
-                        onOpenAbout = { nav.navigate(Routes.ABOUT) },
-                        onOpenPrivacy = { nav.navigate(Routes.PRIVACY) },
-                    )
-                }
-            }
+        }
+        if (showTutorial) {
+            TutorialOverlay(
+                step = tutorialStep,
+                targets = targets,
+                onNext = { if (tutorialStep < TutorialSteps.lastIndex) tutorialStep++ else { vm.finishTutorial(); tutorialStep = 0 } },
+                onSkip = { vm.finishTutorial(); tutorialStep = 0 },
+            )
         }
     }
 }

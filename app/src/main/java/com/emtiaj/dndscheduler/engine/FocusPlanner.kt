@@ -6,7 +6,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-enum class QuietSource { SCHEDULE, QUICK, PRAYER }
+enum class QuietSource { SCHEDULE, QUICK, PRAYER, TIMER, CALENDAR, CHARGING }
 
 /** One concrete stretch of quiet time on the timeline. */
 data class QuietWindow(

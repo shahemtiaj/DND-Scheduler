@@ -187,6 +187,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun markWhatsNewSeen() = prefs.setSeenVersion(WHATS_NEW_VERSION)
 
+    // ---- v3 features ----
+    fun setCharging(c: com.emtiaj.dndscheduler.data.ChargingSleep) {
+        prefs.setCharging(c)
+        launchAction("charging-settings", { com.emtiaj.dndscheduler.engine.BackgroundJobs.sync(ctx, prefs, replace = true) })
+    }
+    fun setCalendar(c: com.emtiaj.dndscheduler.data.CalendarQuiet) {
+        prefs.setCalendar(c)
+        launchAction("calendar-settings", {})
+    }
+    fun setTimerDefaults(t: com.emtiaj.dndscheduler.data.TimerDefaults) = prefs.setTimerDefaults(t)
+    fun startTimer(done: (Boolean) -> Unit = {}) = launchAction(null, { FocusActions.startTimer(ctx) }, done)
+    fun stopTimer() = launchAction(null, { FocusActions.stopTimer(ctx) })
+    fun setVacation(until: Long, keepPrayer: Boolean) = launchAction(null, { FocusActions.setVacation(ctx, until, keepPrayer) })
+    fun setWindDown(w: com.emtiaj.dndscheduler.data.WindDown) {
+        prefs.setWindDown(w)
+        launchAction("winddown", {})
+    }
+    fun finishTutorial() = prefs.setTutorialDone(true)
+    fun replayTutorial() = prefs.setTutorialDone(false)
+
+    /** Backup as JSON text. */
+    fun exportBackup(done: (String) -> Unit) = launchAction(null, { com.emtiaj.dndscheduler.data.Backup.export(ctx) }, done)
+
+    /** Restores a backup. [done] gets the number of schedules restored, or -1 if the file was not a backup. */
+    fun importBackup(json: String, done: (Int) -> Unit) = launchAction("restore", { com.emtiaj.dndscheduler.data.Backup.import(ctx, json) }, done)
+
     fun conflicts(candidate: DndSchedule): List<DndSchedule> =
         FocusPlanner.conflictsWith(candidate, schedules.value, ZoneId.systemDefault(), Instant.now())
 

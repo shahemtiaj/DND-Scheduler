@@ -153,7 +153,7 @@ class WidgetPreviewRender {
                         Text(t("Off", "বন্ধ"), color = Color(0xFF1D5BD6), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                     Spacer(Modifier.height(8.dp))
-                    listOf(t("Asr", "আসর") to t("3:45 PM – 4:05 PM", "বিকেল ৩:৪৫ – বিকেল ৪:০৫"), t("Study", "পড়াশোনা") to t("7:30 PM – 9:00 PM", "সন্ধ্যা ৭:৩০ – রাত ৯:০০")).forEach { (t, s) ->
+                    listOf(t("Asr", "আসর") to t("3:45 PM - 4:05 PM", "বিকেল ৩:৪৫ - বিকেল ৪:০৫"), t("Study", "পড়াশোনা") to t("7:30 PM - 9:00 PM", "সন্ধ্যা ৭:৩০ - রাত ৯:০০")).forEach { (t, s) ->
                         Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.width(4.dp).height(28.dp).clip(RoundedCornerShape(2.dp)).background(grad))
                             Spacer(Modifier.width(10.dp))

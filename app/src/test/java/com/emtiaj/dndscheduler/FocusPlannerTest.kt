@@ -57,7 +57,7 @@ class FocusPlannerTest {
         val ws = windows(work, evening, sleep, now = now)
         val st = FocusPlanner.stateAt(ws, now)!!
         assertEquals(FocusMode.ALARMS, st.mode)
-        // work 9–17 → evening 16–23:30 → sleep 23–07 : one continuous stretch
+        // work 9-17 → evening 16-23:30 → sleep 23-07 : one continuous stretch
         assertEquals(at(2026, 12, 1, 7), st.until)
     }
 

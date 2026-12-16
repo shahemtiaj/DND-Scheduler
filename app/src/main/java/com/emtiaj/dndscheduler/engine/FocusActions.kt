@@ -65,12 +65,13 @@ object FocusActions {
     suspend fun endNow(context: Context): Instant? {
         val prefs = Prefs.get(context)
         var pausedUntil: Instant? = null
-        if (prefs.current.quick != null) {
-            prefs.setQuick(null)
-        }
+        if (prefs.current.quick != null) prefs.setQuick(null)
+        if (prefs.current.timer != null) prefs.setTimer(null)
+        // Ending a charging sleep keeps it off for the rest of the night (stored as a negative end time).
+        if (prefs.chargingUntil > 0) { prefs.chargingUntil = -prefs.chargingUntil; prefs.chargingFrom = 0 }
         // If a schedule or prayer window is still running underneath, pause it until it ends.
         val st = FocusPlanner.stateAt(FocusEngine.timeline(context), Instant.now())
-        if (st != null && st.primary.source != QuietSource.QUICK) {
+        if (st != null && st.primary.source != QuietSource.QUICK && st.primary.source != QuietSource.TIMER) {
             val until = st.until ?: Instant.now().plusSeconds(3600)
             prefs.overrideUntil = until.toEpochMilli()
             pausedUntil = until
@@ -85,13 +86,68 @@ object FocusActions {
         return pausedUntil
     }
 
+    /** Start a focus timer run with the saved lengths. */
+    suspend fun startTimer(context: Context, mode: FocusMode? = null): Boolean {
+        val prefs = Prefs.get(context)
+        val d = prefs.current.timerDefaults
+        prefs.overrideUntil = 0
+        prefs.setQuick(null)
+        prefs.setTimer(FocusTimer(Instant.now(), d.workMinutes, d.breakMinutes, d.rounds, mode ?: prefs.current.quickDefaultMode))
+        takeOver(context, prefs, DndUsage.KIND_TIMER, "Focus timer")
+        FocusEngine.reconcile(context, "timer-start")
+        return DndController(context).hasAccess
+    }
+
+    suspend fun stopTimer(context: Context) {
+        Prefs.get(context).setTimer(null)
+        FocusEngine.reconcile(context, "timer-stop")
+    }
+
+    /** Pause every schedule until [until] (epoch ms). 0 resumes now. */
+    suspend fun setVacation(context: Context, until: Long, keepPrayer: Boolean) {
+        val prefs = Prefs.get(context)
+        prefs.setVacation(until, keepPrayer)
+        prefs.overrideUntil = 0
+        FocusEngine.reconcile(context, "vacation")
+    }
+
+    /** Called when the phone starts charging inside the night window. */
+    suspend fun startChargingSleep(context: Context): Boolean {
+        val prefs = Prefs.get(context)
+        val cfg = prefs.current.charging
+        val now = zoneNow(Instant.now())
+        if (!cfg.enabled || !ChargingSource.inWindow(cfg, now) || kotlin.math.abs(prefs.chargingUntil) > System.currentTimeMillis()) return false
+        prefs.chargingFrom = System.currentTimeMillis()
+        prefs.chargingUntil = ChargingSource.endAfter(cfg, now).toInstant().toEpochMilli()
+        FocusEngine.reconcile(context, "charging")
+        return true
+    }
+
+    /** "Skip this one" on a prayer heads-up: keeps the phone ringing until [endMillis]. */
+    suspend fun skipUpcoming(context: Context, endMillis: Long) {
+        if (endMillis <= System.currentTimeMillis()) return
+        Prefs.get(context).overrideUntil = endMillis
+        FocusEngine.reconcile(context, "skip-upcoming")
+    }
+
+    /** "Start now" on the bedtime nudge: quiet from now, through the end of the sleep schedule. */
+    suspend fun startEarly(context: Context, endMillis: Long) {
+        val prefs = Prefs.get(context)
+        val now = Instant.now()
+        if (endMillis <= now.toEpochMilli()) return
+        prefs.overrideUntil = 0
+        prefs.setQuick(QuickFocus(now, Instant.ofEpochMilli(endMillis), prefs.current.quickDefaultMode))
+        takeOver(context, prefs)
+        FocusEngine.reconcile(context, "start-early")
+    }
+
     /** Undo for "turn off now": lets the paused schedule switch DND back on. */
     suspend fun resume(context: Context) {
         Prefs.get(context).overrideUntil = 0
         FocusEngine.reconcile(context, "resume")
     }
 
-    /** Toggle used by the 1×1 widget and the tile: quiet → off, off → Quick Focus. */
+    /** Toggle used by the 1×1 widget and the tile: quiet turns off, off starts Quick Focus. */
     suspend fun toggle(context: Context): Boolean {
         val status = FocusStatus.load(context)
         return if (status.anyQuiet) {
@@ -130,7 +186,7 @@ object FocusActions {
      * - if a schedule owns it, the session is relabelled as Quick Focus (keeps stats honest);
      * - if DND was turned on outside the app, the app adopts it so "End" can turn it off later.
      */
-    private fun takeOver(context: Context, prefs: Prefs) {
+    private fun takeOver(context: Context, prefs: Prefs, kind: Int = DndUsage.KIND_QUICK, label: String = "Quick Focus") {
         val dnd = DndController(context)
         if (!dnd.hasAccess) return
         val current = dnd.currentFilter
@@ -139,8 +195,8 @@ object FocusActions {
             prefs.sessionStart = System.currentTimeMillis()
         }
         if (prefs.managedFilter != 0) {
-            prefs.sessionKind = DndUsage.KIND_QUICK
-            prefs.sessionLabel = "Quick Focus"
+            prefs.sessionKind = kind
+            prefs.sessionLabel = label
         }
     }
 }

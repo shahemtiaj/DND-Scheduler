@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Engine and notifications -->
+    <string name="calendar_event_untitled">Calendar event</string>
+    <string name="charging_sleep_label">Sleep (charging)</string>
+    <string name="focus_timer">Focus timer</string>
+    <string name="channel_reminder">Reminders</string>
+    <string name="channel_reminder_desc">A heads-up before prayer silence and a bedtime nudge</string>
+    <string name="channel_timer_desc">Live countdown while the focus timer runs</string>
+    <string name="headsup_title">%1$s silence in 5 minutes</string>
+    <string name="headsup_text">Quiet from %1$s to %2$s</string>
+    <string name="action_skip_this">Skip this one</string>
+    <string name="winddown_title">Time to wind down</string>
+    <string name="winddown_text">%1$s starts at %2$s. Put the phone down a little early?</string>
+    <string name="action_start_now">Start now</string>
+    <string name="action_stop">Stop</string>
+    <string name="timer_focus_round">Focus · round %1$s of %2$s</string>
+    <string name="timer_break_round">Break · round %1$s of %2$s</string>
+    <string name="timer_focus_text">Quiet until %1$s</string>
+    <string name="timer_break_text">Break until %1$s. Notifications are back on.</string>
+</resources>

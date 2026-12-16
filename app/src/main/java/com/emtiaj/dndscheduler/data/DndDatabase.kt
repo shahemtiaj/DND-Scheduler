@@ -81,7 +81,7 @@ abstract class DndDatabase : RoomDatabase() {
         fun get(context: Context): DndDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, DndDatabase::class.java, NAME)
                 .addMigrations(MIGRATION_4_5)
-                // v1–v3 were never shipped; if one is found, start fresh instead of crashing
+                // v1-v3 were never shipped; if one is found, start fresh instead of crashing
                 .fallbackToDestructiveMigrationFrom(true, 1, 2, 3)
                 .fallbackToDestructiveMigrationOnDowngrade(true)
                 .build().also { instance = it }

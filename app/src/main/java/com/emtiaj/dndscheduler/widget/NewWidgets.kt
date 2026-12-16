@@ -91,8 +91,7 @@ data class NextPrayer(
 
     companion object {
         fun compute(cfg: PrayerConfig, now: Instant): NextPrayer {
-            val city = Cities.byId(cfg.cityId)
-            val zone = ZoneId.of(city.zone)
+            val zone = cfg.zone
             val today = now.atZone(zone).toLocalDate()
             fun pick(date: LocalDate): NextPrayer? {
                 val times = PrayerSilence.times(cfg, date).times
@@ -147,7 +146,12 @@ class PrayerWidget : GlanceAppWidget(), WidgetContent {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Image(ImageProvider(R.drawable.ic_w_mosque), null, GlanceModifier.size(18.dp))
                 Spacer(GlanceModifier.width(6.dp))
-                Text(ctx.getString(R.string.widget_prayer_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                Text(ctx.getString(R.string.widget_prayer_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight())
+                if (wide) {
+                    Text(TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())),
+                        style = TextStyle(color = TextSecondary, fontSize = 11.sp), maxLines = 1)
+                }
             }
             Spacer(GlanceModifier.height(6.dp))
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {

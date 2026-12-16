@@ -35,7 +35,7 @@ class MigrationTest {
             db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ba08b414a468c91381a28a7541c92610')")
             // Calendar numbers: 1 = Sunday … 7 = Saturday
             db.execSQL("INSERT INTO dnd_schedules VALUES (1, 'Sleep', 23, 0, 7, 0, '1,2,3,4,5,6,7', 1, 0)")
-            db.execSQL("INSERT INTO dnd_schedules VALUES (2, 'Office', 9, 30, 17, 0, '1,2,3,4,5', 0, 0)") // Sun–Thu
+            db.execSQL("INSERT INTO dnd_schedules VALUES (2, 'Office', 9, 30, 17, 0, '1,2,3,4,5', 0, 0)") // Sun-Thu
             db.execSQL("INSERT INTO dnd_schedules VALUES (3, 'Old', 1, 0, 2, 0, '7', 1, 1)")             // trashed
             db.execSQL("INSERT INTO dnd_usage VALUES (1, 1000, 61000, 60000)")
             db.version = 4

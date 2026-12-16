@@ -50,7 +50,11 @@ class ActionReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_END -> FocusActions.endNow(app)
                     ACTION_EXTEND -> FocusActions.extendQuick(app, 15)
+                    ACTION_TIMER_STOP -> FocusActions.stopTimer(app)
+                    ACTION_SKIP_WINDOW -> FocusActions.skipUpcoming(app, intent.getLongExtra(EXTRA_AT, 0))
+                    ACTION_START_EARLY -> FocusActions.startEarly(app, intent.getLongExtra(EXTRA_AT, 0))
                 }
+                androidx.core.app.NotificationManagerCompat.from(app).cancel(12)
             } finally { pending.finish() }
         }
     }
@@ -58,5 +62,9 @@ class ActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_END = "com.emtiaj.dndscheduler.action.END"
         const val ACTION_EXTEND = "com.emtiaj.dndscheduler.action.EXTEND"
+        const val ACTION_TIMER_STOP = "com.emtiaj.dndscheduler.action.TIMER_STOP"
+        const val ACTION_SKIP_WINDOW = "com.emtiaj.dndscheduler.action.SKIP_WINDOW"
+        const val ACTION_START_EARLY = "com.emtiaj.dndscheduler.action.START_EARLY"
+        const val EXTRA_AT = "at"
     }
 }

@@ -19,7 +19,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/** Tile colours for schedules — calm, distinct, and readable with a white glyph. */
+/** Tile colours for schedules: calm, distinct, and readable with a white glyph. */
 val ScheduleColors = listOf(
     Color(0xFF2F6BFF), // cobalt (brand)
     Color(0xFF5B5BD6), // indigo

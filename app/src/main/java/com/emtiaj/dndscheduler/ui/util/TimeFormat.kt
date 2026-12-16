@@ -54,7 +54,18 @@ object TimeFormat {
 
     fun time(context: Context, hour: Int, minute: Int) = time(context, LocalTime.of(hour, minute))
 
-    /** "1h 30m", "45m", "2h" — or "১ ঘণ্টা ৩০ মিনিট". */
+    fun number(context: Context, n: Int): String = digits(context, n.toString())
+
+    /** "9:00 PM - 6:30 AM". A plain hyphen, never a dash. */
+    fun range(context: Context, from: Instant, to: Instant): String = time(context, from) + " - " + time(context, to)
+
+    /** "6 Rajab 1448" / "৬ রজব ১৪৪৮". */
+    fun hijri(context: Context, h: com.emtiaj.dndscheduler.engine.HijriDate): String {
+        val month = (if (isBangla(context)) com.emtiaj.dndscheduler.engine.Hijri.monthsBn else com.emtiaj.dndscheduler.engine.Hijri.monthsEn)[h.month - 1]
+        return digits(context, "${h.day} $month ${h.year}")
+    }
+
+    /** "1h 30m", "45m", "2h", or "১ ঘণ্টা ৩০ মিনিট". */
     fun duration(context: Context, totalMinutes: Int): String {
         val h = totalMinutes / 60
         val m = totalMinutes % 60
@@ -89,7 +100,7 @@ object TimeFormat {
     fun dayLetter(context: Context, d: DayOfWeek): String =
         context.resources.getStringArray(R.array.days_letter)[d.value - 1]
 
-    /** "Every day", "Weekdays", "Sun – Thu", "Mon, Wed, Fri" … */
+    /** "Every day", "Weekdays", "Sun to Thu", "Mon, Wed, Fri". */
     fun daysSummary(context: Context, days: Set<DayOfWeek>): String {
         if (days.size == 7) return context.getString(R.string.days_every_day)
         if (days.isEmpty()) return context.getString(R.string.days_never)

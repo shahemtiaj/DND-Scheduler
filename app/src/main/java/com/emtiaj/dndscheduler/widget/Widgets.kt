@@ -255,7 +255,7 @@ class TodayWidget : GlanceAppWidget(), WidgetContent {
                         Spacer(GlanceModifier.width(10.dp))
                         Column(GlanceModifier.defaultWeight()) {
                             Text(w.label, style = TextStyle(color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 1)
-                            Text("${TimeFormat.time(ctx, w.start)} – ${TimeFormat.time(ctx, w.end)}",
+                            Text(TimeFormat.range(ctx, w.start, w.end),
                                 style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 1)
                         }
                     }

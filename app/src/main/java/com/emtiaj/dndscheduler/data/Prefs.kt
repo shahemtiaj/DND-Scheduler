@@ -5,9 +5,12 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.emtiaj.dndscheduler.engine.AsrMethod
 import com.emtiaj.dndscheduler.engine.CalcMethod
+import com.emtiaj.dndscheduler.engine.City
+import com.emtiaj.dndscheduler.engine.FocusTimer
 import com.emtiaj.dndscheduler.engine.Prayer
 import com.emtiaj.dndscheduler.engine.PrayerConfig
 import com.emtiaj.dndscheduler.engine.QuickFocus
+import com.emtiaj.dndscheduler.engine.RamadanMode
 import com.emtiaj.dndscheduler.model.FocusMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +32,36 @@ data class AppSettings(
     val quick: QuickFocus? = null,
     /** Last "What's new" version the user has seen (0 = none yet). */
     val seenVersion: Int = 0,
+    val tutorialDone: Boolean = false,
+    val charging: ChargingSleep = ChargingSleep(),
+    val calendar: CalendarQuiet = CalendarQuiet(),
+    val timerDefaults: TimerDefaults = TimerDefaults(),
+    val timer: FocusTimer? = null,
+    /** Vacation pause: schedules stay off until this moment (epoch ms, 0 = not paused). */
+    val vacationUntil: Long = 0,
+    val vacationKeepPrayer: Boolean = true,
+    val windDown: WindDown = WindDown(),
 )
+
+/** At night, plugging the phone in starts sleep mode until [endMinute]. */
+data class ChargingSleep(
+    val enabled: Boolean = false,
+    val startMinute: Int = 22 * 60,
+    val endMinute: Int = 7 * 60,
+    val mode: FocusMode = FocusMode.PRIORITY,
+)
+
+/** Goes quiet during calendar events. */
+data class CalendarQuiet(
+    val enabled: Boolean = false,
+    val busyOnly: Boolean = true,
+    val mode: FocusMode = FocusMode.PRIORITY,
+)
+
+data class TimerDefaults(val workMinutes: Int = 25, val breakMinutes: Int = 5, val rounds: Int = 4)
+
+/** A nudge before bedtime. [scheduleId] 0 = the first schedule that looks like sleep. */
+data class WindDown(val enabled: Boolean = true, val scheduleId: Long = 0, val minutes: Int = 30)
 
 /**
  * Small settings store on top of SharedPreferences ("dnd_prefs", same file as v1.0).
@@ -37,6 +69,7 @@ data class AppSettings(
  */
 class Prefs private constructor(context: Context) {
     private val sp: SharedPreferences = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    init { migrate() }
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
@@ -70,25 +103,99 @@ class Prefs private constructor(context: Context) {
         notifyTransitions = sp.getBoolean(K_NOTIFY, true),
         quickDefaultMode = FocusMode.fromId(sp.getInt(K_QUICK_DEFAULT_MODE, 1)),
         tileMinutes = sp.getInt(K_TILE_MINUTES, 60),
-        prayer = PrayerConfig(
-            enabled = sp.getBoolean(K_PR_ENABLED, false),
-            cityId = sp.getString(K_PR_CITY, "dhaka") ?: "dhaka",
-            method = CalcMethod.entries.getOrElse(sp.getInt(K_PR_METHOD, 0)) { CalcMethod.KARACHI },
-            asr = AsrMethod.entries.getOrElse(sp.getInt(K_PR_ASR, 1)) { AsrMethod.HANAFI },
-            delayMinutes = sp.getInt(K_PR_DELAY, 10),
-            durationMinutes = sp.getInt(K_PR_DURATION, 20),
-            jumuahMinutes = sp.getInt(K_PR_JUMUAH, 60),
-            enabledPrayers = (sp.getString(K_PR_SET, null) ?: "0,1,2,3,4").split(',')
-                .mapNotNull { it.toIntOrNull()?.let { i -> Prayer.entries.getOrNull(i) } }.toSet(),
-            mode = FocusMode.fromId(sp.getInt(K_PR_MODE, 1)),
-        ),
+        prayer = readPrayer(),
         quick = if (sp.getBoolean(K_Q_ACTIVE, false)) QuickFocus(
             startedAt = Instant.ofEpochMilli(sp.getLong(K_Q_START, 0)),
             until = sp.getLong(K_Q_UNTIL, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
             mode = FocusMode.fromId(sp.getInt(K_Q_MODE, 1)),
         ) else null,
         seenVersion = sp.getInt(K_SEEN_VERSION, 0),
+        tutorialDone = sp.getBoolean(K_TUTORIAL, false),
+        charging = ChargingSleep(
+            enabled = sp.getBoolean(K_CH_ENABLED, false),
+            startMinute = sp.getInt(K_CH_START, 22 * 60),
+            endMinute = sp.getInt(K_CH_END, 7 * 60),
+            mode = FocusMode.fromId(sp.getInt(K_CH_MODE, 1)),
+        ),
+        calendar = CalendarQuiet(
+            enabled = sp.getBoolean(K_CAL_ENABLED, false),
+            busyOnly = sp.getBoolean(K_CAL_BUSY, true),
+            mode = FocusMode.fromId(sp.getInt(K_CAL_MODE, 1)),
+        ),
+        timerDefaults = TimerDefaults(
+            workMinutes = sp.getInt(K_TM_WORK, 25),
+            breakMinutes = sp.getInt(K_TM_BREAK, 5),
+            rounds = sp.getInt(K_TM_ROUNDS, 4),
+        ),
+        timer = sp.getLong(K_TM_START, 0).takeIf { it > 0 }?.let {
+            FocusTimer(
+                startedAt = Instant.ofEpochMilli(it),
+                workMinutes = sp.getInt(K_TM_RUN_WORK, 25),
+                breakMinutes = sp.getInt(K_TM_RUN_BREAK, 5),
+                rounds = sp.getInt(K_TM_RUN_ROUNDS, 4),
+                mode = FocusMode.fromId(sp.getInt(K_TM_RUN_MODE, 1)),
+            )
+        },
+        vacationUntil = sp.getLong(K_VAC_UNTIL, 0),
+        vacationKeepPrayer = sp.getBoolean(K_VAC_PRAYER, true),
+        windDown = WindDown(
+            enabled = sp.getBoolean(K_WD_ENABLED, true),
+            scheduleId = sp.getLong(K_WD_SCHEDULE, 0),
+            minutes = sp.getInt(K_WD_MINUTES, 30),
+        ),
     )
+
+    private fun readPrayer(): PrayerConfig {
+        val cityId = sp.getString(K_PR_CITY, "dhaka") ?: "dhaka"
+        val custom = if (cityId.startsWith(City.CUSTOM_PREFIX) && sp.contains(K_PL_LAT)) City(
+            id = cityId,
+            name = sp.getString(K_PL_NAME, "") ?: "",
+            nameBn = sp.getString(K_PL_NAME_BN, "") ?: "",
+            country = sp.getString(K_PL_COUNTRY, "") ?: "",
+            lat = sp.getFloat(K_PL_LAT, 0f).toDouble(),
+            lng = sp.getFloat(K_PL_LNG, 0f).toDouble(),
+            zone = sp.getString(K_PL_ZONE, "UTC") ?: "UTC",
+        ) else null
+        return PrayerConfig(
+            enabled = sp.getBoolean(K_PR_ENABLED, false),
+            cityId = if (cityId.startsWith(City.CUSTOM_PREFIX) && custom == null) "dhaka" else cityId,
+            customPlace = custom,
+            methodAuto = sp.getBoolean(K_PR_METHOD_AUTO, true),
+            method = CalcMethod.entries.getOrElse(sp.getInt(K_PR_METHOD, CalcMethod.IFB.ordinal)) { CalcMethod.IFB },
+            asrAuto = sp.getBoolean(K_PR_ASR_AUTO, true),
+            asr = AsrMethod.entries.getOrElse(sp.getInt(K_PR_ASR, 1)) { AsrMethod.HANAFI },
+            delayMinutes = sp.getInt(K_PR_DELAY, 0),
+            durationMinutes = sp.getInt(K_PR_DURATION, 30),
+            jumuahMinutes = sp.getInt(K_PR_JUMUAH, 60),
+            enabledPrayers = (sp.getString(K_PR_SET, null) ?: "0,1,2,3,4").split(',')
+                .mapNotNull { it.toIntOrNull()?.let { i -> Prayer.entries.getOrNull(i) } }.toSet(),
+            mode = FocusMode.fromId(sp.getInt(K_PR_MODE, 1)),
+            hijriOffset = sp.getInt(K_PR_HIJRI, 0),
+            ramadan = RamadanMode.entries.getOrElse(sp.getInt(K_PR_RAMADAN, 0)) { RamadanMode.AUTO },
+            taraweehMinutes = sp.getInt(K_PR_TARAWEEH, 60),
+            headsUp = sp.getBoolean(K_PR_HEADSUP, true),
+        )
+    }
+
+    /**
+     * One-time move from v2 settings. v2 users who never touched the prayer
+     * timing get the new default (quiet from adhan for 30 minutes), and anyone
+     * still on the old default method gets the country's own method.
+     */
+    private fun migrate() {
+        if (sp.getBoolean(K_V3_MIGRATED, false)) return
+        sp.edit(commit = true) {
+            val delay = sp.getInt(K_PR_DELAY, 10)
+            val dur = sp.getInt(K_PR_DURATION, 20)
+            if (delay == 10 && dur == 20) { putInt(K_PR_DELAY, 0); putInt(K_PR_DURATION, 30) }
+            if (!sp.contains(K_PR_METHOD_AUTO)) {
+                val chosen = sp.contains(K_PR_METHOD) && sp.getInt(K_PR_METHOD, 0) != 0
+                putBoolean(K_PR_METHOD_AUTO, !chosen)
+                putBoolean(K_PR_ASR_AUTO, !sp.contains(K_PR_ASR))
+            }
+            putBoolean(K_V3_MIGRATED, true)
+        }
+    }
 
     fun setMaster(v: Boolean) = write { putBoolean(K_MASTER, v) }
     fun setOnboardingDone() = write { putBoolean(K_ONBOARDING, true) }
@@ -103,13 +210,62 @@ class Prefs private constructor(context: Context) {
     fun setPrayer(c: PrayerConfig) = write {
         putBoolean(K_PR_ENABLED, c.enabled)
         putString(K_PR_CITY, c.cityId)
+        c.customPlace?.takeIf { it.id == c.cityId }?.let { p ->
+            putString(K_PL_NAME, p.name); putString(K_PL_NAME_BN, p.nameBn); putString(K_PL_COUNTRY, p.country)
+            putFloat(K_PL_LAT, p.lat.toFloat()); putFloat(K_PL_LNG, p.lng.toFloat()); putString(K_PL_ZONE, p.zone)
+        }
+        putBoolean(K_PR_METHOD_AUTO, c.methodAuto)
         putInt(K_PR_METHOD, c.method.ordinal)
+        putBoolean(K_PR_ASR_AUTO, c.asrAuto)
         putInt(K_PR_ASR, c.asr.ordinal)
         putInt(K_PR_DELAY, c.delayMinutes)
         putInt(K_PR_DURATION, c.durationMinutes)
         putInt(K_PR_JUMUAH, c.jumuahMinutes)
         putString(K_PR_SET, c.enabledPrayers.map { it.ordinal }.sorted().joinToString(","))
         putInt(K_PR_MODE, c.mode.id)
+        putInt(K_PR_HIJRI, c.hijriOffset)
+        putInt(K_PR_RAMADAN, c.ramadan.ordinal)
+        putInt(K_PR_TARAWEEH, c.taraweehMinutes)
+        putBoolean(K_PR_HEADSUP, c.headsUp)
+    }
+
+    fun setTutorialDone(v: Boolean = true) = write { putBoolean(K_TUTORIAL, v) }
+    fun setCharging(c: ChargingSleep) = write {
+        putBoolean(K_CH_ENABLED, c.enabled); putInt(K_CH_START, c.startMinute); putInt(K_CH_END, c.endMinute); putInt(K_CH_MODE, c.mode.id)
+    }
+    fun setCalendar(c: CalendarQuiet) = write {
+        putBoolean(K_CAL_ENABLED, c.enabled); putBoolean(K_CAL_BUSY, c.busyOnly); putInt(K_CAL_MODE, c.mode.id)
+    }
+    fun setTimerDefaults(t: TimerDefaults) = write {
+        putInt(K_TM_WORK, t.workMinutes); putInt(K_TM_BREAK, t.breakMinutes); putInt(K_TM_ROUNDS, t.rounds)
+    }
+    fun setTimer(t: FocusTimer?) = write(commit = true) {
+        if (t == null) putLong(K_TM_START, 0) else {
+            putLong(K_TM_START, t.startedAt.toEpochMilli()); putInt(K_TM_RUN_WORK, t.workMinutes)
+            putInt(K_TM_RUN_BREAK, t.breakMinutes); putInt(K_TM_RUN_ROUNDS, t.rounds); putInt(K_TM_RUN_MODE, t.mode.id)
+        }
+    }
+    fun setVacation(until: Long, keepPrayer: Boolean) = write(commit = true) {
+        putLong(K_VAC_UNTIL, until); putBoolean(K_VAC_PRAYER, keepPrayer)
+    }
+    fun setWindDown(w: WindDown) = write {
+        putBoolean(K_WD_ENABLED, w.enabled); putLong(K_WD_SCHEDULE, w.scheduleId); putInt(K_WD_MINUTES, w.minutes)
+    }
+
+    /** Everything a backup needs, as plain key/value pairs (engine bookkeeping left out). */
+    fun exportAll(): Map<String, Any?> = sp.all.filterKeys { k -> k !in RUNTIME_KEYS }
+
+    fun importAll(values: Map<String, Any?>) = write(commit = true) {
+        values.forEach { (k, v) ->
+            if (k in RUNTIME_KEYS) return@forEach
+            when (v) {
+                is Boolean -> putBoolean(k, v)
+                is Int -> putInt(k, v)
+                is Long -> putLong(k, v)
+                is Float -> putFloat(k, v)
+                is String -> putString(k, v)
+            }
+        }
     }
 
     fun setQuick(q: QuickFocus?) = write(commit = true) {
@@ -139,6 +295,17 @@ class Prefs private constructor(context: Context) {
     var overrideUntil: Long
         get() = sp.getLong(K_OVERRIDE_UNTIL, 0)
         set(v) = sp.edit(commit = true) { putLong(K_OVERRIDE_UNTIL, v) }
+    /** Charging sleep: when the current charging session ends (epoch ms, 0 = none). */
+    var chargingFrom: Long
+        get() = sp.getLong(K_CH_FROM, 0)
+        set(v) = sp.edit(commit = true) { putLong(K_CH_FROM, v) }
+    var chargingUntil: Long
+        get() = sp.getLong(K_CH_UNTIL, 0)
+        set(v) = sp.edit(commit = true) { putLong(K_CH_UNTIL, v) }
+    /** Last reminder (heads-up / wind-down) shown, so it never fires twice. */
+    var lastReminderKey: String
+        get() = sp.getString(K_REMINDER_KEY, "") ?: ""
+        set(v) = sp.edit(commit = true) { putString(K_REMINDER_KEY, v) }
     var lastActiveKey: String
         get() = sp.getString(K_LAST_ACTIVE_KEY, "") ?: ""
         set(v) = sp.edit(commit = true) { putString(K_LAST_ACTIVE_KEY, v) }
@@ -173,6 +340,51 @@ class Prefs private constructor(context: Context) {
         private const val K_OVERRIDE_UNTIL = "v2_override_until"
         private const val K_LAST_ACTIVE_KEY = "v2_last_active_key"
         private const val K_SEEN_VERSION = "v3_seen_version"
+        private const val K_V3_MIGRATED = "v3_migrated"
+        private const val K_TUTORIAL = "v3_tutorial_done"
+        private const val K_PR_METHOD_AUTO = "v3_prayer_method_auto"
+        private const val K_PR_ASR_AUTO = "v3_prayer_asr_auto"
+        private const val K_PR_HIJRI = "v3_prayer_hijri_offset"
+        private const val K_PR_RAMADAN = "v3_prayer_ramadan"
+        private const val K_PR_TARAWEEH = "v3_prayer_taraweeh"
+        private const val K_PR_HEADSUP = "v3_prayer_headsup"
+        private const val K_PL_NAME = "v3_place_name"
+        private const val K_PL_NAME_BN = "v3_place_name_bn"
+        private const val K_PL_COUNTRY = "v3_place_country"
+        private const val K_PL_LAT = "v3_place_lat"
+        private const val K_PL_LNG = "v3_place_lng"
+        private const val K_PL_ZONE = "v3_place_zone"
+        private const val K_CH_ENABLED = "v3_charging_enabled"
+        private const val K_CH_START = "v3_charging_start"
+        private const val K_CH_END = "v3_charging_end"
+        private const val K_CH_MODE = "v3_charging_mode"
+        private const val K_CH_UNTIL = "v3_charging_until"
+        private const val K_CH_FROM = "v3_charging_from"
+        private const val K_CAL_ENABLED = "v3_calendar_enabled"
+        private const val K_CAL_BUSY = "v3_calendar_busy_only"
+        private const val K_CAL_MODE = "v3_calendar_mode"
+        private const val K_TM_WORK = "v3_timer_work"
+        private const val K_TM_BREAK = "v3_timer_break"
+        private const val K_TM_ROUNDS = "v3_timer_rounds"
+        private const val K_TM_START = "v3_timer_run_start"
+        private const val K_TM_RUN_WORK = "v3_timer_run_work"
+        private const val K_TM_RUN_BREAK = "v3_timer_run_break"
+        private const val K_TM_RUN_ROUNDS = "v3_timer_run_rounds"
+        private const val K_TM_RUN_MODE = "v3_timer_run_mode"
+        private const val K_VAC_UNTIL = "v3_vacation_until"
+        private const val K_VAC_PRAYER = "v3_vacation_keep_prayer"
+        private const val K_WD_ENABLED = "v3_winddown_enabled"
+        private const val K_WD_SCHEDULE = "v3_winddown_schedule"
+        private const val K_WD_MINUTES = "v3_winddown_minutes"
+        private const val K_REMINDER_KEY = "v3_last_reminder"
+
+        /** Live engine state that must never be restored from a backup. */
+        private val RUNTIME_KEYS = setOf(
+            K_MANAGED_FILTER, K_SESSION_START, K_SESSION_LABEL, K_SESSION_KIND, K_OVERRIDE_UNTIL,
+            K_LAST_ACTIVE_KEY, K_Q_ACTIVE, K_Q_START, K_Q_UNTIL, K_Q_MODE, K_CH_UNTIL, K_CH_FROM, K_REMINDER_KEY,
+            K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
+            K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
+        )
 
         @Volatile private var instance: Prefs? = null
 

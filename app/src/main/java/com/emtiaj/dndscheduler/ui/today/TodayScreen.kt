@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -94,6 +96,7 @@ import com.emtiaj.dndscheduler.ui.components.GroupedCard
 import com.emtiaj.dndscheduler.ui.components.IconTile
 import com.emtiaj.dndscheduler.ui.components.LargeTitleList
 import com.emtiaj.dndscheduler.ui.components.ListRow
+import com.emtiaj.dndscheduler.ui.components.Pill
 import com.emtiaj.dndscheduler.ui.components.RowDivider
 import com.emtiaj.dndscheduler.ui.components.SectionHeader
 import com.emtiaj.dndscheduler.ui.components.SegmentedControl
@@ -128,6 +131,9 @@ object TodayTags {
     const val SCHEDULE_MORE_PREFIX = "schedule-more-"
     const val ACCESS_ALLOW = "access-allow"
     const val ADD = "add-schedule"
+    const val TIMER = "action-timer"
+    const val TIMER_STOP = "timer-stop"
+    const val VACATION = "action-vacation"
 }
 
 @Composable
@@ -136,6 +142,9 @@ fun TodayScreen(
     padding: PaddingValues,
     snackbar: SnackbarHostState,
     onOpenPrayer: () -> Unit,
+    onOpenAutomations: () -> Unit = {},
+    targets: TutorialTargets = remember { TutorialTargets() },
+    update: com.emtiaj.dndscheduler.ui.update.UpdateUi? = null,
 ) {
     val ctx = LocalContext.current
     val status by vm.timeline.collectAsStateWithLifecycle()
@@ -149,6 +158,7 @@ fun TodayScreen(
     var showCustomQuick by remember { mutableStateOf(false) }
     var showAccess by remember { mutableStateOf(false) }
     var showWhatsNew by remember { mutableStateOf(settings.onboardingDone && settings.seenVersion < MainViewModel.WHATS_NEW_VERSION) }
+    var showVacation by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { vm.purgeDeleted() }
 
@@ -211,22 +221,30 @@ fun TodayScreen(
         }
     }
 
-    val dateText = remember(status.now.epochSecond / 3600) {
+    val dateText = remember(status.now.epochSecond / 3600, settings.prayer.hijriOffset) {
         val locale = ctx.resources.configuration.locales[0]
         val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-        TimeFormat.digits(ctx, LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale)))
+        val today = LocalDate.now()
+        TimeFormat.digits(ctx, today.format(DateTimeFormatter.ofPattern(pattern, locale))) + "  ·  " + TimeFormat.hijri(ctx, settings.prayer.hijri(today))
     }
+    val greeting = stringResource(greetingRes(LocalTime.now()))
 
     LargeTitleList(
-        title = stringResource(R.string.today_title),
+        title = greeting,
         subtitle = dateText,
         contentPadding = padding,
         actions = {
-            CircleIconButton(Icons.Rounded.Add, stringResource(R.string.new_schedule), onClick = { editing = null; showEditor = true }, filled = true, tag = TodayTags.ADD)
+            Box(Modifier.tutorialTarget(targets, "add")) {
+                CircleIconButton(Icons.Rounded.Add, stringResource(R.string.new_schedule), onClick = { editing = null; showEditor = true }, filled = true, tag = TodayTags.ADD)
+            }
         },
     ) {
+        if (update != null && update.available) {
+            item(key = "update") { UpdateCard(update.downloaded, update.onClick) }
+        }
         item(key = "hero") {
             HeroCard(
+                modifier = Modifier.tutorialTarget(targets, "hero"),
                 s = status,
                 hasAccess = perms.dnd,
                 onAllow = { SystemIntents.dndAccess(ctx) },
@@ -234,6 +252,10 @@ fun TodayScreen(
                 onResume = { vm.resumeAfterPause(); say(ctx.getString(R.string.snack_resumed)) },
                 onExtend = { extend(15) },
             )
+        }
+        item(key = "chips") { StatusChips(settings, status.now, onVacation = { showVacation = true }, onOpenAutomations = onOpenAutomations) }
+        settings.timer?.let { t ->
+            if (t.endsAt.isAfter(status.now)) item(key = "timer") { TimerCard(t, status.now) { vm.stopTimer(); say(ctx.getString(R.string.snack_timer_stopped)) } }
         }
 
         if (perms.dnd && !perms.exactAlarms) {
@@ -249,44 +271,62 @@ fun TodayScreen(
             }
         }
 
-        // ---- Quick Focus ----
-        item(key = "quick-h") { SectionHeader(stringResource(R.string.quick_focus)) }
+        // ---- Quick start ----
+        item(key = "quick-h") { SectionHeader(stringResource(if (status.isQuick) R.string.quick_focus else R.string.quick_start)) }
         item(key = "quick") {
-            if (status.isQuick) {
-                // While Quick Focus runs, the card above has End; here you can add time.
-                val until = status.state?.until
-                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (until != null) {
-                        QuickTile(stringResource(R.string.action_plus_15), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND) { extend(15) }
-                        QuickTile(stringResource(R.string.action_plus_30), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-30") { extend(30) }
-                        QuickTile(stringResource(R.string.action_plus_1h), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-60") { extend(60) }
-                    } else {
-                        QuickTile(stringResource(R.string.action_end), Icons.Rounded.NotificationsOff, Modifier.weight(1f), accent = true, tag = TodayTags.QUICK_END) { turnOff() }
+            Box(Modifier.tutorialTarget(targets, "quick")) {
+                if (status.isQuick) {
+                    // While Quick Focus runs, the card above has End; here you can add time.
+                    val until = status.state?.until
+                    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (until != null) {
+                            QuickTile(stringResource(R.string.action_plus_15), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND) { extend(15) }
+                            QuickTile(stringResource(R.string.action_plus_30), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-30") { extend(30) }
+                            QuickTile(stringResource(R.string.action_plus_1h), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-60") { extend(60) }
+                        } else {
+                            QuickTile(stringResource(R.string.action_end), Icons.Rounded.NotificationsOff, Modifier.weight(1f), accent = true, tag = TodayTags.QUICK_END) { turnOff() }
+                        }
                     }
-                }
-            } else {
-                val alarm = remember(status.now.epochSecond / 60) { vm.nextAlarm() }
-                LazyRow(Modifier.testTag("quick-row"), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(listOf(15, 30, 60, 120)) { m ->
-                        QuickTile(TimeFormat.duration(ctx, m), Icons.Rounded.Timer, Modifier.width(92.dp), accent = m == 60, tag = TodayTags.QUICK_PREFIX + m) { startQuick(m) }
-                    }
-                    item {
-                        QuickTile(
-                            alarm?.let { TimeFormat.time(ctx, Instant.ofEpochMilli(it)) } ?: stringResource(R.string.until_alarm_short),
-                            Icons.Rounded.Alarm, Modifier.width(108.dp),
-                            caption = stringResource(R.string.until_alarm_caption),
-                            tag = TodayTags.QUICK_PREFIX + "alarm",
-                        ) {
+                } else {
+                    val alarm = remember(status.now.epochSecond / 60) { vm.nextAlarm() }
+                    val d = settings.timerDefaults
+                    QuickStartSection(
+                        alarm = alarm,
+                        timerLabel = if (settings.timer != null) stringResource(R.string.running) else
+                            TimeFormat.digits(ctx, ctx.getString(R.string.timer_short, d.workMinutes, d.rounds)),
+                        onMinutes = { m -> startQuick(m) },
+                        onCustom = { withAccess { showCustomQuick = true } },
+                        onTimer = {
+                            withAccess {
+                                if (settings.timer != null) say(ctx.getString(R.string.timer_already))
+                                else vm.startTimer { ok -> if (ok) say(ctx.getString(R.string.snack_timer_started, TimeFormat.number(ctx, d.workMinutes)), ctx.getString(R.string.action_stop)) { vm.stopTimer() } }
+                            }
+                        },
+                        onAlarm = {
                             withAccess {
                                 vm.startUntilAlarm { until ->
                                     if (until == null) say(ctx.getString(R.string.no_alarm_set)) else onQuickStarted(null, until)
                                 }
                             }
-                        }
-                    }
-                    item { QuickTile(stringResource(R.string.until_off_short), Icons.Rounded.AllInclusive, Modifier.width(108.dp), tag = TodayTags.QUICK_PREFIX + "open") { startQuick(null) } }
-                    item { QuickTile(stringResource(R.string.custom), Icons.Rounded.Tune, Modifier.width(92.dp), tag = TodayTags.QUICK_PREFIX + "custom") { withAccess { showCustomQuick = true } } }
+                        },
+                        onVacation = { showVacation = true },
+                    )
                 }
+            }
+        }
+
+        // ---- Salah ----
+        item(key = "prayer") {
+            SectionHeader(stringResource(R.string.tab_salah))
+            if (settings.prayer.enabled) {
+                val info = remember(settings.prayer, status.now.epochSecond / 60) { com.emtiaj.dndscheduler.ui.salah.nextPrayerInfo(settings.prayer, status.now) }
+                com.emtiaj.dndscheduler.ui.salah.NextPrayerCard(settings.prayer, info, status.now, compact = true, onClick = onOpenPrayer)
+                if (settings.prayer.isRamadan(LocalDate.now(settings.prayer.zone))) {
+                    val today = remember(settings.prayer, status.now.epochSecond / 3600) { PrayerSilence.times(settings.prayer, LocalDate.now(settings.prayer.zone)) }
+                    com.emtiaj.dndscheduler.ui.salah.RamadanCard(settings.prayer, today, status.now)
+                }
+            } else {
+                com.emtiaj.dndscheduler.ui.salah.SalahPromo(onOpenPrayer)
             }
         }
 
@@ -298,14 +338,6 @@ fun TodayScreen(
         if (schedules.isNotEmpty() || settings.prayer.enabled) {
             item(key = "coming-h") { SectionHeader(stringResource(R.string.coming_up)) }
             item(key = "coming") { ComingUp(upcoming, status.now, settings.masterEnabled) }
-        }
-
-        // ---- Salah Silence strip ----
-        if (settings.prayer.enabled) {
-            item(key = "prayer") {
-                SectionHeader(stringResource(R.string.salah_silence))
-                PrayerStrip(status, settings.prayer, onOpenPrayer)
-            }
         }
 
         // ---- Schedules ----
@@ -377,12 +409,23 @@ fun TodayScreen(
             onAllow = { showAccess = false; SystemIntents.dndAccess(ctx) },
         )
     }
+    if (showVacation) {
+        VacationDialog(settings.vacationUntil, settings.vacationKeepPrayer, onDismiss = { showVacation = false }) { until, keep ->
+            showVacation = false
+            vm.setVacation(until, keep)
+            if (until == 0L) say(ctx.getString(R.string.snack_schedules_back))
+            else {
+                val day = Instant.ofEpochMilli(until).atZone(ZoneId.systemDefault()).toLocalDate().minusDays(1)
+                say(ctx.getString(R.string.snack_vacation, TimeFormat.dayShort(ctx, day.dayOfWeek) + " " + TimeFormat.number(ctx, day.dayOfMonth)), ctx.getString(R.string.undo)) { vm.setVacation(0, keep) }
+            }
+        }
+    }
     if (showWhatsNew && !showEditor) {
         WhatsNewDialog(onDismiss = { showWhatsNew = false; vm.markWhatsNewSeen() })
     }
 }
 
-/** "Tonight 11:00 PM – 6:30 AM" style text for a window. */
+/** "Tonight 11:00 PM - 6:30 AM" style text for a window. */
 private fun windowText(ctx: Context, w: QuietWindow, now: Instant): String {
     val zone = ZoneId.systemDefault()
     val day = w.start.atZone(zone).toLocalDate()
@@ -392,13 +435,14 @@ private fun windowText(ctx: Context, w: QuietWindow, now: Instant): String {
         today.plusDays(1) -> ctx.getString(R.string.day_tomorrow)
         else -> TimeFormat.dayShort(ctx, day.dayOfWeek)
     }
-    return "$dayLabel ${TimeFormat.time(ctx, w.start)} – ${TimeFormat.time(ctx, w.end)}"
+    return "$dayLabel ${TimeFormat.range(ctx, w.start, w.end)}"
 }
 
 // ------------------------------------------------------------------
 
 @Composable
 private fun HeroCard(
+    modifier: Modifier = Modifier,
     s: FocusStatus,
     hasAccess: Boolean,
     onAllow: () -> Unit,
@@ -423,7 +467,7 @@ private fun HeroCard(
     val fg2 = if (on) Color.White.copy(alpha = 0.78f) else ext.textSecondary
 
     Box(
-        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
+        modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(if (on) ext.heroOn else ext.heroOff)
             .then(if (!on && !ext.isDark) Modifier.border(0.7.dp, ext.separator, RoundedCornerShape(28.dp)) else Modifier)
@@ -458,6 +502,7 @@ private fun HeroCard(
                     val title = when {
                         !hasAccess -> stringResource(R.string.banner_access_title)
                         st != null && st.primary.source == QuietSource.QUICK -> stringResource(R.string.quick_focus)
+                        st != null && st.primary.source == QuietSource.TIMER -> stringResource(R.string.focus_timer)
                         st != null -> st.primary.label
                         s.systemDndOn -> stringResource(R.string.dnd_on_title)
                         s.isPaused && s.pausedLabel != null -> stringResource(R.string.x_paused, s.pausedLabel)
@@ -506,6 +551,13 @@ private fun HeroCard(
 }
 
 private val PrayerArc = Color(0xFF34D399)
+
+private fun sourceIcon(w: QuietWindow): ImageVector = when (w.source) {
+    QuietSource.CALENDAR -> Icons.Rounded.Event
+    QuietSource.CHARGING -> Icons.Rounded.Bolt
+    QuietSource.TIMER -> Icons.Rounded.Timer
+    else -> scheduleIcon(w.icon)
+}
 
 @Composable
 private fun HeroButton(text: String, onDark: Boolean, modifier: Modifier, tag: String, onClick: () -> Unit) {
@@ -585,7 +637,7 @@ private fun ComingUp(items: List<QuietWindow>, now: Instant, masterEnabled: Bool
             if (i > 0) RowDivider(60.dp)
             val active = now in w
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconTile(scheduleIcon(w.icon), if (w.source == QuietSource.PRAYER) PrayerArc else scheduleColor(w.color), size = 30.dp, corner = 9.dp)
+                IconTile(sourceIcon(w), if (w.source == QuietSource.PRAYER) PrayerArc else scheduleColor(w.color), size = 30.dp, corner = 9.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(w.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -652,7 +704,7 @@ private fun ScheduleCard(
                             }
                         }
                         Text(
-                            "${TimeFormat.time(ctx, s.startHour, s.startMinute)} – ${TimeFormat.time(ctx, s.endHour, s.endMinute)}",
+                            "${TimeFormat.time(ctx, s.startHour, s.startMinute)} - ${TimeFormat.time(ctx, s.endHour, s.endMinute)}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (s.isEnabled) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textSecondary,
                         )
@@ -712,47 +764,6 @@ private fun ScheduleCard(
 }
 
 @Composable
-private fun Pill(text: String, color: Color) {
-    Box(Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Text(text, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun PrayerStrip(t: FocusStatus, cfg: PrayerConfig, onOpen: () -> Unit) {
-    val ctx = LocalContext.current
-    val zone = remember(cfg.cityId) { ZoneId.of(com.emtiaj.dndscheduler.engine.Cities.byId(cfg.cityId).zone) }
-    val today = remember(t.now.epochSecond / 3600, cfg) { PrayerSilence.times(cfg, LocalDate.now(zone)) }
-    val nowLocal = LocalTime.now(zone)
-    val nextPrayer = today.times.entries.firstOrNull { it.value.isAfter(nowLocal) }?.key
-    GroupedCard {
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).testTag("prayer-strip").padding(horizontal = 12.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            today.times.forEach { (p, time) ->
-                val isNext = p == nextPrayer
-                val enabled = p in cfg.enabledPrayers
-                Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                        .background(if (isNext) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Icon(Icons.Rounded.Mosque, null, modifier = Modifier.size(16.dp),
-                        tint = if (enabled) (if (isNext) MaterialTheme.colorScheme.primary else AppTheme.ext.textSecondary) else AppTheme.ext.textTertiary)
-                    Spacer(Modifier.height(4.dp))
-                    Text(FocusEngine.prayerLabel(ctx, p, false), style = MaterialTheme.typography.labelSmall,
-                        color = if (isNext) MaterialTheme.colorScheme.primary else AppTheme.ext.textSecondary, maxLines = 1)
-                    Text(TimeFormat.compactTime(ctx, time), style = MaterialTheme.typography.labelLarge,
-                        color = if (enabled) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textTertiary, maxLines = 1)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun EmptySchedules(onTemplate: (ScheduleTemplates.Template) -> Unit, onCustom: () -> Unit) {
     val ctx = LocalContext.current
     GroupedCard {
@@ -768,7 +779,7 @@ private fun EmptySchedules(onTemplate: (ScheduleTemplates.Template) -> Unit, onC
             if (i > 0) RowDivider()
             ListRow(
                 title = stringResource(t.nameRes),
-                subtitle = "${TimeFormat.time(ctx, t.startH, t.startM)} – ${TimeFormat.time(ctx, t.endH, t.endM)} · " +
+                subtitle = "${TimeFormat.time(ctx, t.startH, t.startM)} - ${TimeFormat.time(ctx, t.endH, t.endM)} · " +
                     TimeFormat.daysSummary(ctx, DndSchedule.parseDays(t.days)),
                 leading = { IconTile(scheduleIcon(t.icon), scheduleColor(t.color)) },
                 trailing = { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary) },
@@ -837,20 +848,32 @@ private fun AccessDialog(onDismiss: () -> Unit, onAllow: () -> Unit) {
 
 @Composable
 private fun WhatsNewDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
     val items = listOf(
-        Triple(Icons.Rounded.NotificationsOff, R.string.wn1_title, R.string.wn1_text),
-        Triple(Icons.Rounded.Add, R.string.wn2_title, R.string.wn2_text),
+        Triple(Icons.Rounded.Mosque, R.string.wn1_title, R.string.wn1_text),
+        Triple(Icons.Rounded.Bedtime, R.string.wn2_title, R.string.wn2_text),
         Triple(Icons.Rounded.Timer, R.string.wn3_title, R.string.wn3_text),
-        Triple(Icons.Rounded.Mosque, R.string.wn4_title, R.string.wn4_text),
-        Triple(Icons.Rounded.Tune, R.string.wn5_title, R.string.wn5_text),
+        Triple(Icons.Rounded.Bolt, R.string.wn4_title, R.string.wn4_text),
+        Triple(Icons.Rounded.Add, R.string.wn5_title, R.string.wn5_text),
+        Triple(Icons.Rounded.NotificationsOff, R.string.wn6_title, R.string.wn6_text),
     )
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.ext.card,
-        title = { Text(stringResource(R.string.whats_new_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                items.forEach { (icon, title, text) ->
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AppTheme.ext.card).testTag("whats-new"),
+        ) {
+            Box(Modifier.fillMaxWidth().background(AppTheme.ext.heroOn).padding(22.dp)) {
+                Column {
+                    Text(TimeFormat.digits(ctx, "3.0"), style = MaterialTheme.typography.labelLarge, color = Brand.Cyan, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.whats_new_title), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                    Text(stringResource(R.string.whats_new_sub), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.78f))
+                }
+            }
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.weight(1f, fill = false).padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(vertical = 18.dp),
+            ) {
+                items(items) { (icon, title, text) ->
                     Row(verticalAlignment = Alignment.Top) {
                         IconTile(icon, Brand.Azure, size = 32.dp, corner = 9.dp)
                         Spacer(Modifier.width(12.dp))
@@ -861,8 +884,11 @@ private fun WhatsNewDialog(onDismiss: () -> Unit) {
                     }
                 }
             }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.got_it)) } },
-    )
+            Box(
+                Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+                    .background(AppTheme.ext.accentFill).clickable(role = Role.Button, onClick = onDismiss).testTag("whats-new-ok"),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.got_it), color = Color.White, style = MaterialTheme.typography.labelLarge) }
+        }
+    }
 }
-

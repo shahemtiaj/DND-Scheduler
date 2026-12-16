@@ -15,26 +15,93 @@ import kotlin.math.tan
 
 enum class Prayer { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
 
-enum class CalcMethod(val fajrAngle: Double, val ishaAngle: Double?, val ishaMinutes: Int?) {
-    KARACHI(18.0, 18.0, null),      // University of Islamic Sciences, Karachi — used in Bangladesh
-    MWL(18.0, 17.0, null),          // Muslim World League
-    ISNA(15.0, 15.0, null),         // North America
-    EGYPT(19.5, 17.5, null),        // Egyptian General Authority
-    MAKKAH(18.5, null, 90),         // Umm al-Qura
+/**
+ * Calculation conventions. The order of the first five matters: v2 stored the
+ * ordinal in settings, so new methods are only ever added at the end.
+ *
+ * [adjust] holds fixed minute offsets (ihtiyat) that an authority adds to the
+ * astronomical times: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha.
+ */
+enum class CalcMethod(
+    val fajrAngle: Double,
+    val ishaAngle: Double?,
+    val ishaMinutes: Int?,
+    val adjust: IntArray = IntArray(6),
+    val maghribAngle: Double? = null,
+    val ramadanIshaMinutes: Int? = null,
+) {
+    KARACHI(18.0, 18.0, null),                              // University of Islamic Sciences, Karachi
+    MWL(18.0, 17.0, null),                                  // Muslim World League
+    ISNA(15.0, 15.0, null),                                 // Islamic Society of North America
+    EGYPT(19.5, 17.5, null),                                // Egyptian General Authority of Survey
+    MAKKAH(18.5, null, 90, ramadanIshaMinutes = 120),       // Umm al-Qura, Makkah
+    // Islamic Foundation Bangladesh: Karachi angles, plus 3 minutes of caution
+    // added to Fajr, Dhuhr and Maghrib (as printed on the IFB timetable).
+    IFB(18.0, 18.0, null, intArrayOf(3, 0, 3, 0, 3, 0)),
+    DUBAI(18.2, 18.2, null, intArrayOf(0, -3, 3, 3, 3, 0)),
+    KUWAIT(18.0, 17.5, null),
+    QATAR(18.0, null, 90),
+    GULF(19.5, null, 90),
+    SINGAPORE(20.0, 18.0, null, intArrayOf(0, 0, 1, 0, 0, 0)),  // MUIS
+    MALAYSIA(20.0, 18.0, null),                                 // JAKIM
+    INDONESIA(20.0, 18.0, null, intArrayOf(2, 0, 2, 2, 2, 2)),  // Kemenag
+    TURKEY(18.0, 17.0, null, intArrayOf(0, -7, 5, 4, 7, 0)),    // Diyanet
+    TEHRAN(17.7, 14.0, null, maghribAngle = 4.5),
+    FRANCE(12.0, 12.0, null),                                   // UOIF
+    RUSSIA(16.0, 15.0, null),
+    ;
+
+    companion object {
+        /** The convention most mosques use in a country (ISO 3166 alpha-2). */
+        fun forCountry(iso2: String?): CalcMethod = when (iso2?.uppercase()) {
+            "BD" -> IFB
+            "PK", "IN", "AF", "NP", "LK" -> KARACHI
+            "SA", "YE" -> MAKKAH
+            "AE" -> DUBAI
+            "KW" -> KUWAIT
+            "QA" -> QATAR
+            "BH", "OM" -> GULF
+            "SG" -> SINGAPORE
+            "MY", "BN" -> MALAYSIA
+            "ID" -> INDONESIA
+            "TR" -> TURKEY
+            "IR" -> TEHRAN
+            "EG", "SD", "LY", "SY", "LB", "IQ", "JO", "PS", "DZ", "MA", "TN", "SS" -> EGYPT
+            "US", "CA" -> ISNA
+            "FR" -> FRANCE
+            "RU" -> RUSSIA
+            else -> MWL
+        }
+    }
 }
 
-enum class AsrMethod(val factor: Double) { STANDARD(1.0), HANAFI(2.0) }
+enum class AsrMethod(val factor: Double) {
+    STANDARD(1.0), HANAFI(2.0);
+
+    companion object {
+        /** Countries where the Hanafi Asr time is the norm. */
+        fun forCountry(iso2: String?): AsrMethod = when (iso2?.uppercase()) {
+            "BD", "PK", "IN", "AF", "TR", "UZ", "TJ", "KZ", "KG", "TM", "AZ", "NP", "LK" -> HANAFI
+            else -> STANDARD
+        }
+    }
+}
 
 data class DayPrayerTimes(
     val date: LocalDate,
     val sunrise: LocalTime,
     val times: Map<Prayer, LocalTime>,
-)
+    val sehriEnd: LocalTime = LocalTime.MIDNIGHT,
+    val sunset: LocalTime = LocalTime.MIDNIGHT,
+) {
+    /** Iftar is at Maghrib. */
+    val iftar: LocalTime get() = times.getValue(Prayer.MAGHRIB)
+}
 
 /**
  * Offline prayer time calculation using the standard astronomical method
  * (sun declination + equation of time). Accurate to about a minute for
- * latitudes below ~48°, which covers South Asia and the Middle East.
+ * latitudes below about 48°, with an angle-based rule further north.
  */
 object PrayerTimes {
 
@@ -45,6 +112,7 @@ object PrayerTimes {
         zone: ZoneId,
         method: CalcMethod = CalcMethod.KARACHI,
         asr: AsrMethod = AsrMethod.HANAFI,
+        ramadan: Boolean = false,
     ): DayPrayerTimes {
         val tz = zone.rules.getOffset(date.atTime(12, 0)).totalSeconds / 3600.0
         val jDate = julian(date.year, date.monthValue, date.dayOfMonth) - longitude / (15.0 * 24.0)
@@ -97,8 +165,10 @@ object PrayerTimes {
 
         val shift = tz - longitude / 15.0
         fajr += shift; sunrise += shift; dhuhr += shift; asrT += shift; sunset += shift
-        val maghrib = sunset
-        isha = if (method.ishaMinutes != null) maghrib + method.ishaMinutes / 60.0 else isha + shift
+        var maghrib = if (method.maghribAngle != null) sunAngleTime(method.maghribAngle, sunset / 24, false) + shift else sunset
+        if (maghrib.isNaN()) maghrib = sunset
+        val ishaMin = (if (ramadan) method.ramadanIshaMinutes else null) ?: method.ishaMinutes
+        isha = if (ishaMin != null) sunset + ishaMin / 60.0 else isha + shift
 
         // High-latitude rule ("angle based"): Fajr/Isha never further from sunrise/sunset
         // than angle/60 of the night. Only kicks in where the plain formula fails.
@@ -110,9 +180,17 @@ object PrayerTimes {
             if (isha.isNaN() || fixHour(isha - sunset) > ishaPortion) isha = sunset + ishaPortion
         }
 
+        val a = method.adjust
+        val trueDawn = fajr
+        fajr += a[0] / 60.0; sunrise += a[1] / 60.0; dhuhr += a[2] / 60.0
+        asrT += a[3] / 60.0; maghrib += a[4] / 60.0; isha += a[5] / 60.0
+
         return DayPrayerTimes(
             date = date,
             sunrise = toTime(sunrise),
+            // Sehri ends 3 minutes before true dawn (the IFB and most timetables do this).
+            sehriEnd = toTime(trueDawn - 3 / 60.0),
+            sunset = toTime(sunset),
             times = linkedMapOf(
                 Prayer.FAJR to toTime(fajr),
                 Prayer.DHUHR to toTime(dhuhr),

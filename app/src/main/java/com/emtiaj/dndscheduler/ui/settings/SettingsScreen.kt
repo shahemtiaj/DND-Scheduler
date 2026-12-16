@@ -28,6 +28,12 @@ import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
@@ -110,6 +116,9 @@ fun SettingsScreen(
     onOpenPrayer: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenAutomations: () -> Unit = {},
+    onOpenCalls: () -> Unit = {},
+    onReplayTutorial: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -118,6 +127,24 @@ fun SettingsScreen(
     var oemDialog by remember { mutableStateOf(false) }
     var tileDialog by remember { mutableStateOf(false) }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshPermissions() }
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) vm.exportBackup { json ->
+            backupMessage = runCatching {
+                ctx.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                ctx.getString(R.string.backup_saved)
+            }.getOrElse { ctx.getString(R.string.backup_failed) }
+        }
+    }
+    val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+            if (text == null) backupMessage = ctx.getString(R.string.backup_failed)
+            else vm.importBackup(text) { n ->
+                backupMessage = if (n < 0) ctx.getString(R.string.restore_not_backup) else ctx.getString(R.string.restore_done, TimeFormat.number(ctx, n))
+            }
+        }
+    }
 
     LargeTitleList(title = stringResource(R.string.tab_settings), contentPadding = padding) {
         item {
@@ -175,9 +202,23 @@ fun SettingsScreen(
             GroupedCard {
                 ListRow(
                     title = stringResource(R.string.salah_silence),
-                    subtitle = if (s.prayer.enabled) stringResource(R.string.on_for_city, com.emtiaj.dndscheduler.engine.Cities.byId(s.prayer.cityId).let { if (TimeFormat.isBangla(ctx)) it.nameBn else it.name })
+                    subtitle = if (s.prayer.enabled) stringResource(R.string.on_for_city, com.emtiaj.dndscheduler.ui.salah.placeName(ctx, s.prayer.place))
                     else stringResource(R.string.salah_sub_off),
                     leading = { IconTile(Icons.Rounded.Mosque, Green) }, chevron = true, onClick = onOpenPrayer,
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.automations),
+                    subtitle = stringResource(R.string.automations_sub),
+                    leading = { IconTile(Icons.Rounded.AutoMode, Indigo) }, chevron = true, onClick = onOpenAutomations,
+                    modifier = Modifier.testTag("open-automations"),
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.important_calls),
+                    subtitle = stringResource(R.string.important_calls_sub),
+                    leading = { IconTile(Icons.Rounded.Call, Green) }, chevron = true, onClick = onOpenCalls,
+                    modifier = Modifier.testTag("open-calls"),
                 )
                 RowDivider()
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -248,6 +289,29 @@ fun SettingsScreen(
                     trailing = { AppSwitch(s.haptics, vm::setHaptics) },
                 )
             }
+        }
+
+        item {
+            SectionHeader(stringResource(R.string.backup))
+            GroupedCard {
+                ListRow(
+                    title = stringResource(R.string.backup_save), subtitle = stringResource(R.string.backup_save_sub),
+                    leading = { IconTile(Icons.Rounded.CloudUpload, Blue) }, chevron = true,
+                    onClick = { saveLauncher.launch("dnd-scheduler-backup-" + java.time.LocalDate.now() + ".json") },
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.backup_restore), subtitle = stringResource(R.string.backup_restore_sub),
+                    leading = { IconTile(Icons.Rounded.Restore, Teal) }, chevron = true,
+                    onClick = { openLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.tutorial_again), leading = { IconTile(Icons.Rounded.School, Orange) },
+                    chevron = true, onClick = onReplayTutorial,
+                )
+            }
+            backupMessage?.let { SectionFooter(it) }
         }
 
         item {

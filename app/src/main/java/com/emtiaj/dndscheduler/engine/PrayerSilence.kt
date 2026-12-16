@@ -7,7 +7,15 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-data class City(val id: String, val name: String, val nameBn: String, val country: String, val lat: Double, val lng: Double, val zone: String)
+/** A place prayer times are calculated for: a built-in city, a searched city or the phone's location. */
+data class City(val id: String, val name: String, val nameBn: String, val country: String, val lat: Double, val lng: Double, val zone: String) {
+    val isCustom: Boolean get() = id.startsWith(CUSTOM_PREFIX)
+
+    companion object {
+        const val CUSTOM_PREFIX = "custom:"
+        const val GPS_ID = "custom:gps"
+    }
+}
 
 object Cities {
     val all: List<City> = listOf(
@@ -94,42 +102,76 @@ object Cities {
     )
 
     fun byId(id: String?): City = all.firstOrNull { it.id == id } ?: all.first()
+
+    /** Built-in city with this id, else null. */
+    fun find(id: String?): City? = all.firstOrNull { it.id == id }
 }
+
+enum class RamadanMode { AUTO, ON, OFF }
 
 data class PrayerConfig(
     val enabled: Boolean = false,
     val cityId: String = "dhaka",
-    val method: CalcMethod = CalcMethod.KARACHI,
+    /** Set when [cityId] is a searched city or the phone's location. */
+    val customPlace: City? = null,
+    val methodAuto: Boolean = true,
+    val method: CalcMethod = CalcMethod.IFB,
+    val asrAuto: Boolean = true,
     val asr: AsrMethod = AsrMethod.HANAFI,
-    val delayMinutes: Int = 10,      // jamaat usually starts a little after adhan
-    val durationMinutes: Int = 20,
+    /** Minutes after adhan before silence starts. 0 = right at adhan. */
+    val delayMinutes: Int = 0,
+    val durationMinutes: Int = 30,
     val jumuahMinutes: Int = 60,
     val enabledPrayers: Set<Prayer> = Prayer.entries.toSet(),
     val mode: FocusMode = FocusMode.PRIORITY,
-)
+    val hijriOffset: Int = 0,
+    val ramadan: RamadanMode = RamadanMode.AUTO,
+    val taraweehMinutes: Int = 60,
+    /** A notification a few minutes before each prayer silence. */
+    val headsUp: Boolean = true,
+) {
+    val place: City get() = if (customPlace != null && cityId == customPlace.id) customPlace else Cities.byId(cityId)
+    val effectiveMethod: CalcMethod get() = if (methodAuto) CalcMethod.forCountry(place.country) else method
+    val effectiveAsr: AsrMethod get() = if (asrAuto) AsrMethod.forCountry(place.country) else asr
+    val zone: ZoneId get() = runCatching { ZoneId.of(place.zone) }.getOrDefault(ZoneId.systemDefault())
+
+    fun hijri(date: LocalDate): HijriDate = Hijri.of(date, hijriOffset)
+
+    fun isRamadan(date: LocalDate): Boolean = when (ramadan) {
+        RamadanMode.ON -> true
+        RamadanMode.OFF -> false
+        RamadanMode.AUTO -> hijri(date).isRamadan
+    }
+
+    companion object {
+        const val HEADS_UP_MINUTES = 5L
+    }
+}
 
 object PrayerSilence {
 
     fun times(cfg: PrayerConfig, date: LocalDate): DayPrayerTimes {
-        val c = Cities.byId(cfg.cityId)
-        return PrayerTimes.calculate(date, c.lat, c.lng, ZoneId.of(c.zone), cfg.method, cfg.asr)
+        val c = cfg.place
+        return PrayerTimes.calculate(date, c.lat, c.lng, cfg.zone, cfg.effectiveMethod, cfg.effectiveAsr, cfg.isRamadan(date))
     }
 
     /** Quiet windows for every enabled prayer overlapping [from, to). */
     fun windows(cfg: PrayerConfig, from: Instant, to: Instant, labels: (Prayer, Boolean) -> String): List<QuietWindow> {
         if (!cfg.enabled || cfg.enabledPrayers.isEmpty()) return emptyList()
-        val city = Cities.byId(cfg.cityId)
-        val zone = ZoneId.of(city.zone)
+        val zone = cfg.zone
         val out = ArrayList<QuietWindow>()
         var date = from.atZone(zone).toLocalDate().minusDays(1)
         val last = to.atZone(zone).toLocalDate()
         while (!date.isAfter(last)) {
-            val day = PrayerTimes.calculate(date, city.lat, city.lng, zone, cfg.method, cfg.asr)
+            val day = times(cfg, date)
+            val ramadan = cfg.isRamadan(date)
             for ((prayer, time) in day.times) {
                 if (prayer !in cfg.enabledPrayers) continue
                 val isJumuah = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
                 val start = ZonedDateTime.of(date, time, zone).plusMinutes(if (isJumuah) 0L else cfg.delayMinutes.toLong())
-                val len = if (isJumuah) cfg.jumuahMinutes else cfg.durationMinutes
+                var len = if (isJumuah) cfg.jumuahMinutes else cfg.durationMinutes
+                // Taraweeh follows Isha in Ramadan, so keep the phone quiet through it.
+                if (ramadan && prayer == Prayer.ISHA) len += cfg.taraweehMinutes
                 val end = start.plusMinutes(len.toLong())
                 if (end.toInstant().isAfter(from) && start.toInstant().isBefore(to)) {
                     out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5)

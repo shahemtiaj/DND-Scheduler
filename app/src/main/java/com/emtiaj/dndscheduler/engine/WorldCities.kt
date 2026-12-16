@@ -1,0 +1,139 @@
+package com.emtiaj.dndscheduler.engine
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.CancellationSignal
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import java.text.Normalizer
+import java.util.Locale
+import kotlin.coroutines.resume
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * About 7,000 cities worldwide (Natural Earth populated places, public domain),
+ * bundled so search and "use my location" work with no internet.
+ */
+object WorldCities {
+    @Volatile private var cache: List<City>? = null
+
+    fun all(context: Context): List<City> = cache ?: synchronized(this) {
+        cache ?: load(context).also { cache = it }
+    }
+
+    private fun load(context: Context): List<City> =
+        context.assets.open("world_cities.tsv").bufferedReader().useLines { lines ->
+            lines.mapNotNull { line ->
+                val p = line.split('\t')
+                if (p.size < 6) return@mapNotNull null
+                val name = p[0]
+                val region = p[1]
+                City(
+                    id = City.CUSTOM_PREFIX + slug("$name-${p[2]}-$region"),
+                    name = name, nameBn = "", country = p[2],
+                    lat = p[3].toDoubleOrNull() ?: return@mapNotNull null,
+                    lng = p[4].toDoubleOrNull() ?: return@mapNotNull null,
+                    zone = p[5],
+                ).also { regions[it.id] = region }
+            }.toList()
+        }
+
+    private val regions = HashMap<String, String>()
+
+    /** Province or state, for telling same-named cities apart. */
+    fun region(city: City): String = regions[city.id].orEmpty()
+
+    /**
+     * Search: built-in cities first (they have Bangla names), then the world list.
+     * Matches the start of a word, ignoring accents and case.
+     */
+    fun search(context: Context, query: String, limit: Int = 40): List<City> {
+        val q = fold(query.trim())
+        if (q.isEmpty()) return Cities.all
+        val local = Cities.all.filter { fold(it.name).contains(q) || it.nameBn.contains(query.trim()) }
+        val seen = local.map { fold(it.name) to it.country }.toMutableSet()
+        val world = all(context).asSequence()
+            .filter { c -> fold(c.name).let { n -> n.startsWith(q) || n.contains(" $q") } || countryName(c.country).let { fold(it).startsWith(q) } }
+            .filter { seen.add(fold(it.name) to it.country) }
+            .take(limit)
+            .toList()
+        return local + world
+    }
+
+    /** Closest known city to a point, used to name the phone's location. */
+    fun nearest(context: Context, lat: Double, lng: Double): City? =
+        (Cities.all + all(context)).minByOrNull { distanceKm(lat, lng, it.lat, it.lng) }
+
+    fun countryName(iso2: String, locale: Locale = Locale.getDefault()): String =
+        if (iso2.isBlank()) "" else Locale("", iso2).getDisplayCountry(locale)
+
+    fun distanceKm(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLng = Math.toRadians(lng2 - lng1)
+        val a = sin(dLat / 2) * sin(dLat / 2) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLng / 2) * sin(dLng / 2)
+        return 2 * r * atan2(sqrt(a), sqrt(1 - a))
+    }
+
+    private fun fold(s: String) = Normalizer.normalize(s.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "").replace('\'', ' ').replace('-', ' ')
+
+    private fun slug(s: String) = fold(s).replace(Regex("[^a-z0-9]+"), "-").trim('-')
+}
+
+/** One coarse location fix, only when the user taps "Use my location". Nothing runs in the background. */
+object LocationHelper {
+
+    fun hasPermission(context: Context) =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    suspend fun currentLocation(context: Context): Location? {
+        if (!hasPermission(context)) return null
+        val lm = context.getSystemService(LocationManager::class.java) ?: return null
+        val providers = lm.getProviders(true)
+        val last = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.time }
+        if (last != null && System.currentTimeMillis() - last.time < 6 * 3_600_000L) return last
+        val provider = when {
+            LocationManager.NETWORK_PROVIDER in providers -> LocationManager.NETWORK_PROVIDER
+            LocationManager.GPS_PROVIDER in providers -> LocationManager.GPS_PROVIDER
+            else -> return last
+        }
+        val fresh = withTimeoutOrNull(15_000) {
+            suspendCancellableCoroutine<Location?> { cont ->
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val signal = CancellationSignal()
+                    cont.invokeOnCancellation { signal.cancel() }
+                    lm.getCurrentLocation(provider, signal, ContextCompat.getMainExecutor(context)) { cont.resume(it) }
+                } else {
+                    @Suppress("DEPRECATION")
+                    lm.requestSingleUpdate(provider, { cont.resume(it) }, context.mainLooper)
+                }
+            }
+        }
+        return fresh ?: last
+    }
+
+    /** A place for prayer times at the phone's position, named after the nearest city. */
+    fun placeFor(context: Context, loc: Location): City {
+        val near = WorldCities.nearest(context, loc.latitude, loc.longitude)
+        val zone = java.time.ZoneId.systemDefault().id
+        return City(
+            id = City.GPS_ID,
+            name = near?.name ?: "%.2f, %.2f".format(Locale.US, loc.latitude, loc.longitude),
+            nameBn = near?.nameBn.orEmpty(),
+            country = near?.country.orEmpty(),
+            lat = loc.latitude, lng = loc.longitude, zone = zone,
+        )
+    }
+}

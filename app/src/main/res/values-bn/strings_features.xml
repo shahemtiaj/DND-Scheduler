@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_event_untitled">ক্যালেন্ডারের ইভেন্ট</string>
+    <string name="charging_sleep_label">ঘুম (চার্জে)</string>
+    <string name="focus_timer">ফোকাস টাইমার</string>
+    <string name="channel_reminder">রিমাইন্ডার</string>
+    <string name="channel_reminder_desc">নামাজের সাইলেন্সের আগে আর ঘুমানোর আগে একটা ছোট নোটিশ</string>
+    <string name="channel_timer_desc">ফোকাস টাইমার চলার সময় লাইভ কাউন্টডাউন</string>
+    <string name="headsup_title">৫ মিনিট পর %1$s-এর সাইলেন্স</string>
+    <string name="headsup_text">%1$s থেকে %2$s পর্যন্ত চুপ থাকবে</string>
+    <string name="action_skip_this">এবার বাদ</string>
+    <string name="winddown_title">এখন একটু গুছিয়ে নিন</string>
+    <string name="winddown_text">%2$s-এ %1$s শুরু। একটু আগেই ফোনটা রেখে দেবেন?</string>
+    <string name="action_start_now">এখনই শুরু</string>
+    <string name="action_stop">থামান</string>
+    <string name="timer_focus_round">ফোকাস · %2$sটার মধ্যে %1$s নম্বর রাউন্ড</string>
+    <string name="timer_break_round">বিরতি · %2$sটার মধ্যে %1$s নম্বর রাউন্ড</string>
+    <string name="timer_focus_text">%1$s পর্যন্ত চুপ</string>
+    <string name="timer_break_text">%1$s পর্যন্ত বিরতি। এখন নোটিফিকেশন আসবে।</string>
+</resources>

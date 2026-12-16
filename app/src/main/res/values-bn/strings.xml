@@ -91,7 +91,7 @@
     <string name="pick_a_day">অন্তত একটা দিন বেছে নিন।</string>
     <string name="how_quiet">কতটা সাইলেন্ট?</string>
     <string name="icon_and_color">আইকন ও রং</string>
-    <string name="overlaps_with">%1$s-এর সাথে সময় মিলে যাচ্ছে। সমস্যা নেই — দুটো একসাথে চললে যেটা বেশি কড়া, সেটাই কাজ করবে।</string>
+    <string name="overlaps_with">%1$s-এর সাথে সময় মিলে যাচ্ছে। সমস্যা নেই, দুটো একসাথে চললে যেটা বেশি কড়া, সেটাই কাজ করবে।</string>
     <string name="delete_schedule">শিডিউল মুছে ফেলুন</string>
     <string name="am">AM</string>
     <string name="pm">PM</string>
@@ -114,13 +114,13 @@
     <string name="mode_silence_short">নীরব</string>
     <string name="mode_priority_desc">ফোনের DND সেটিংসে যাদের স্টার দেওয়া আছে, তাদের কল আর মেসেজ আসবে। অ্যালার্ম সবসময় বাজবে।</string>
     <string name="mode_alarms_desc">অ্যালার্ম আর মিডিয়া ছাড়া সব চুপ। অফিস বা পড়াশোনার জন্য ভালো।</string>
-    <string name="mode_silence_desc">কোনো শব্দই হবে না — অ্যালার্মও না। একটু বুঝেশুনে ব্যবহার করুন।</string>
+    <string name="mode_silence_desc">কোনো শব্দই হবে না, অ্যালার্মও না। একটু বুঝেশুনে ব্যবহার করুন।</string>
 
     <!-- Days -->
     <string name="days_every_day">প্রতিদিন</string>
     <string name="days_never">কোনো দিন না</string>
-    <string name="days_sun_thu">রবি – বৃহস্পতি</string>
-    <string name="days_weekdays">সোম – শুক্র</string>
+    <string name="days_sun_thu">রবি থেকে বৃহস্পতি</string>
+    <string name="days_weekdays">সোম থেকে শুক্র</string>
     <string name="days_fri_sat">শুক্র ও শনি</string>
     <string name="days_weekend">শনি ও রবি</string>
     <string-array name="days_short">
@@ -238,7 +238,7 @@
     <!-- About -->
     <string name="dev_name">শাহ ইমতিয়াজ</string>
     <string name="dev_role">ভিডিও এডিটর · ইন্ডি অ্যাপ মেকার</string>
-    <string name="dev_bio">নিজের ফোনে যেসব ছোট, কাজের টুল চাই, সেগুলোই বানাই। DND Scheduler ব্যবহার করার জন্য ধন্যবাদ — যেকোনো মতামত জানাতে পারেন।</string>
+    <string name="dev_bio">নিজের ফোনে যেসব ছোট, কাজের টুল চাই, সেগুলোই বানাই। DND Scheduler ব্যবহার করার জন্য ধন্যবাদ। যেকোনো মতামত জানাতে পারেন।</string>
     <string name="find_me">যোগাযোগ</string>
     <string name="credits">ফন্ট: Inter (SIL Open Font License)।</string>
 
@@ -264,12 +264,12 @@
     <string name="ob_f2_title">নামাজের সময় সাইলেন্ট</string>
     <string name="ob_f2_text">আপনার শহরের প্রতি ওয়াক্তে অটো সাইলেন্ট, আর জুমার দিন একটু বেশি সময় ধরে।</string>
     <string name="ob_f3_title">কুইক ফোকাস</string>
-    <string name="ob_f3_text">এক চাপে ৩০ মিনিট, এক ঘণ্টা বা অ্যালার্ম পর্যন্ত সাইলেন্ট — সাথে লাইভ কাউন্টডাউন।</string>
+    <string name="ob_f3_text">এক চাপে ৩০ মিনিট, এক ঘণ্টা বা অ্যালার্ম পর্যন্ত সাইলেন্ট, সাথে লাইভ কাউন্টডাউন।</string>
     <string name="ob_f4_title">উইজেট ও টাইল</string>
     <string name="ob_f4_text">২৪ ঘণ্টার ডায়ালে পুরো দিনটা দেখুন, আর হোম স্ক্রিন বা কুইক সেটিংস থেকেই ফোকাস চালু করুন।</string>
     <string name="ob_perm_title">কয়েকটা অনুমতি লাগবে</string>
     <string name="ob_perm_text">অ্যান্ড্রয়েড এগুলো আপনাকে নিজে চালু করতে বলে। প্রতিটায় চাপুন, চালু করুন, তারপর ফিরে আসুন।</string>
-    <string name="ob_perm_dnd_sub">লাগবেই — এটা দিয়ে অ্যাপ DND চালু-বন্ধ করে</string>
+    <string name="ob_perm_dnd_sub">লাগবেই। এটা দিয়ে অ্যাপ DND চালু-বন্ধ করে</string>
     <string name="ob_perm_battery_sub">Xiaomi, Oppo, Vivo, Realme আর Samsung ফোনে দরকার</string>
     <string name="ob_perm_footer">পরে যেকোনো সময় সেটিংস → ঠিকমতো চলছে কি না থেকে বদলাতে পারবেন।</string>
     <string name="continue_">পরের ধাপ</string>

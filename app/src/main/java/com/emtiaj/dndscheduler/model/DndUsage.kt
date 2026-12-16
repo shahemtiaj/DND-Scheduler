@@ -20,5 +20,8 @@ data class DndUsage(
         const val KIND_QUICK = 1
         const val KIND_PRAYER = 2
         const val KIND_LEGACY = 3
+        const val KIND_TIMER = 4
+        const val KIND_CALENDAR = 5
+        const val KIND_CHARGING = 6
     }
 }

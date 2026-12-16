@@ -71,7 +71,7 @@ class TodayButtonsTest {
         ctx.deleteDatabase(DndDatabase.NAME)
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit()
         prefs.setQuick(null); prefs.managedFilter = 0; prefs.overrideUntil = 0
-        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION)
+        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true)
         val dao = DndDatabase.get(ctx).dndDao()
         // a schedule that is NOT running now, so the phone starts quiet-free
         val h = LocalTime.now().hour
@@ -96,7 +96,7 @@ class TodayButtonsTest {
     private fun tap(tag: String) {
         if (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && !tag.startsWith(TodayTags.QUICK_EXTEND)) {
             waitFor("quick tiles shown") { exists("quick-row") }
-            if (!exists(tag)) {
+            if (!exists(tag) && tag != TodayTags.QUICK_PREFIX + "alarm") {
                 // tiles further right in the side-scrolling row aren't composed until scrolled to
                 compose.onNodeWithTag("quick-row").performScrollToNode(hasTestTag(tag))
                 compose.waitForIdle()
@@ -303,20 +303,50 @@ class TodayButtonsTest {
         compose.onNodeWithText("Edit schedule").assertExists()
     }
 
-    @Test fun prayer_strip_opens_salah_screen() {
+    @Test fun prayer_card_opens_salah_tab() {
         prefs.setPrayer(PrayerConfig(enabled = true))
         launch()
-        scrollTo("prayer-strip")
-        press("prayer-strip")
+        scrollTo("next-prayer-card")
+        press("next-prayer-card")
         compose.waitForIdle(); Thread.sleep(600); compose.waitForIdle()
-        seeText(ctx.getString(R.string.location))
+        seeText(ctx.getString(R.string.calc_method))
+    }
+
+    @Test fun focus_timer_starts_and_stops() {
+        launch()
+        tap(TodayTags.TIMER)
+        waitFor("timer running and DND on") { prefs.current.timer != null && dndOn }
+        scrollTo(TodayTags.TIMER_STOP)
+        press(TodayTags.TIMER_STOP)
+        waitFor("timer stopped and DND off") { prefs.current.timer == null && !dndOn }
+    }
+
+    @Test fun vacation_pauses_a_running_schedule() = runBlocking {
+        val dao = DndDatabase.get(ctx).dndDao()
+        val h = LocalTime.now().hour
+        dao.update(office.copy(startHour = (h + 23) % 24, endHour = (h + 2) % 24))
+        com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "test")
+        launch()
+        waitFor("schedule on") { dndOn }
+        tap(TodayTags.VACATION)
+        compose.onNodeWithTag("vacation-confirm").performClick(); compose.waitForIdle()
+        waitFor("paused and off") { prefs.current.vacationUntil > System.currentTimeMillis() && !dndOn }
+    }
+
+    @Test fun tutorial_shows_for_new_users_and_skip_ends_it() {
+        prefs.setTutorialDone(false)
+        launch()
+        waitFor("tour shown") { exists("tutorial") }
+        tap("tutorial-next")
+        tap("tutorial-skip")
+        waitFor("tour gone") { !exists("tutorial") && prefs.current.tutorialDone }
     }
 
     @Test fun whats_new_shows_once_for_updating_users() {
         prefs.setSeenVersion(0)
         launch()
         seeText("What's new in 3.0")
-        compose.onNodeWithText("Got it").performClick()
+        compose.onNodeWithTag("whats-new-ok").performClick()
         waitFor("seen saved") { prefs.current.seenVersion == MainViewModel.WHATS_NEW_VERSION }
     }
 

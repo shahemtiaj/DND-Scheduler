@@ -41,16 +41,16 @@
 
     <!-- What's new -->
     <string name="whats_new_title">What\'s new in 3.0</string>
-    <string name="wn1_title">Buttons that always work</string>
-    <string name="wn1_text">Quick Focus and Turn off now work even when DND was switched on from Quick Settings.</string>
-    <string name="wn2_title">4 new widgets</string>
-    <string name="wn2_text">Next prayer, Week schedule, One-tap DND and Focus stats.</string>
-    <string name="wn3_title">A clearer home screen</string>
-    <string name="wn3_text">See what\'s coming up today, and get a short message with Undo after every tap.</string>
-    <string name="wn4_title">Every district</string>
-    <string name="wn4_text">Salah Silence now covers all 64 districts of Bangladesh.</string>
-    <string name="wn5_title">Smoother editing</string>
-    <string name="wn5_text">The time wheels keep what you pick, and the Haptics switch really works now.</string>
+    <string name="wn1_title">Salah Silence, anywhere</string>
+    <string name="wn1_text">Search any city or use your location. Bangladesh follows the Islamic Foundation timetable, other countries get their own method. Quiet starts at adhan for 30 minutes.</string>
+    <string name="wn2_title">Ramadan and Hijri date</string>
+    <string name="wn2_text">Sehri and Iftar on the home screen, extra quiet for Taraweeh, and the Hijri date everywhere.</string>
+    <string name="wn3_title">Focus timer</string>
+    <string name="wn3_text">25 minutes of quiet, a 5 minute break, repeat. Lengths are yours to change.</string>
+    <string name="wn4_title">Automations</string>
+    <string name="wn4_text">Sleep when you plug in at night, go quiet in calendar meetings, and get a nudge before bedtime.</string>
+    <string name="wn5_title">4 new widgets and backups</string>
+    <string name="wn5_text">Next prayer, Week schedule, One-tap DND and Focus stats. Plus backup and restore for your schedules.</string>
     <string name="got_it">Got it</string>
 
     <!-- New widgets -->

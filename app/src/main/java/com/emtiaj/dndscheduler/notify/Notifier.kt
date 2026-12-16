@@ -22,8 +22,12 @@ import com.emtiaj.dndscheduler.ui.util.TimeFormat
 object Notifier {
     const val CHANNEL_STATUS = "focus_status"
     const val CHANNEL_QUICK = "quick_focus"
+    const val CHANNEL_REMINDER = "reminders"
+    const val CHANNEL_TIMER = "focus_timer"
     private const val ID_TRANSITION = 10
     private const val ID_QUICK = 11
+    private const val ID_REMINDER = 12
+    private const val ID_TIMER = 13
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -40,8 +44,20 @@ object Notifier {
                 setShowBadge(false)
             }
         )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_REMINDER, context.getString(R.string.channel_reminder), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.channel_reminder_desc)
+                setShowBadge(false)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_TIMER, context.getString(R.string.focus_timer), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_timer_desc)
+                setShowBadge(false)
+            }
+        )
         // v1.0 had a foreground-service channel; it isn't used any more.
-        nm.notificationChannels.filter { it.id !in setOf(CHANNEL_STATUS, CHANNEL_QUICK) }.forEach {
+        nm.notificationChannels.filter { it.id !in setOf(CHANNEL_STATUS, CHANNEL_QUICK, CHANNEL_REMINDER, CHANNEL_TIMER) }.forEach {
             nm.deleteNotificationChannel(it.id)
         }
     }
@@ -56,10 +72,61 @@ object Notifier {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun action(context: Context, action: String, code: Int) = PendingIntent.getBroadcast(
-        context, code, Intent(context, ActionReceiver::class.java).setAction(action),
+    private fun action(context: Context, action: String, code: Int, extra: Long = 0) = PendingIntent.getBroadcast(
+        context, code, Intent(context, ActionReceiver::class.java).setAction(action).putExtra(ActionReceiver.EXTRA_AT, extra),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+    /** Heads-up before a prayer silence, or the bedtime nudge. */
+    fun reminder(context: Context, r: com.emtiaj.dndscheduler.engine.Reminder) {
+        if (!canPost(context)) return
+        val w = r.window
+        val start = TimeFormat.time(context, w.start)
+        val b = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_stat_focus)
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .setColor(0xFF2F6BFF.toInt())
+            .setTimeoutAfter(w.start.toEpochMilli() - System.currentTimeMillis() + 60_000)
+        when (r.kind) {
+            com.emtiaj.dndscheduler.engine.Reminder.Kind.PRAYER_HEADS_UP -> b
+                .setContentTitle(context.getString(R.string.headsup_title, w.label))
+                .setContentText(context.getString(R.string.headsup_text, start, TimeFormat.time(context, w.end)))
+                .addAction(0, context.getString(R.string.action_skip_this), action(context, ActionReceiver.ACTION_SKIP_WINDOW, 24, w.end.toEpochMilli()))
+            com.emtiaj.dndscheduler.engine.Reminder.Kind.WIND_DOWN -> b
+                .setContentTitle(context.getString(R.string.winddown_title))
+                .setContentText(context.getString(R.string.winddown_text, w.label, start))
+                .addAction(0, context.getString(R.string.action_start_now), action(context, ActionReceiver.ACTION_START_EARLY, 25, w.end.toEpochMilli()))
+        }
+        try { NotificationManagerCompat.from(context).notify(ID_REMINDER, b.build()) } catch (_: SecurityException) {}
+    }
+
+    /** Ongoing card for the focus timer: which round, work or break, and a countdown. */
+    fun updateTimer(context: Context, timer: com.emtiaj.dndscheduler.engine.FocusTimer?, now: java.time.Instant) {
+        val nm = NotificationManagerCompat.from(context)
+        val phase = timer?.phaseAt(now)
+        if (timer == null || phase == null || !canPost(context)) { nm.cancel(ID_TIMER); return }
+        val title = context.getString(
+            if (phase.working) R.string.timer_focus_round else R.string.timer_break_round,
+            TimeFormat.number(context, phase.round), TimeFormat.number(context, timer.rounds),
+        )
+        val b = NotificationCompat.Builder(context, CHANNEL_TIMER)
+            .setSmallIcon(R.drawable.ic_stat_focus)
+            .setContentTitle(title)
+            .setContentText(context.getString(if (phase.working) R.string.timer_focus_text else R.string.timer_break_text, TimeFormat.time(context, phase.endsAt)))
+            .setContentIntent(openApp(context))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setColor(0xFF2F6BFF.toInt())
+            .setWhen(phase.endsAt.toEpochMilli())
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setShowWhen(true)
+            .addAction(0, context.getString(R.string.action_stop), action(context, ActionReceiver.ACTION_TIMER_STOP, 26))
+        try { nm.notify(ID_TIMER, b.build()) } catch (_: SecurityException) {}
+    }
 
     /** Silent heads-up when a schedule or prayer window starts or ends. */
     fun onTransition(context: Context, state: FocusState?, wasActive: Boolean) {

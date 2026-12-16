@@ -93,7 +93,7 @@
     <string name="pick_a_day">Pick at least one day.</string>
     <string name="how_quiet">How quiet?</string>
     <string name="icon_and_color">Icon &amp; colour</string>
-    <string name="overlaps_with">Overlaps with %1$s. That’s fine — the stricter level wins while both are on.</string>
+    <string name="overlaps_with">Overlaps with %1$s. That’s fine. The stricter level wins while both are on.</string>
     <string name="delete_schedule">Delete schedule</string>
     <string name="am">AM</string>
     <string name="pm">PM</string>
@@ -116,13 +116,13 @@
     <string name="mode_silence_short">Silence</string>
     <string name="mode_priority_desc">Calls and messages from people you’ve starred in your phone’s DND settings still get through. Alarms always ring.</string>
     <string name="mode_alarms_desc">Everything is muted except alarms and media. Good for work and study.</string>
-    <string name="mode_silence_desc">Nothing makes a sound — not even alarms. Use with care.</string>
+    <string name="mode_silence_desc">Nothing makes a sound, not even alarms. Use with care.</string>
 
     <!-- Days -->
     <string name="days_every_day">Every day</string>
     <string name="days_never">No days</string>
-    <string name="days_sun_thu">Sun – Thu</string>
-    <string name="days_weekdays">Mon – Fri</string>
+    <string name="days_sun_thu">Sun to Thu</string>
+    <string name="days_weekdays">Mon to Fri</string>
     <string name="days_fri_sat">Fri &amp; Sat</string>
     <string name="days_weekend">Weekend</string>
     <string-array name="days_short">
@@ -240,7 +240,7 @@
     <!-- About -->
     <string name="dev_name">Shah Emtiaj</string>
     <string name="dev_role">Video editor · indie app maker</string>
-    <string name="dev_bio">I build small, honest tools I want on my own phone. Thanks for using DND Scheduler — feedback is always welcome.</string>
+    <string name="dev_bio">I build small, honest tools I want on my own phone. Thanks for using DND Scheduler. Feedback is always welcome.</string>
     <string name="find_me">Find me</string>
     <string name="credits">Typeface: Inter (SIL Open Font License).</string>
 
@@ -259,19 +259,19 @@
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">Quiet hours, on autopilot</string>
-    <string name="ob_welcome_text">Set it once. Your phone goes quiet for sleep, work, study and prayer — and comes back on its own.</string>
+    <string name="ob_welcome_text">Set it once. Your phone goes quiet for sleep, work, study and prayer, then comes back on its own.</string>
     <string name="ob_features_title">What’s new in 2.0</string>
     <string name="ob_f1_title">Schedules that just work</string>
     <string name="ob_f1_text">Rebuilt from scratch. Back-to-back schedules flow together, and if you turn DND off yourself, the app won’t fight you.</string>
     <string name="ob_f2_title">Salah Silence</string>
     <string name="ob_f2_text">Automatic quiet at each prayer time for your city, with a longer window for Jumu’ah.</string>
     <string name="ob_f3_title">Quick Focus</string>
-    <string name="ob_f3_text">One tap for 30 minutes, an hour, or until your alarm — with a live countdown.</string>
+    <string name="ob_f3_text">One tap for 30 minutes, an hour, or until your alarm, with a live countdown.</string>
     <string name="ob_f4_title">Widgets &amp; tile</string>
     <string name="ob_f4_text">See your day on a 24-hour dial and start focus right from the home screen or Quick Settings.</string>
     <string name="ob_perm_title">A few quick permissions</string>
     <string name="ob_perm_text">Android asks you to allow these yourself. Tap each one, switch it on, then come back.</string>
-    <string name="ob_perm_dnd_sub">Required — lets the app turn DND on and off</string>
+    <string name="ob_perm_dnd_sub">Required. Lets the app turn DND on and off</string>
     <string name="ob_perm_battery_sub">Recommended on Xiaomi, Oppo, Vivo, Realme and Samsung</string>
     <string name="ob_perm_footer">You can change any of these later in Settings → Reliability check.</string>
     <string name="continue_">Continue</string>

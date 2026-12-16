@@ -43,7 +43,7 @@ data class DndSchedule(
 
     companion object {
         const val ALL_DAYS = "1,2,3,4,5,6,7"
-        const val WEEKDAYS_BD = "7,1,2,3,4" // Sun–Thu, the Bangladesh work week
+        const val WEEKDAYS_BD = "7,1,2,3,4" // Sun-Thu, the Bangladesh work week
         const val WEEKDAYS_INTL = "1,2,3,4,5"
 
         fun parseDays(raw: String): Set<DayOfWeek> =

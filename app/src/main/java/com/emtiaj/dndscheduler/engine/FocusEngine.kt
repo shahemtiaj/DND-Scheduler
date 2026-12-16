@@ -49,9 +49,18 @@ object FocusEngine {
         val from = now.minusSeconds(86_400)
         val to = now.plusSeconds(8 * 86_400L)
         val schedules = if (s.masterEnabled) DndDatabase.get(context).dndDao().getAll() else emptyList()
-        val prayer = if (s.masterEnabled) PrayerSilence.windows(s.prayer, from, to) { p, j -> prayerLabel(context, p, j) } else emptyList()
+        val extra = ArrayList<QuietWindow>()
+        if (s.masterEnabled) {
+            extra += PrayerSilence.windows(s.prayer, from, to) { p, j -> prayerLabel(context, p, j) }
+            extra += CalendarSource.windows(context, s.calendar, from, to, context.getString(R.string.calendar_event_untitled))
+            ChargingSource.window(s.charging, prefs.chargingFrom, prefs.chargingUntil, context.getString(R.string.charging_sleep_label))?.let { extra += it }
+        }
+        // The focus timer is started by hand, so it runs even when automatic schedules are off.
+        s.timer?.takeIf { it.endsAt.isAfter(now) }?.let { extra += it.workBlocks(context.getString(R.string.focus_timer)) }
         val quick = s.quick?.takeIf { it.until == null || it.until.isAfter(now) }
-        return FocusPlanner.allWindows(schedules, prayer, quick, ZoneId.systemDefault(), from, to)
+        val vacation = s.vacationUntil.takeIf { it > now.toEpochMilli() } ?: 0L
+        return FocusPlanner.allWindows(schedules, extra, quick, ZoneId.systemDefault(), from, to)
+            .withoutVacation(vacation, s.vacationKeepPrayer)
     }
 
     suspend fun reconcile(context: Context, reason: String) = mutex.withLock {
@@ -60,8 +69,12 @@ object FocusEngine {
         val dnd = DndController(app)
         val now = Instant.now()
 
-        // Expire a finished Quick Focus.
+        // Expire finished things.
         prefs.current.quick?.let { q -> if (q.until != null && !q.until.isAfter(now)) prefs.setQuick(null) }
+        prefs.current.timer?.let { t -> if (!t.endsAt.isAfter(now)) prefs.setTimer(null) }
+        if (prefs.current.vacationUntil in 1..now.toEpochMilli()) prefs.setVacation(0, prefs.current.vacationKeepPrayer)
+        if (prefs.chargingUntil != 0L && kotlin.math.abs(prefs.chargingUntil) <= now.toEpochMilli()) { prefs.chargingUntil = 0; prefs.chargingFrom = 0 }
+        if (!prefs.current.charging.enabled && prefs.chargingUntil > 0) { prefs.chargingUntil = 0; prefs.chargingFrom = 0 }
 
         val windows = timeline(app, now)
         var desired = FocusPlanner.stateAt(windows, now)
@@ -72,12 +85,14 @@ object FocusEngine {
 
             // Did the user change DND by hand while we were in charge?
             if (managed != 0 && current != managed) {
-                Log.i(TAG, "User changed DND ($managed → $current); handing control back")
+                Log.i(TAG, "User changed DND ($managed to $current); handing control back")
                 closeSession(app, prefs, now)
                 prefs.managedFilter = 0
                 if (desired != null) {
                     if (desired.primary.source == QuietSource.QUICK) {
                         prefs.setQuick(null)              // turning DND off ends Quick Focus
+                    } else if (desired.primary.source == QuietSource.TIMER) {
+                        prefs.setTimer(null)              // and the focus timer
                     } else {
                         prefs.overrideUntil = (desired.until ?: now.plusSeconds(3600)).toEpochMilli()
                     }
@@ -88,7 +103,7 @@ object FocusEngine {
             // Respect an earlier manual override until that stretch is over.
             if (prefs.overrideUntil > 0) {
                 if (now.toEpochMilli() >= prefs.overrideUntil) prefs.overrideUntil = 0
-                else if (desired != null && desired.primary.source != QuietSource.QUICK) desired = null
+                else if (desired != null && desired.primary.source != QuietSource.QUICK && desired.primary.source != QuietSource.TIMER) desired = null
             }
 
             val nowManaged = prefs.managedFilter
@@ -107,10 +122,13 @@ object FocusEngine {
                                 QuietSource.SCHEDULE -> DndUsage.KIND_SCHEDULE
                                 QuietSource.QUICK -> DndUsage.KIND_QUICK
                                 QuietSource.PRAYER -> DndUsage.KIND_PRAYER
+                                QuietSource.TIMER -> DndUsage.KIND_TIMER
+                                QuietSource.CALENDAR -> DndUsage.KIND_CALENDAR
+                                QuietSource.CHARGING -> DndUsage.KIND_CHARGING
                             }
                         }
                     }
-                    // else: DND is already on and the user owns it — leave it alone.
+                    // else: DND is already on and the user owns it, so leave it alone.
                 }
             } else if (nowManaged != 0) {
                 if (dnd.currentFilter == nowManaged) dnd.turnOff()
@@ -127,9 +145,22 @@ object FocusEngine {
             if (reason != "boot") Notifier.onTransition(app, desired, previousKey.isNotEmpty())
         }
         Notifier.updateQuickFocus(app, prefs.current.quick)
+        Notifier.updateTimer(app, prefs.current.timer, now)
 
-        AlarmScheduler.scheduleAt(app, FocusPlanner.nextTransition(windows, now))
+        // Heads-up before prayers and the bedtime nudge.
+        val reminders = Reminders.upcoming(app, prefs.current, windows, now)
+        Reminders.due(reminders, now)?.let { r ->
+            if (r.key != prefs.lastReminderKey) {
+                prefs.lastReminderKey = r.key
+                Notifier.reminder(app, r)
+            }
+        }
+        val nextReminder = reminders.map { it.at }.filter { it.isAfter(now) }.minOrNull()
+        val nextTimer = prefs.current.timer?.phaseAt(now)?.endsAt
+        val next = listOfNotNull(FocusPlanner.nextTransition(windows, now), nextReminder, nextTimer).minOrNull()
+        AlarmScheduler.scheduleAt(app, next)
         AlarmScheduler.ensureSafetyNet(app)
+        BackgroundJobs.sync(app, prefs)
         WidgetSync.updateAll(app)
         FocusTileService.requestUpdate(app)
         Log.d(TAG, "reconciled ($reason): desired=${desired?.mode} until=${desired?.until}")

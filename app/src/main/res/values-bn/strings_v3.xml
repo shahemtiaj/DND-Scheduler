@@ -35,16 +35,16 @@
     <string name="now_label">এখন</string>
 
     <string name="whats_new_title">৩.০-তে নতুন যা আছে</string>
-    <string name="wn1_title">বাটন এখন সবসময় কাজ করে</string>
-    <string name="wn1_text">কুইক সেটিংস থেকে DND চালু থাকলেও কুইক ফোকাস আর “এখনই বন্ধ করুন” ঠিকঠাক কাজ করে।</string>
-    <string name="wn2_title">৪টা নতুন উইজেট</string>
-    <string name="wn2_text">পরের নামাজ, সপ্তাহের শিডিউল, এক চাপে DND আর ফোকাসের হিসাব।</string>
-    <string name="wn3_title">আরও সহজ হোম স্ক্রিন</string>
-    <string name="wn3_text">আজ সামনে কী আছে এক নজরে দেখুন, আর প্রতিটা চাপের পর ছোট একটা মেসেজ আর আনডু পাবেন।</string>
-    <string name="wn4_title">সব জেলা</string>
-    <string name="wn4_text">নামাজের সময় সাইলেন্ট-এ এখন বাংলাদেশের ৬৪টা জেলাই আছে।</string>
-    <string name="wn5_title">এডিট করা আরও সহজ</string>
-    <string name="wn5_text">টাইম হুইল আপনার বাছাই করা সময় ধরে রাখে, আর হ্যাপটিকস সুইচ এখন সত্যিই কাজ করে।</string>
+    <string name="wn1_title">যেকোনো জায়গায় নামাজের সাইলেন্স</string>
+    <string name="wn1_text">যেকোনো শহর খুঁজে নিন বা লোকেশন দিন। বাংলাদেশে ইসলামিক ফাউন্ডেশনের সময়সূচি, অন্য দেশে সেখানকার নিয়ম। আজান থেকে ৩০ মিনিট চুপ।</string>
+    <string name="wn2_title">রমজান আর হিজরি তারিখ</string>
+    <string name="wn2_text">হোম স্ক্রিনে সেহরি-ইফতারের সময়, তারাবির জন্য বাড়তি সাইলেন্স, আর সবখানে হিজরি তারিখ।</string>
+    <string name="wn3_title">ফোকাস টাইমার</string>
+    <string name="wn3_text">২৫ মিনিট চুপ, ৫ মিনিট বিরতি, আবার শুরু। সময় নিজের মতো বদলে নিন।</string>
+    <string name="wn4_title">অটোমেশন</string>
+    <string name="wn4_text">রাতে চার্জে দিলেই ঘুম মোড, ক্যালেন্ডারের মিটিংয়ে চুপ, আর ঘুমানোর আগে একটা ছোট মনে করিয়ে দেওয়া।</string>
+    <string name="wn5_title">৪টা নতুন উইজেট আর ব্যাকআপ</string>
+    <string name="wn5_text">পরের নামাজ, সপ্তাহের শিডিউল, এক ট্যাপে DND আর ফোকাসের হিসাব। সাথে শিডিউলের ব্যাকআপ-রিস্টোর।</string>
     <string name="got_it">বুঝেছি</string>
 
     <string name="widget_prayer_label">পরের নামাজ</string>
