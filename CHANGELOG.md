@@ -1,6 +1,8 @@
 # Changelog
 
-## 3.0.0 (versionCode 3)
+## 3.0.0 (versionCode 4)
+
+Location hardware is optional (the app falls back to city search), so no phone or tablet that ran 2.0 loses updates. Build 3 was uploaded to Play but never released.
 
 ### New
 - **Quiet at your mosque's jamaat time.** Choose "At jamaat" and set each prayer's jamaat as a fixed time (Fajr 6:00, Dhuhr 1:30, Asr 4:00, Isha 7:00 by default in Bangladesh) or minutes after adhan (Maghrib 5 min). The phone goes quiet 15 minutes before and comes back 15 minutes after; both are adjustable, Jumu'ah has its own time and lead. A jamaat set earlier than the adhan or past the prayer's end is kept inside the prayer's time. Bangladesh starts in jamaat mode, other countries at adhan.
