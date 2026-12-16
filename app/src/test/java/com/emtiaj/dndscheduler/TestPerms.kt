@@ -11,5 +11,6 @@ object TestPerms {
     fun grant(ctx: Context) {
         shadowOf(ctx as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         Prefs.get(ctx).lastPermissionAsk = System.currentTimeMillis()
+        Prefs.get(ctx).salahTipShown = true
     }
 }

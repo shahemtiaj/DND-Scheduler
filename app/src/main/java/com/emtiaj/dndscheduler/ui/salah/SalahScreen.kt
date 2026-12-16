@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -183,11 +184,30 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
     var editing by remember { mutableStateOf<Prayer?>(null) }
     var editingJumuah by remember { mutableStateOf(false) }
     val jamaatMode = cfg.timing == PrayerTiming.JAMAAT
+    var tip by remember { mutableStateOf(false) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+
+    if (tip) SalahTimeTip(
+        onSetTimes = {
+            tip = false
+            vm.markSalahTip()
+            vm.updatePrayer(cfg.copy(enabled = true, timing = PrayerTiming.JAMAAT))
+            // Bring "Your mosque's jamaat" into view so the times are one tap away.
+            scope.launch {
+                kotlinx.coroutines.delay(250)
+                val i = listState.layoutInfo.totalItemsCount.let { n -> (5 + if (ramadan) 1 else 0).coerceAtMost(n - 1) }
+                listState.animateScrollToItem(i.coerceAtLeast(0))
+            }
+        },
+        onLater = { tip = false },
+    )
 
     LargeTitleList(
         title = stringResource(R.string.tab_salah),
         subtitle = TimeFormat.hijri(ctx, cfg.hijri(date)),
         contentPadding = padding,
+        state = listState,
     ) {
         item(key = "next") { NextPrayerCard(cfg, info, now) }
 
@@ -200,7 +220,12 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                     title = stringResource(R.string.salah_silence),
                     subtitle = stringResource(if (cfg.enabled) R.string.salah_master_on else R.string.salah_intro),
                     leading = { IconTile(Icons.Rounded.NotificationsActive, Emerald) },
-                    trailing = { AppSwitch(cfg.enabled, { vm.updatePrayer(cfg.copy(enabled = it)) }, tag = SalahTags.MASTER) },
+                    trailing = {
+                        AppSwitch(cfg.enabled, {
+                            vm.updatePrayer(cfg.copy(enabled = it))
+                            if (it && !vm.salahTipShown()) tip = true
+                        }, tag = SalahTags.MASTER)
+                    },
                 )
                 RowDivider()
                 ListRow(
@@ -245,7 +270,7 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                         name = FocusEngine.prayerLabel(ctx, p, jumuah),
                         time = TimeFormat.time(ctx, j?.at?.toLocalTime() ?: t),
                         quiet = when {
-                            j != null -> stringResource(R.string.adhan_x, TimeFormat.time(ctx, t)) + " · " +
+                            j != null -> stringResource(R.string.adhan_x, TimeFormat.time(ctx, t)) + "\n" +
                                 (if (on && cfg.enabled) stringResource(R.string.quiet_range, range) else stringResource(R.string.rings_normally))
                             on && cfg.enabled -> stringResource(R.string.quiet_range, range)
                             else -> stringResource(R.string.rings_normally)
@@ -373,18 +398,17 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.asr_method), style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(10.dp))
+                    // Shows the Asr actually in use (Hanafi for Bangladesh). Picking the
+                    // country's own choice keeps it automatic, so moving countries still updates it.
+                    val countryAsr = AsrMethod.forCountry(cfg.place.country)
                     SegmentedControl(
-                        listOf(stringResource(R.string.auto), stringResource(R.string.asr_hanafi), stringResource(R.string.asr_standard)),
-                        when { cfg.asrAuto -> 0; cfg.asr == AsrMethod.HANAFI -> 1; else -> 2 },
+                        listOf(stringResource(R.string.asr_hanafi), stringResource(R.string.asr_standard)),
+                        if (cfg.effectiveAsr == AsrMethod.HANAFI) 0 else 1,
                         { i ->
-                            vm.updatePrayer(
-                                when (i) {
-                                    0 -> cfg.copy(asrAuto = true)
-                                    1 -> cfg.copy(asrAuto = false, asr = AsrMethod.HANAFI)
-                                    else -> cfg.copy(asrAuto = false, asr = AsrMethod.STANDARD)
-                                }
-                            )
+                            val pick = if (i == 0) AsrMethod.HANAFI else AsrMethod.STANDARD
+                            vm.updatePrayer(cfg.copy(asrAuto = pick == countryAsr, asr = pick))
                         },
+                        modifier = Modifier.testTag("salah-asr"),
                     )
                 }
             }
@@ -499,7 +523,7 @@ private fun PrayerRow(name: String, time: String, quiet: String, highlight: Bool
                 Text(name, style = MaterialTheme.typography.titleSmall)
                 if (highlight) { Spacer(Modifier.width(8.dp)); Pill(stringResource(R.string.next_label), Emerald) }
             }
-            Text(quiet, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(quiet, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         Text(time, style = MaterialTheme.typography.titleMedium, color = if (checked) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textTertiary)
         Spacer(Modifier.width(12.dp))
@@ -540,7 +564,8 @@ fun NextPrayerCard(cfg: PrayerConfig, info: NextPrayerInfo, now: Instant, compac
             Column(Modifier.weight(1f)) {
                 Text(stringResource(if (info.jamaat) R.string.next_jamaat else R.string.next_prayer).uppercase(), style = MaterialTheme.typography.labelSmall, color = EmeraldSoft, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(name, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, color = Color.White)
+                    Text(name, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, color = Color.White,
+                        maxLines = 1, softWrap = false)
                     Spacer(Modifier.width(8.dp))
                     Text(TimeFormat.time(ctx, info.next.at.atZone(cfg.zone).toLocalTime()), style = MaterialTheme.typography.titleMedium,
                         color = Color.White.copy(alpha = 0.85f), modifier = Modifier.padding(bottom = 3.dp))
@@ -701,3 +726,42 @@ fun SalahPromo(onOpen: () -> Unit) {
     }
 }
 
+/**
+ * Shown when Salah Silence is turned on: calculated adhan times rarely match the local
+ * mosque, so ask for the mosque's jamaat times. "Set times" switches to jamaat mode and
+ * scrolls to the list; "Later" asks again next time it is turned on.
+ */
+@Composable
+private fun SalahTimeTip(onSetTimes: () -> Unit, onLater: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onLater, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AppTheme.ext.card)
+                .testTag("salah-tip"),
+        ) {
+            Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0B3B2C), Color(0xFF0E5A41)))).padding(22.dp)) {
+                Column {
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Emerald), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Mosque, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text(stringResource(R.string.salah_tip_title), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                }
+            }
+            Column(Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
+                Text(stringResource(R.string.salah_tip_text), style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.salah_tip_note), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+            }
+            Box(
+                Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+                    .background(Emerald).clickable(role = Role.Button, onClick = onSetTimes).testTag("salah-tip-set"),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.salah_tip_set), color = Color.White, style = MaterialTheme.typography.labelLarge) }
+            Box(
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button, onClick = onLater).testTag("salah-tip-later"),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.later), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}

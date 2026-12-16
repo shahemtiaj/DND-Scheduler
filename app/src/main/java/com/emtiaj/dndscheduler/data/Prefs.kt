@@ -196,8 +196,7 @@ class Prefs private constructor(context: Context) {
      * still on the old default method gets the country's own method.
      */
     private fun migrate() {
-        if (sp.getBoolean(K_V3_MIGRATED, false)) return
-        sp.edit(commit = true) {
+        if (!sp.getBoolean(K_V3_MIGRATED, false)) sp.edit(commit = true) {
             val delay = sp.getInt(K_PR_DELAY, 10)
             val dur = sp.getInt(K_PR_DURATION, 20)
             if (delay == 10 && dur == 20) { putInt(K_PR_DELAY, 0); putInt(K_PR_DURATION, 30) }
@@ -207,6 +206,17 @@ class Prefs private constructor(context: Context) {
                 putBoolean(K_PR_ASR_AUTO, !sp.contains(K_PR_ASR))
             }
             putBoolean(K_V3_MIGRATED, true)
+        }
+        // Once: everyone in Bangladesh starts on the Islamic Foundation timetable with
+        // Hanafi Asr (v2 could have saved Shafi'i or Karachi). Later choices are kept.
+        if (!sp.getBoolean(K_BD_DEFAULTS, false)) {
+            val city = sp.getString(K_PR_CITY, "dhaka") ?: "dhaka"
+            val country = if (city.startsWith(City.CUSTOM_PREFIX)) sp.getString(K_PL_COUNTRY, null)
+                else com.emtiaj.dndscheduler.engine.Cities.byId(city).country
+            sp.edit(commit = true) {
+                if (country.equals("BD", true)) { putBoolean(K_PR_METHOD_AUTO, true); putBoolean(K_PR_ASR_AUTO, true) }
+                putBoolean(K_BD_DEFAULTS, true)
+            }
         }
     }
 
@@ -318,6 +328,11 @@ class Prefs private constructor(context: Context) {
         get() = sp.getLong(K_OVERRIDE_UNTIL, 0)
         set(v) = sp.edit(commit = true) { putLong(K_OVERRIDE_UNTIL, v) }
     /** Charging sleep: when the current charging session ends (epoch ms, 0 = none). */
+    /** The "set your mosque's times" tip was shown after turning on Salah Silence. */
+    var salahTipShown: Boolean
+        get() = sp.getBoolean(K_SALAH_TIP, false)
+        set(v) = sp.edit { putBoolean(K_SALAH_TIP, v) }
+
     /** When the permission sheet was last closed (epoch ms). */
     var lastPermissionAsk: Long
         get() = sp.getLong(K_PERM_ASK, 0)
@@ -397,6 +412,8 @@ class Prefs private constructor(context: Context) {
         private const val K_CH_UNTIL = "v3_charging_until"
         private const val K_CH_FROM = "v3_charging_from"
         private const val K_PERM_ASK = "v3_perm_ask"
+        private const val K_BD_DEFAULTS = "v3_bd_defaults"
+        private const val K_SALAH_TIP = "v3_salah_tip"
         private const val K_LIVE_CARD = "v3_live_card"
         private const val K_CAL_ENABLED = "v3_calendar_enabled"
         private const val K_CAL_BUSY = "v3_calendar_busy_only"
@@ -419,7 +436,7 @@ class Prefs private constructor(context: Context) {
         /** Live engine state that must never be restored from a backup. */
         private val RUNTIME_KEYS = setOf(
             K_MANAGED_FILTER, K_SESSION_START, K_SESSION_LABEL, K_SESSION_KIND, K_OVERRIDE_UNTIL,
-            K_LAST_ACTIVE_KEY, K_Q_ACTIVE, K_Q_START, K_Q_UNTIL, K_Q_MODE, K_CH_UNTIL, K_CH_FROM, K_REMINDER_KEY, K_PERM_ASK, K_LIVE_CARD,
+            K_LAST_ACTIVE_KEY, K_Q_ACTIVE, K_Q_START, K_Q_UNTIL, K_Q_MODE, K_CH_UNTIL, K_CH_FROM, K_REMINDER_KEY, K_PERM_ASK, K_LIVE_CARD, K_BD_DEFAULTS, K_SALAH_TIP,
             K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
             K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
         )

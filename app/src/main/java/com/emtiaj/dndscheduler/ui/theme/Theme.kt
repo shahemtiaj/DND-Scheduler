@@ -161,10 +161,23 @@ val Inter = FontFamily(
     Font(R.font.inter_bold, FontWeight.Bold),
 )
 
-private fun appTypography(): Typography {
+/**
+ * Inter's tight tracking suits Latin text, but Bangla falls back to the phone's own
+ * Bangla font, and on many phones (Xiaomi, Oppo, Vivo) negative letter spacing makes
+ * Android measure a Bangla word narrower than it draws, so words break in the middle
+ * ("নামা / জ"). Bangla gets normal spacing, taller lines for its vowel signs, and no
+ * hyphenation, and lines only ever break between words.
+ */
+private fun appTypography(bangla: Boolean): Typography {
     val base = Typography()
     fun TextStyle.inter(size: Int, weight: FontWeight, line: Int, track: Double = 0.0) =
-        copy(fontFamily = Inter, fontSize = size.sp, fontWeight = weight, lineHeight = line.sp, letterSpacing = track.sp)
+        copy(
+            fontFamily = Inter, fontSize = size.sp, fontWeight = weight,
+            lineHeight = (if (bangla) (line * 1.22f).toInt() + 1 else line).sp,
+            letterSpacing = (if (bangla) 0.0 else track).sp,
+            hyphens = androidx.compose.ui.text.style.Hyphens.None,
+            lineBreak = androidx.compose.ui.text.style.LineBreak.Simple,
+        )
     return Typography(
         displayLarge = base.displayLarge.inter(48, FontWeight.Bold, 54, -1.2),
         displayMedium = base.displayMedium.inter(40, FontWeight.Bold, 46, -1.0),
@@ -220,7 +233,9 @@ fun DNDSchedulerTheme(
         else -> LightScheme
     }
     CompositionLocalProvider(LocalExtendedColors provides if (dark) DarkExt else LightExt) {
-        MaterialTheme(colorScheme = scheme, typography = appTypography(), shapes = AppShapes) {
+        val bangla = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "bn"
+        val typography = androidx.compose.runtime.remember(bangla) { appTypography(bangla) }
+        MaterialTheme(colorScheme = scheme, typography = typography, shapes = AppShapes) {
             // Screens outside a Scaffold/Surface would otherwise default text to black,
             // which disappears in dark mode.
             CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)

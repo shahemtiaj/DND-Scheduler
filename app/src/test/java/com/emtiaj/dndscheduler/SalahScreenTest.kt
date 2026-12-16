@@ -112,6 +112,39 @@ class SalahScreenTest {
         assertTrue(prefs.current.prayer.place.country == "BD")
         assertFalse(prefs.current.prayer.place.isCustom)
     }
+
+    @Test fun asr_shows_hanafi_for_bangladesh_and_can_be_changed() {
+        prefs.setPrayer(PrayerConfig(enabled = true))
+        open()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-asr"))
+        compose.onNodeWithText("Shafi’i / Standard").performClick()
+        waitFor("shafii") { prefs.current.prayer.effectiveAsr == com.emtiaj.dndscheduler.engine.AsrMethod.STANDARD }
+        compose.onNodeWithText("Hanafi").performClick()
+        waitFor("back to hanafi, automatic again") { prefs.current.prayer.effectiveAsr == com.emtiaj.dndscheduler.engine.AsrMethod.HANAFI && prefs.current.prayer.asrAuto }
+    }
+
+    @Test fun turning_on_salah_silence_asks_for_the_mosque_times() {
+        prefs.salahTipShown = false
+        prefs.setPrayer(PrayerConfig(enabled = false, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN))
+        open()
+        compose.onNodeWithTag("salah-master").performClick()
+        waitFor("tip shown") { compose.onAllNodes(hasTestTag("salah-tip")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("salah-tip-set").performClick()
+        waitFor("jamaat mode") { prefs.current.prayer.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT && prefs.current.prayer.enabled }
+        assertTrue(prefs.salahTipShown)
+    }
+
+    @Test fun later_keeps_it_on_and_asks_again_next_time() {
+        prefs.salahTipShown = false
+        prefs.setPrayer(PrayerConfig(enabled = false))
+        open()
+        compose.onNodeWithTag("salah-master").performClick()
+        waitFor("tip shown") { compose.onAllNodes(hasTestTag("salah-tip")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("salah-tip-later").performClick()
+        waitFor("tip closed") { compose.onAllNodes(hasTestTag("salah-tip")).fetchSemanticsNodes().isEmpty() }
+        assertTrue(prefs.current.prayer.enabled)
+        assertTrue(!prefs.salahTipShown)
+    }
 }
 
 private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.onFirst() = this[0]

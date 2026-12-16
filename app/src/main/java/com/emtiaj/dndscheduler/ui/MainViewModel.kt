@@ -112,6 +112,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun lastPermissionAsk(): Long = prefs.lastPermissionAsk
+    fun salahTipShown(): Boolean = prefs.salahTipShown
+    fun markSalahTip() { prefs.salahTipShown = true }
     fun markPermissionAsk() { prefs.lastPermissionAsk = System.currentTimeMillis() }
 
     fun refreshPermissions() {

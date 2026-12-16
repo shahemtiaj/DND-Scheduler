@@ -60,7 +60,7 @@
     <string name="quiet_range">Quiet %1$s</string>
     <string name="rings_normally">Phone rings as normal</string>
     <string name="prayer_rings_x">Silence is off for %1$s</string>
-    <string name="salah_off_hint">Turn on Salah Silence to go quiet at prayer times</string>
+    <string name="salah_off_hint">Turn on the switch below to go quiet at prayer times</string>
     <string name="salah_master_on">Goes quiet at every prayer you pick</string>
     <string name="from_your_location">From your location</string>
     <string name="method_used_x">Method: %1$s</string>

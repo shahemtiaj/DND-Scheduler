@@ -28,6 +28,9 @@
 - No dash characters anywhere in the app's text.
 
 ### Fixed
+- **Bangla titles broke in the middle of words** ("নামা / জ", "সেটিং / স") on Xiaomi and other phones. The English font's tight letter spacing made Android measure Bangla words narrower than it drew them. Bangla now uses normal spacing and taller lines, never hyphenates, and big titles stay on one line, shrinking slightly if needed.
+- **Asks for your mosque's times** when Salah Silence is turned on: a short popup explains that calculated times may not match the local mosque, with a button that switches to jamaat times and scrolls to them.
+- **Bangladesh is always on Islamic Foundation + Hanafi** by default, including phones upgraded from v2 that had saved another method or Shafi'i Asr (switched once; later choices are kept). The Asr setting now shows Hanafi or Shafi'i directly instead of "Auto".
 - **Rate and More apps now open Google Play itself**, not the phone maker's own store (Xiaomi, Oppo, Vivo, Huawei and Samsung phones redirected market links).
 - About page photo was cropped too tight; the full photo now sits inside a slowly turning Moon Dial ring with a soft glow.
 - Time ranges no longer break across lines in the middle ("5:45 -" / "6:15 AM").

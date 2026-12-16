@@ -101,6 +101,15 @@ class ScreenshotTest {
     @Test fun today() = shoot("01_today")
     @Test fun permissions() = shoot("42_permissions", before = { shadowOf(ctx.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(false); Prefs.get(ctx).lastPermissionAsk = 0 })
     @Test @Config(qualifiers = "+bn") fun permissionsBangla() = shoot("42b_permissions_bn", before = { shadowOf(ctx.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(false); Prefs.get(ctx).lastPermissionAsk = 0 })
+    @Test fun salahTip() = shoot("44_salah_tip", before = { Prefs.get(ctx).salahTipShown = false; Prefs.get(ctx).setPrayer(com.emtiaj.dndscheduler.engine.PrayerConfig(enabled = false)) }) {
+        compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("salah-master").performClick()
+    }
+    @Test @Config(qualifiers = "+bn") fun salahTipBangla() = shoot("44b_salah_tip_bn", before = { Prefs.get(ctx).salahTipShown = false; Prefs.get(ctx).setPrayer(com.emtiaj.dndscheduler.engine.PrayerConfig(enabled = false)) }) {
+        compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("salah-master").performClick()
+    }
+    @Test @Config(qualifiers = "+bn-night") fun insightsBangla() = shoot("45_insights_bn") { compose.onNodeWithTag("tab-2").performClick() }
     @Test fun jamaatDialog() = shoot("43_jamaat_dialog") {
         compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle()
         compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("jamaat-fajr"))

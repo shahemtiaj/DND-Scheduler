@@ -374,7 +374,7 @@ class V3FeaturesTest {
 
     @Test fun v2_users_who_picked_their_own_timing_and_method_keep_it() {
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit()
-            .putInt("v2_prayer_delay", 5).putInt("v2_prayer_duration", 25).putInt("v2_prayer_method", CalcMethod.MWL.ordinal).commit()
+            .putInt("v2_prayer_delay", 5).putInt("v2_prayer_duration", 25).putInt("v2_prayer_method", CalcMethod.MWL.ordinal).putString("v2_prayer_city", "karachi").commit()
         Prefs.resetForTests()
         val p = prefs.current.prayer
         assertEquals(5, p.delayMinutes); assertEquals(25, p.durationMinutes)
@@ -470,5 +470,20 @@ class V3FeaturesTest {
         assertEquals(15L, java.time.Duration.between(dhuhr.start, dhuhr.marker).toMinutes())
         val adhan = com.emtiaj.dndscheduler.engine.PrayerSilence.windows(cfg.copy(timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN), from, from.plusSeconds(86_400)) { p, _ -> p.name }
         assertTrue(adhan.all { it.marker == null })
+    }
+
+    @Test fun bangladesh_gets_islamic_foundation_and_hanafi_once() {
+        val sp = ctx.getSharedPreferences(Prefs.FILE, android.content.Context.MODE_PRIVATE)
+        sp.edit().clear().putBoolean("v3_migrated", true).putString("v2_prayer_city", "dhaka")
+            .putBoolean("v3_prayer_method_auto", false).putInt("v2_prayer_method", 1)
+            .putBoolean("v3_prayer_asr_auto", false).putInt("v2_prayer_asr", 0).commit()
+        Prefs.resetForTests()
+        val p = Prefs.get(ctx).current.prayer
+        assertEquals(com.emtiaj.dndscheduler.engine.CalcMethod.IFB, p.effectiveMethod)
+        assertEquals(com.emtiaj.dndscheduler.engine.AsrMethod.HANAFI, p.effectiveAsr)
+        // A later choice is kept.
+        Prefs.get(ctx).setPrayer(p.copy(asrAuto = false, asr = com.emtiaj.dndscheduler.engine.AsrMethod.STANDARD))
+        Prefs.resetForTests()
+        assertEquals(com.emtiaj.dndscheduler.engine.AsrMethod.STANDARD, Prefs.get(ctx).current.prayer.effectiveAsr)
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.emtiaj.dndscheduler.ui.theme.AppTheme
 
 /**
@@ -81,8 +82,7 @@ fun LargeTitleList(
                         if (subtitle != null) {
                             Text(subtitle, style = MaterialTheme.typography.labelMedium, color = AppTheme.ext.textSecondary)
                         }
-                        Text(title, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        FitText(title, MaterialTheme.typography.displaySmall.copy(color = MaterialTheme.colorScheme.onBackground))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
                 }
@@ -133,3 +133,15 @@ fun CircleIconButton(icon: ImageVector, contentDescription: String?, onClick: ()
 
 @Composable
 fun VSpace(h: Int) = Spacer(Modifier.height(h.dp))
+
+/**
+ * One line that never wraps; if it is too wide for the space (a long title, very large
+ * system font) it shrinks a little instead of breaking a word.
+ */
+@Composable
+fun FitText(text: String, style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier, minSize: androidx.compose.ui.unit.TextUnit = 18.sp) {
+    androidx.compose.foundation.text.BasicText(
+        text, modifier, style = style, maxLines = 1, softWrap = false,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize, stepSize = 1.sp),
+    )
+}

@@ -38,4 +38,9 @@
     <string name="wn7_title">Live notifications</string>
     <string name="wn7_text">Quick Focus, the timer and every quiet window show a line that fills as time passes, with its own icon riding along. At prayer times a gold dot marks when the jamaat starts. On Android 16 you also get a time left chip in the status bar.</string>
     <string name="live_jamaat_x">Jamaat %1$s</string>
+    <string name="salah_tip_title">Set your mosque\'s times</string>
+    <string name="salah_tip_text">The app works out prayer times from the sun, but your mosque may pray at different times. For the phone to go quiet when you are actually praying, put in your local mosque\'s jamaat times.</string>
+    <string name="salah_tip_note">Mosques change their times with the seasons. When yours does, change them here too.</string>
+    <string name="salah_tip_set">Set jamaat times</string>
+    <string name="later">Later</string>
 </resources>

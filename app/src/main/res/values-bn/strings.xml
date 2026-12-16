@@ -169,7 +169,7 @@
     <string name="stat_daily_avg">দিনে গড়ে</string>
     <string name="stat_longest">একটানা সবচেয়ে বেশি</string>
     <string name="stat_streak">টানা দিন</string>
-    <string name="streak_hint">যেসব দিনে ৩০ মিনিটের বেশি সাইলেন্ট ছিল</string>
+    <string name="streak_hint">দিনে ৩০ মিনিটের বেশি হলে</string>
     <string name="trend_up">↑ গত সপ্তাহের চেয়ে %1$d%% বেশি</string>
     <string name="trend_down">↓ গত সপ্তাহের চেয়ে %1$d%% কম</string>
     <string name="this_week">এই সপ্তাহ</string>

@@ -56,7 +56,7 @@
     <string name="quiet_range">%1$s সাইলেন্ট</string>
     <string name="rings_normally">ফোন স্বাভাবিকভাবেই বাজবে</string>
     <string name="prayer_rings_x">%1$s-এ সাইলেন্ট বন্ধ</string>
-    <string name="salah_off_hint">নামাজের সময় ফোন সাইলেন্ট রাখতে এটা চালু করুন</string>
+    <string name="salah_off_hint">নিচের সুইচটা চালু করলে নামাজের সময় ফোন সাইলেন্ট হবে</string>
     <string name="salah_master_on">যে নামাজগুলো বেছে নেবেন, তখন ফোন সাইলেন্ট হবে</string>
     <string name="from_your_location">আপনার লোকেশন থেকে</string>
     <string name="method_used_x">নিয়ম: %1$s</string>
