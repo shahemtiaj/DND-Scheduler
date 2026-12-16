@@ -37,6 +37,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -71,7 +72,7 @@ class TodayButtonsTest {
         ctx.deleteDatabase(DndDatabase.NAME)
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit()
         prefs.setQuick(null); prefs.managedFilter = 0; prefs.overrideUntil = 0
-        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true)
+        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true); TestPerms.grant(ctx)
         val dao = DndDatabase.get(ctx).dndDao()
         // a schedule that is NOT running now, so the phone starts quiet-free
         val h = LocalTime.now().hour
@@ -189,7 +190,7 @@ class TodayButtonsTest {
             val q = prefs.current.quick ?: return@waitFor false
             q.until != null && java.time.Duration.between(q.startedAt, q.until).toMinutes() == 45L
         }
-        assertTrue(dndOn)
+        waitFor("dnd on") { dndOn }
     }
 
     // ---------- Status card ----------
@@ -331,6 +332,21 @@ class TodayButtonsTest {
         tap(TodayTags.VACATION)
         compose.onNodeWithTag("vacation-confirm").performClick(); compose.waitForIdle()
         waitFor("paused and off") { prefs.current.vacationUntil > System.currentTimeMillis() && !dndOn }
+    }
+
+    @Test fun permission_sheet_shows_on_open_when_dnd_access_is_missing() {
+        shadowOf(nm).setNotificationPolicyAccessGranted(false)
+        launch()
+        waitFor("sheet shown") { exists("permission-sheet") }
+        assertFalse("tour waits for the sheet", exists("tutorial"))
+        compose.onNodeWithTag("perm-continue").performClick(); compose.waitForIdle()
+        waitFor("sheet closed") { !exists("permission-sheet") }
+    }
+
+    @Test fun no_permission_sheet_when_everything_is_allowed() {
+        launch()
+        Thread.sleep(500); compose.waitForIdle()
+        assertFalse(exists("permission-sheet"))
     }
 
     @Test fun tutorial_shows_for_new_users_and_skip_ends_it() {

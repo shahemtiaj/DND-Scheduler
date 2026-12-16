@@ -36,7 +36,7 @@ The biggest update yet. Full list in [CHANGELOG.md](CHANGELOG.md).
 - A new Salah tab with a live "next prayer" ring and today's five times.
 - Search about 7,000 cities worldwide (offline) or use the phone's location once.
 - Bangladesh follows the **Islamic Foundation** timetable (18° Fajr and Isha, Hanafi Asr, 3 minutes of caution on Fajr, Dhuhr and Maghrib). Other countries get their own method automatically: Umm al-Qura, Diyanet, JAKIM, MUIS, Kemenag, ISNA, MWL and more.
-- Quiet from adhan for 30 minutes by default, with a heads-up 5 minutes before and "Skip this one".
+- Quiet at your **mosque's jamaat time**: set each jamaat as a fixed time or minutes after adhan, and the phone goes quiet 15 minutes before until 15 minutes after (adjustable). Or quiet from adhan for 30 minutes. Heads-up 5 minutes before, with "Skip this one".
 - Ramadan mode: Sehri and Iftar countdown, extra quiet for Taraweeh. Hijri date everywhere.
 
 **Focus and automations**
@@ -47,6 +47,8 @@ The biggest update yet. Full list in [CHANGELOG.md](CHANGELOG.md).
 
 **Everyday**
 - New home screen with Quick start, live status chips and a Salah card.
+- Live notifications with a progress bar for Quick Focus, the timer and every quiet window (promoted live updates on Android 16).
+- Missing permissions are asked for when the app opens. Rate and More apps open Google Play directly.
 - A short, skippable tour for new users. Google Play in-app updates and a "What's new" sheet.
 - Backup and restore. 7 home screen widgets. Every home screen button fixed and covered by tests.
 
@@ -89,7 +91,7 @@ Release builds must be signed with the original upload key. The keystore is not 
 
 ## Permissions
 
-Do Not Disturb access · Alarms & reminders · Notifications · Run at startup
+Do Not Disturb access · Alarms & reminders · Notifications (and promoted live updates on Android 16) · Run at startup · Approximate location and Calendar (optional, only if you turn those features on)
 
 The app has no internet access, no ads and no tracking. Your schedules stay on your phone.
 

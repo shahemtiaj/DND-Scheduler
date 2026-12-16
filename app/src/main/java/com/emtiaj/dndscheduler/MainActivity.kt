@@ -68,6 +68,9 @@ import com.emtiaj.dndscheduler.ui.today.TutorialSteps
 import com.emtiaj.dndscheduler.ui.today.TutorialTargets
 import com.emtiaj.dndscheduler.ui.today.tutorialTarget
 import com.emtiaj.dndscheduler.ui.update.rememberAppUpdate
+import com.emtiaj.dndscheduler.ui.components.PermissionSheet
+import com.emtiaj.dndscheduler.ui.components.missingRecommended
+import com.emtiaj.dndscheduler.ui.components.missingRequired
 import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.ui.platform.testTag
 import com.emtiaj.dndscheduler.ui.settings.PrivacyScreen
@@ -174,7 +177,14 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
     val settings by vm.settings.collectAsStateWithLifecycle()
     val targets = remember { TutorialTargets() }
     var tutorialStep by remember { mutableIntStateOf(0) }
-    val showTutorial = settings.onboardingDone && !settings.tutorialDone && tab == Tabs.TODAY
+    val perms by vm.permissions.collectAsStateWithLifecycle()
+    // Asked every time the app opens while something required is missing; the
+    // recommended ones (exact alarms, battery) at most once a week.
+    var permDismissed by rememberSaveable { mutableStateOf(false) }
+    val askRecommended = remember { System.currentTimeMillis() - vm.lastPermissionAsk() > 7 * 86_400_000L }
+    val showPermissions = settings.onboardingDone && !permDismissed && vm.permissionsChecked.collectAsStateWithLifecycle().value &&
+        (perms.missingRequired() || (askRecommended && perms.missingRecommended()))
+    val showTutorial = settings.onboardingDone && !settings.tutorialDone && tab == Tabs.TODAY && !showPermissions
     val update = rememberAppUpdate()
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -233,6 +243,12 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                         )
                     }
                 }
+            }
+        }
+        if (showPermissions) {
+            PermissionSheet(perms, onRefresh = { vm.refreshPermissions() }) {
+                permDismissed = true
+                vm.markPermissionAsk()
             }
         }
         if (showTutorial) {

@@ -1,5 +1,7 @@
 package com.emtiaj.dndscheduler
 
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.onNodeWithTag
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
@@ -155,7 +157,7 @@ class MarketingShots {
         compose.onNodeWithContentDescription("New schedule").performClick(); compose.waitForIdle(); Thread.sleep(500)
         compose.onNodeWithText("Name").performTouchInput { swipeUp(startY = 1500f, endY = 100f, durationMillis = 400) }
     }
-    @Test @Config(qualifiers = "+night") fun dk08() = d("08_custom_quick") { compose.onNodeWithText("2h").performTouchInput { swipeLeft(startX = right, endX = left - 900f, durationMillis = 400) }; compose.waitForIdle(); tab("Custom") }
+    @Test @Config(qualifiers = "+night") fun dk08() = d("08_custom_quick") { compose.onNodeWithTag("quick-custom").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
     @Test @Config(qualifiers = "+night") fun dk09() = d("09_insights") { tab("Insights") }
     @Test @Config(qualifiers = "+night") fun dk10() = d("10_insights_lower") { tab("Insights"); scrollDown(0.8f) }
     @Test @Config(qualifiers = "+night") fun dk11() = d("11_reset_dialog") { tab("Insights"); scrollDown(0.8f); compose.waitForIdle(); scrollDown(0.8f); compose.waitForIdle(); tab("Reset history") }
@@ -166,7 +168,7 @@ class MarketingShots {
     @Test @Config(qualifiers = "+night") fun dk16() = d("16_tile_dialog") { tab("Settings"); tab("Quick Settings tile") }
     @Test @Config(qualifiers = "+night") fun dk17() = d("17_prayer") { tab("Settings"); tab("Salah Silence") }
     @Test @Config(qualifiers = "+night") fun dk18() = d("18_prayer_lower") { tab("Settings"); tab("Salah Silence"); scrollDown(0.8f) }
-    @Test @Config(qualifiers = "+night") fun dk19() = d("19_city_dialog") { tab("Settings"); tab("Salah Silence"); compose.mainClock.autoAdvance = false; compose.onNodeWithText("Dhaka").performClick(); compose.mainClock.advanceTimeBy(1500) }
+    @Test @Config(qualifiers = "+night") fun dk19() = d("19_city_dialog") { tab("Settings"); tab("Salah Silence"); compose.mainClock.autoAdvance = false; compose.onNodeWithTag("salah-location").performClick(); compose.mainClock.advanceTimeBy(1500) }
     @Test @Config(qualifiers = "+night") fun dk20() = d("20_about") { tab("Settings"); scrollDown(0.8f); compose.waitForIdle(); scrollDown(0.8f); compose.waitForIdle(); tab("About the developer") }
     @Test @Config(qualifiers = "+night") fun dk21() = d("21_privacy") { tab("Settings"); scrollDown(0.8f); compose.waitForIdle(); scrollDown(0.8f); compose.waitForIdle(); tab("Privacy policy") }
     @Test @Config(qualifiers = "+night") fun dk22() = d("22_onboarding1", onboarding = true)

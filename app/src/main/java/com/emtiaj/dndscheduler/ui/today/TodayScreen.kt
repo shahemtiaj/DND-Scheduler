@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Timer
@@ -716,7 +717,7 @@ private fun ScheduleCard(
                             style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    AppSwitch(s.isEnabled, onToggle, tag = TodayTags.SCHEDULE_SWITCH_PREFIX + s.id)
+                    AppSwitch(s.isEnabled, onToggle, tag = TodayTags.SCHEDULE_SWITCH_PREFIX + s.id, label = s.name)
                     Box(
                         Modifier.size(40.dp).clip(CircleShape)
                             .clickable(role = Role.Button, onClick = { menu = true })
@@ -854,6 +855,7 @@ private fun WhatsNewDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val items = listOf(
         Triple(Icons.Rounded.Mosque, R.string.wn1_title, R.string.wn1_text),
+        Triple(Icons.Rounded.NotificationsActive, R.string.wn7_title, R.string.wn7_text),
         Triple(Icons.Rounded.Bedtime, R.string.wn2_title, R.string.wn2_text),
         Triple(Icons.Rounded.Timer, R.string.wn3_title, R.string.wn3_text),
         Triple(Icons.Rounded.Bolt, R.string.wn4_title, R.string.wn4_text),

@@ -65,7 +65,7 @@ class ScreenshotTest {
             NotificationManager.Policy.PRIORITY_SENDERS_STARRED, NotificationManager.Policy.PRIORITY_SENDERS_CONTACTS)
         java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Dhaka"))
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit(); Prefs.resetForTests()
-        Prefs.get(ctx).setOnboardingDone(); Prefs.get(ctx).setSeenVersion(MainViewModel.WHATS_NEW_VERSION); Prefs.get(ctx).setTutorialDone(true)
+        Prefs.get(ctx).setOnboardingDone(); Prefs.get(ctx).setSeenVersion(MainViewModel.WHATS_NEW_VERSION); Prefs.get(ctx).setTutorialDone(true); TestPerms.grant(ctx)
         val db = DndDatabase.get(ctx)
         val dao = db.dndDao()
         if (dao.getAll().isEmpty()) {
@@ -85,7 +85,7 @@ class ScreenshotTest {
                 if (d % 2 == 1) db.usageDao().insert(DndUsage(startTimeMillis = start - 7_200_000L, endTimeMillis = start - 6_000_000L, durationMillis = 1_200_000L, label = "Asr", kind = DndUsage.KIND_PRAYER))
             }
         }
-        Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true))
+        Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT))
     }
 
     private fun shoot(name: String, onboarding: Boolean = false, before: suspend () -> Unit = {}, steps: () -> Unit = {}) {
@@ -99,6 +99,13 @@ class ScreenshotTest {
     }
 
     @Test fun today() = shoot("01_today")
+    @Test fun permissions() = shoot("42_permissions", before = { shadowOf(ctx.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(false); Prefs.get(ctx).lastPermissionAsk = 0 })
+    @Test @Config(qualifiers = "+bn") fun permissionsBangla() = shoot("42b_permissions_bn", before = { shadowOf(ctx.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(false); Prefs.get(ctx).lastPermissionAsk = 0 })
+    @Test fun jamaatDialog() = shoot("43_jamaat_dialog") {
+        compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("jamaat-fajr"))
+        compose.onNodeWithTag("jamaat-fajr").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
     @Test fun v3QuickOn() = shoot("20_quick_on", before = { com.emtiaj.dndscheduler.engine.FocusActions.startQuick(ctx, 45) })
     @Test fun v3External() = shoot("21_dnd_from_elsewhere", before = {
         com.emtiaj.dndscheduler.engine.FocusActions.setMaster(ctx, false)

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -90,10 +91,82 @@ fun AboutScreen(onBack: () -> Unit) {
                 RowDivider()
                 ListRow(stringResource(R.string.more_apps), subtitle = stringResource(R.string.more_apps_sub),
                     leading = { IconTile(Icons.Rounded.Apps, Color(0xFF8E4EC6)) }, chevron = true,
-                    onClick = { SystemIntents.url(ctx, "https://play.google.com/store/search?q=pub:Shah%20Emtiaj&c=apps") })
+                    onClick = { SystemIntents.playDeveloper(ctx) })
             }
             SectionFooter(TimeFormat.digits(ctx, stringResource(R.string.version_footer_v3, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)) + "\n" + stringResource(R.string.credits))
         }
+    }
+}
+
+/**
+ * The photo inside the app's Moon Dial ring. The ring turns slowly (one lap a minute),
+ * a soft glow breathes behind it and a small light runs at the head of the night arc.
+ * With animations turned off in Android settings everything simply stands still.
+ */
+@Composable
+private fun PhotoDial() {
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "dial")
+    val turn by t.animateFloat(
+        0f, 360f,
+        androidx.compose.animation.core.infiniteRepeatable<Float>(androidx.compose.animation.core.tween<Float>(60_000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "turn",
+    )
+    val breath by t.animateFloat(
+        0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable<Float>(
+            androidx.compose.animation.core.tween<Float>(2_800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "breath",
+    )
+    Box(Modifier.size(160.dp), contentAlignment = Alignment.Center) {
+        // Glow behind the photo.
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(Brand.Azure.copy(alpha = 0.30f + 0.18f * breath), Color.Transparent),
+                    center = center, radius = size.minDimension / 2,
+                ),
+            )
+        }
+        Canvas(Modifier.fillMaxSize().padding(6.dp).graphicsLayer { rotationZ = turn }) {
+            val sw = 4.dp.toPx()
+            val inset = sw / 2
+            val arc = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw)
+            val o = androidx.compose.ui.geometry.Offset(inset, inset)
+            drawArc(Color.White.copy(alpha = 0.12f), 0f, 360f, false, o, arc, style = Stroke(sw))
+            // The same arcs as the app icon: a night block and three short prayer marks.
+            drawArc(Brush.sweepGradient(listOf(Brand.Cyan, Brand.Azure, Brand.Cyan)), 200f, 120f, false, o, arc, style = Stroke(sw, cap = StrokeCap.Round))
+            listOf(20f, 70f, 115f).forEach { a ->
+                drawArc(Color(0xFF34D399), a, 9f, false, o, arc, style = Stroke(sw, cap = StrokeCap.Round))
+            }
+            // The running light at the head of the night arc.
+            val r = (size.minDimension - sw) / 2
+            val head = Math.toRadians(320.0)
+            val hx = center.x + r * kotlin.math.cos(head).toFloat()
+            val hy = center.y + r * kotlin.math.sin(head).toFloat()
+            drawCircle(Brand.Cyan.copy(alpha = 0.35f * (0.6f + 0.4f * breath)), sw * 2.4f, androidx.compose.ui.geometry.Offset(hx, hy))
+            drawCircle(Color.White, sw * 0.9f, androidx.compose.ui.geometry.Offset(hx, hy))
+        }
+        // Hour ticks stay still so the ring reads as a dial turning around a clock face.
+        Canvas(Modifier.fillMaxSize().padding(6.dp)) {
+            val sw = 4.dp.toPx()
+            for (i in 0 until 24) {
+                val ang = Math.toRadians(i * 15.0)
+                val r1 = size.minDimension / 2 - sw * 2.4f
+                val r2 = r1 - if (i % 6 == 0) 6.dp.toPx() else 3.dp.toPx()
+                val c = center
+                drawLine(Color.White.copy(alpha = if (i % 6 == 0) 0.5f else 0.2f),
+                    androidx.compose.ui.geometry.Offset(c.x + r1 * kotlin.math.cos(ang).toFloat(), c.y + r1 * kotlin.math.sin(ang).toFloat()),
+                    androidx.compose.ui.geometry.Offset(c.x + r2 * kotlin.math.cos(ang).toFloat(), c.y + r2 * kotlin.math.sin(ang).toFloat()),
+                    strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
+            }
+        }
+        Image(
+            painterResource(R.drawable.shah_emtiaj), stringResource(R.string.dev_name),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(116.dp).clip(CircleShape),
+        )
     }
 }
 
@@ -112,35 +185,7 @@ private fun DeveloperCard() {
             .background(AppTheme.ext.heroOn).padding(vertical = 26.dp, horizontal = 20.dp),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(148.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val sw = 5.dp.toPx()
-                    val inset = sw / 2
-                    val arc = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw)
-                    val o = androidx.compose.ui.geometry.Offset(inset, inset)
-                    drawArc(Color.White.copy(alpha = 0.12f), 0f, 360f, false, o, arc, style = Stroke(sw))
-                    // The same arcs as the app icon: a night block and three short prayer marks.
-                    drawArc(Brush.sweepGradient(listOf(Brand.Cyan, Brand.Azure, Brand.Cyan)), 200f, 120f, false, o, arc, style = Stroke(sw, cap = StrokeCap.Round))
-                    listOf(20f, 70f, 115f).forEach { a ->
-                        drawArc(Color(0xFF34D399), a, 9f, false, o, arc, style = Stroke(sw, cap = StrokeCap.Round))
-                    }
-                    for (i in 0 until 24) {
-                        val ang = Math.toRadians(i * 15.0)
-                        val r1 = size.minDimension / 2 - sw * 2.6f
-                        val r2 = r1 - if (i % 6 == 0) 7.dp.toPx() else 3.dp.toPx()
-                        val c = center
-                        drawLine(Color.White.copy(alpha = if (i % 6 == 0) 0.5f else 0.22f),
-                            androidx.compose.ui.geometry.Offset(c.x + r1 * kotlin.math.cos(ang).toFloat(), c.y + r1 * kotlin.math.sin(ang).toFloat()),
-                            androidx.compose.ui.geometry.Offset(c.x + r2 * kotlin.math.cos(ang).toFloat(), c.y + r2 * kotlin.math.sin(ang).toFloat()),
-                            strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                    }
-                }
-                Image(
-                    painterResource(R.drawable.shah_emtiaj), stringResource(R.string.dev_name),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(104.dp).clip(CircleShape).graphicsLayer { scaleX = 1.22f; scaleY = 1.22f },
-                )
-            }
+            PhotoDial()
             Spacer(Modifier.height(14.dp))
             Text(stringResource(R.string.dev_name), style = MaterialTheme.typography.headlineSmall, color = Color.White)
             Text(stringResource(R.string.dev_role_v3), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.78f))

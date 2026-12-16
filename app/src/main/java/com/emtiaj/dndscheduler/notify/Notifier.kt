@@ -125,6 +125,7 @@ object Notifier {
             .setChronometerCountDown(true)
             .setShowWhen(true)
             .addAction(0, context.getString(R.string.action_stop), action(context, ActionReceiver.ACTION_TIMER_STOP, 26))
+        Live.timer(context, b, timer, phase, now)
         try { nm.notify(ID_TIMER, b.build()) } catch (_: SecurityException) {}
     }
 
@@ -133,7 +134,8 @@ object Notifier {
         if (!canPost(context) || !Prefs.get(context).current.notifyTransitions) return
         val nm = NotificationManagerCompat.from(context)
         if (state == null) {
-            if (!wasActive) return
+            Prefs.get(context).liveCard = ""
+            if (!wasActive) { nm.cancel(ID_TRANSITION); return }
             val n = NotificationCompat.Builder(context, CHANNEL_STATUS)
                 .setSmallIcon(R.drawable.ic_stat_focus)
                 .setContentTitle(context.getString(R.string.notif_ended_title))
@@ -146,22 +148,58 @@ object Notifier {
             try { nm.notify(ID_TRANSITION, n) } catch (_: SecurityException) {}
             return
         }
-        if (state.primary.source == com.emtiaj.dndscheduler.engine.QuietSource.QUICK) {
+        val src = state.primary.source
+        if (src == com.emtiaj.dndscheduler.engine.QuietSource.QUICK || src == com.emtiaj.dndscheduler.engine.QuietSource.TIMER) {
+            // Those two have their own live cards.
+            Prefs.get(context).liveCard = ""
             nm.cancel(ID_TRANSITION); return
         }
-        val text = state.until?.let { context.getString(R.string.notif_until, TimeFormat.time(context, it)) }
-            ?: context.getString(R.string.notif_no_end)
-        val n = NotificationCompat.Builder(context, CHANNEL_STATUS)
+        Prefs.get(context).liveCard = listOf(
+            state.primary.label.replace("|", " "),
+            state.primary.start.toEpochMilli(),
+            state.until?.toEpochMilli() ?: 0L,
+        ).joinToString("|")
+        postWindowCard(context, java.time.Instant.now())
+    }
+
+    /**
+     * The schedule or prayer card. While the window runs it is a live card: a countdown,
+     * a bar that fills as time passes and, on Android 16, a chip in the status bar.
+     */
+    fun postWindowCard(context: Context, now: java.time.Instant) {
+        val nm = NotificationManagerCompat.from(context)
+        val parts = Prefs.get(context).liveCard.split("|")
+        if (parts.size != 3 || !canPost(context) || !Prefs.get(context).current.notifyTransitions) { nm.cancel(ID_TRANSITION); return }
+        val start = java.time.Instant.ofEpochMilli(parts[1].toLongOrNull() ?: 0)
+        val until = parts[2].toLongOrNull()?.takeIf { it > 0 }?.let { java.time.Instant.ofEpochMilli(it) }
+        if (until != null && !now.isBefore(until)) { nm.cancel(ID_TRANSITION); return }
+        val b = NotificationCompat.Builder(context, CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_stat_focus)
-            .setContentTitle(context.getString(R.string.notif_started_title, state.primary.label))
-            .setContentText(text)
+            .setContentTitle(context.getString(R.string.notif_started_title, parts[0]))
+            .setContentText(until?.let { context.getString(R.string.notif_until, TimeFormat.time(context, it)) } ?: context.getString(R.string.notif_no_end))
             .setContentIntent(openApp(context))
             .addAction(0, context.getString(R.string.action_turn_off_now), action(context, ActionReceiver.ACTION_END, 21))
-            .setAutoCancel(true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setSilent(true)
-            .apply { state.until?.let { setTimeoutAfter(it.toEpochMilli() - System.currentTimeMillis()) } }
-            .build()
-        try { nm.notify(ID_TRANSITION, n) } catch (_: SecurityException) {}
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setColor(0xFF2F6BFF.toInt())
+        if (until != null) {
+            b.setWhen(until.toEpochMilli()).setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true)
+                .setTimeoutAfter(until.toEpochMilli() - System.currentTimeMillis() + 5_000)
+            Live.window(context, b, start, until, now)
+        }
+        try { nm.notify(ID_TRANSITION, b.build()) } catch (_: SecurityException) {}
+    }
+
+    /** Re-draws every live card so the bars keep moving. Called about once a minute while one is showing. */
+    fun refreshLive(context: Context) {
+        val prefs = Prefs.get(context)
+        val now = java.time.Instant.now()
+        updateQuickFocus(context, prefs.current.quick)
+        updateTimer(context, prefs.current.timer, now)
+        if (prefs.liveCard.isNotEmpty()) postWindowCard(context, now)
+        Live.scheduleTick(context)
     }
 
     /** Ongoing card with a live countdown while Quick Focus runs. */
@@ -186,6 +224,7 @@ object Notifier {
                 .setShowWhen(true)
                 .addAction(0, context.getString(R.string.action_plus_15), action(context, ActionReceiver.ACTION_EXTEND, 23))
                 .setTimeoutAfter(quick.until.toEpochMilli() - System.currentTimeMillis() + 5_000)
+            Live.window(context, b, quick.startedAt, quick.until, java.time.Instant.now())
         } else {
             b.setContentText(context.getString(R.string.notif_no_end))
         }

@@ -47,6 +47,10 @@ class ActionReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
+                if (intent.action == ACTION_LIVE_TICK) {
+                    com.emtiaj.dndscheduler.notify.Notifier.refreshLive(app)
+                    return@launch
+                }
                 when (intent.action) {
                     ACTION_END -> FocusActions.endNow(app)
                     ACTION_EXTEND -> FocusActions.extendQuick(app, 15)
@@ -65,6 +69,7 @@ class ActionReceiver : BroadcastReceiver() {
         const val ACTION_TIMER_STOP = "com.emtiaj.dndscheduler.action.TIMER_STOP"
         const val ACTION_SKIP_WINDOW = "com.emtiaj.dndscheduler.action.SKIP_WINDOW"
         const val ACTION_START_EARLY = "com.emtiaj.dndscheduler.action.START_EARLY"
+        const val ACTION_LIVE_TICK = "com.emtiaj.dndscheduler.action.LIVE_TICK"
         const val EXTRA_AT = "at"
     }
 }

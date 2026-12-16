@@ -1,24 +1,24 @@
 <en-US>
 The biggest update yet:
 • Prayer times anywhere. Bangladesh uses the Islamic Foundation timetable
-• Quiet from adhan for 30 min, with a heads-up before
+• Quiet at your mosque's jamaat time or at adhan
 • Ramadan mode: Sehri, Iftar and Taraweeh
 • Focus timer
 • Sleep when charging, quiet in meetings, bedtime nudge
 • Vacation pause and backup
 • Choose who can still call you
 • New home screen and 4 new widgets
-• Every button now works as it should
+• Live notifications. Every button now works
 </en-US>
 <bn-BD>
 এখন পর্যন্ত সবচেয়ে বড় আপডেট:
 • যেকোনো জায়গার নামাজের সময়। বাংলাদেশে ইসলামিক ফাউন্ডেশনের সময়সূচি
-• আজান থেকে ৩০ মিনিট চুপ, তার আগে নোটিশ
+• মসজিদের জামাত বা আজানের সময় ধরে চুপ
 • রমজান মোড: সেহরি, ইফতার আর তারাবি
 • ফোকাস টাইমার
 • চার্জে দিলে ঘুম, মিটিংয়ে চুপ, ঘুমের আগে মনে করিয়ে দেওয়া
 • ছুটিতে সব থামানো আর ব্যাকআপ
 • কারা কল দিতে পারবে, ঠিক করুন
 • নতুন হোম স্ক্রিন আর ৪টা নতুন উইজেট
-• প্রতিটা বাটন এখন ঠিকঠাক কাজ করে
+• লাইভ নোটিফিকেশন। প্রতিটা বাটন এখন ঠিক কাজ করে
 </bn-BD>

@@ -109,6 +109,45 @@ object Cities {
 
 enum class RamadanMode { AUTO, ON, OFF }
 
+/** Whether silence follows the adhan, or the time the mosque actually prays (jamaat / iqamah). */
+enum class PrayerTiming { ADHAN, JAMAAT }
+
+/**
+ * When the jamaat is. Either a fixed clock time ([fixed] = true, [minutes] = minute of day,
+ * good for Dhuhr that stays at 1:30 all year) or a number of minutes after adhan
+ * ([fixed] = false, good for Maghrib that moves with sunset every day).
+ */
+data class JamaatRule(val fixed: Boolean, val minutes: Int) {
+    fun encode() = (if (fixed) "F" else "A") + minutes
+
+    companion object {
+        fun decode(s: String?): JamaatRule? = s?.takeIf { it.length > 1 }?.let {
+            val n = it.drop(1).toIntOrNull() ?: return null
+            when (it[0]) { 'F' -> JamaatRule(true, n.coerceIn(0, 1439)); 'A' -> JamaatRule(false, n.coerceIn(0, 120)); else -> null }
+        }
+
+        /** Typical Bangladesh mosque times in winter (Dhuhr stays at 1:30 all year). */
+        val BANGLADESH: Map<Prayer, JamaatRule> = mapOf(
+            Prayer.FAJR to JamaatRule(true, 6 * 60),
+            Prayer.DHUHR to JamaatRule(true, 13 * 60 + 30),
+            Prayer.ASR to JamaatRule(true, 16 * 60),
+            Prayer.MAGHRIB to JamaatRule(false, 5),
+            Prayer.ISHA to JamaatRule(true, 19 * 60),
+        )
+
+        /** Elsewhere: a little after each adhan, which follows the seasons on its own. */
+        val GENERIC: Map<Prayer, JamaatRule> = mapOf(
+            Prayer.FAJR to JamaatRule(false, 20),
+            Prayer.DHUHR to JamaatRule(false, 15),
+            Prayer.ASR to JamaatRule(false, 15),
+            Prayer.MAGHRIB to JamaatRule(false, 5),
+            Prayer.ISHA to JamaatRule(false, 15),
+        )
+
+        fun defaultsFor(country: String?): Map<Prayer, JamaatRule> = if (country.equals("BD", true)) BANGLADESH else GENERIC
+    }
+}
+
 data class PrayerConfig(
     val enabled: Boolean = false,
     val cityId: String = "dhaka",
@@ -129,7 +168,19 @@ data class PrayerConfig(
     val taraweehMinutes: Int = 60,
     /** A notification a few minutes before each prayer silence. */
     val headsUp: Boolean = true,
+    val timing: PrayerTiming = PrayerTiming.ADHAN,
+    /** Per-prayer jamaat rule; missing entries use the country's defaults. */
+    val jamaat: Map<Prayer, JamaatRule> = emptyMap(),
+    /** Jumu'ah jamaat, minute of day. */
+    val jumuahTime: Int = 13 * 60 + 30,
+    /** In jamaat timing: quiet this long before and after the jamaat. */
+    val beforeMinutes: Int = 15,
+    val afterMinutes: Int = 15,
+    /** Jumu'ah starts earlier for the khutbah. */
+    val jumuahBeforeMinutes: Int = 30,
 ) {
+    fun rule(p: Prayer): JamaatRule = jamaat[p] ?: JamaatRule.defaultsFor(place.country).getValue(p)
+
     val place: City get() = if (customPlace != null && cityId == customPlace.id) customPlace else Cities.byId(cityId)
     val effectiveMethod: CalcMethod get() = if (methodAuto) CalcMethod.forCountry(place.country) else method
     val effectiveAsr: AsrMethod get() = if (asrAuto) AsrMethod.forCountry(place.country) else asr
@@ -155,6 +206,53 @@ object PrayerSilence {
         return PrayerTimes.calculate(date, c.lat, c.lng, cfg.zone, cfg.effectiveMethod, cfg.effectiveAsr, cfg.isRamadan(date))
     }
 
+    /**
+     * The jamaat time for one prayer on one day. A fixed time is kept inside the prayer's
+     * own period (after its adhan, and at least 10 minutes before the period ends), so a
+     * winter time like "Fajr 6:00" can't land after sunrise in summer.
+     */
+    fun jamaatTime(cfg: PrayerConfig, date: LocalDate, prayer: Prayer, day: DayPrayerTimes = times(cfg, date)): Jamaat {
+        val zone = cfg.zone
+        val adhan = ZonedDateTime.of(date, day.times.getValue(prayer), zone)
+        val friday = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
+        val rule = if (friday) JamaatRule(true, cfg.jumuahTime) else cfg.rule(prayer)
+        val wanted = if (rule.fixed) ZonedDateTime.of(date, java.time.LocalTime.of(rule.minutes / 60, rule.minutes % 60), zone)
+        else adhan.plusMinutes(rule.minutes.toLong())
+        val periodEnd = when (prayer) {
+            Prayer.FAJR -> ZonedDateTime.of(date, day.sunrise, zone)
+            Prayer.DHUHR -> ZonedDateTime.of(date, day.times.getValue(Prayer.ASR), zone)
+            Prayer.ASR -> ZonedDateTime.of(date, day.times.getValue(Prayer.MAGHRIB), zone)
+            Prayer.MAGHRIB -> ZonedDateTime.of(date, day.times.getValue(Prayer.ISHA), zone)
+            Prayer.ISHA -> ZonedDateTime.of(date.plusDays(1), java.time.LocalTime.of(0, 0), zone).plusHours(2)
+        }
+        val latest = periodEnd.minusMinutes(10).let { if (it.isBefore(adhan)) adhan else it }
+        val at = when {
+            wanted.isBefore(adhan) -> adhan
+            wanted.isAfter(latest) -> latest
+            else -> wanted
+        }
+        return Jamaat(at, adjusted = at != wanted, friday = friday)
+    }
+
+    data class Jamaat(val at: ZonedDateTime, val adjusted: Boolean, val friday: Boolean)
+
+    /** The quiet window for one prayer on one day, whichever timing is in use. */
+    fun window(cfg: PrayerConfig, date: LocalDate, prayer: Prayer, day: DayPrayerTimes = times(cfg, date)): Pair<ZonedDateTime, ZonedDateTime> {
+        val zone = cfg.zone
+        val friday = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
+        val ramadanTaraweeh = if (prayer == Prayer.ISHA && cfg.isRamadan(date)) cfg.taraweehMinutes.toLong() else 0L
+        return if (cfg.timing == PrayerTiming.JAMAAT) {
+            val j = jamaatTime(cfg, date, prayer, day).at
+            val start = j.minusMinutes((if (friday) cfg.jumuahBeforeMinutes else cfg.beforeMinutes).toLong())
+            start to j.plusMinutes(cfg.afterMinutes.toLong() + ramadanTaraweeh)
+        } else {
+            val adhan = ZonedDateTime.of(date, day.times.getValue(prayer), zone)
+            val start = adhan.plusMinutes(if (friday) 0L else cfg.delayMinutes.toLong())
+            val len = (if (friday) cfg.jumuahMinutes else cfg.durationMinutes).toLong() + ramadanTaraweeh
+            start to start.plusMinutes(len)
+        }
+    }
+
     /** Quiet windows for every enabled prayer overlapping [from, to). */
     fun windows(cfg: PrayerConfig, from: Instant, to: Instant, labels: (Prayer, Boolean) -> String): List<QuietWindow> {
         if (!cfg.enabled || cfg.enabledPrayers.isEmpty()) return emptyList()
@@ -164,15 +262,10 @@ object PrayerSilence {
         val last = to.atZone(zone).toLocalDate()
         while (!date.isAfter(last)) {
             val day = times(cfg, date)
-            val ramadan = cfg.isRamadan(date)
-            for ((prayer, time) in day.times) {
+            for (prayer in day.times.keys) {
                 if (prayer !in cfg.enabledPrayers) continue
                 val isJumuah = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
-                val start = ZonedDateTime.of(date, time, zone).plusMinutes(if (isJumuah) 0L else cfg.delayMinutes.toLong())
-                var len = if (isJumuah) cfg.jumuahMinutes else cfg.durationMinutes
-                // Taraweeh follows Isha in Ramadan, so keep the phone quiet through it.
-                if (ramadan && prayer == Prayer.ISHA) len += cfg.taraweehMinutes
-                val end = start.plusMinutes(len.toLong())
+                val (start, end) = window(cfg, date, prayer, day)
                 if (end.toInstant().isAfter(from) && start.toInstant().isBefore(to)) {
                     out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5)
                 }

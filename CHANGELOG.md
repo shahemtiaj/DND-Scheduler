@@ -3,6 +3,9 @@
 ## 3.0.0 (versionCode 3)
 
 ### New
+- **Quiet at your mosque's jamaat time.** Choose "At jamaat" and set each prayer's jamaat as a fixed time (Fajr 6:00, Dhuhr 1:30, Asr 4:00, Isha 7:00 by default in Bangladesh) or minutes after adhan (Maghrib 5 min). The phone goes quiet 15 minutes before and comes back 15 minutes after; both are adjustable, Jumu'ah has its own time and lead. A jamaat set earlier than the adhan or past the prayer's end is kept inside the prayer's time. Bangladesh starts in jamaat mode, other countries at adhan.
+- **Permissions asked when the app opens**: a short sheet lists what is missing (DND access and notifications every time until allowed; alarms and battery at most once a week) with an Allow button for each.
+- **Live notifications**: Quick Focus, the focus timer and every schedule or prayer window show a progress bar that fills as time passes (the timer shows each round and break). On Android 16 they are promoted live updates with a time-left chip in the status bar.
 - **Salah tab** with a live "next prayer" ring, today's five times, and every prayer setting in one place.
 - **Prayer times anywhere**: about 7,000 cities worldwide (works offline) or the phone's location, asked once and kept on the phone.
 - **Islamic Foundation Bangladesh** timetable for Bangladesh: 18° Fajr and Isha, Hanafi Asr, and 3 minutes of caution on Fajr, Dhuhr and Maghrib (checked against the published Dhaka times to within 2 minutes). Other countries get their own method automatically: Umm al-Qura, Diyanet, JAKIM, MUIS, Kemenag, ISNA, MWL, Egypt, Gulf, Dubai, Kuwait, Qatar, Tehran, UOIF, Russia, Karachi. You can still choose by hand.
@@ -24,6 +27,10 @@
 - No dash characters anywhere in the app's text.
 
 ### Fixed
+- **Rate and More apps now open Google Play itself**, not the phone maker's own store (Xiaomi, Oppo, Vivo, Huawei and Samsung phones redirected market links).
+- About page photo was cropped too tight; the full photo now sits inside a slowly turning Moon Dial ring with a soft glow.
+- Time ranges no longer break across lines in the middle ("5:45 -" / "6:15 AM").
+- Every switch and +/- button now has a name for TalkBack.
 - **Quick Focus, End and the master switch sometimes did nothing.** Background actions read settings from a cache that had not caught up yet, so the app re-planned with old values and left Do Not Disturb unchanged. Settings are now read straight from storage and the cache updates the moment something is saved. Covered by new tests that run actions on a background thread.
 - Quick Focus did nothing when DND was already on from Quick Settings or another app. It now takes over.
 - **Turn off now** only paused the schedule when DND had been turned on elsewhere. It now always turns DND off.

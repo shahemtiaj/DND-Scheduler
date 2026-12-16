@@ -64,7 +64,10 @@ object TimeFormat {
     fun range(context: Context, from: Instant, to: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
         range(context, from.atZone(zone).toLocalTime(), to.atZone(zone).toLocalTime())
 
-    fun range(context: Context, a: LocalTime, b: LocalTime): String {
+    /** A time range kept on one line (no break inside "5:45 - 6:15 AM"). */
+    fun range(context: Context, a: LocalTime, b: LocalTime): String = rangeText(context, a, b).replace(' ', '\u00A0')
+
+    private fun rangeText(context: Context, a: LocalTime, b: LocalTime): String {
         val fa = time(context, a); val fb = time(context, b)
         if (DateFormat.is24HourFormat(context)) return "$fa - $fb"
         val ca = compactTime(context, a); val cb = compactTime(context, b)

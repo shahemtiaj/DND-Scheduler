@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Asked only when the user taps "Use my location" (prayer times) or turns on "Quiet during meetings". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <!-- v1.0 used a foreground service and asked to skip battery optimisation.

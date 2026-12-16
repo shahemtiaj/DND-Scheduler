@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="when_quiet">কখন চুপ হবে</string>
+    <string name="timing_adhan">আজানের সময়</string>
+    <string name="timing_jamaat">জামাতের সময়</string>
+    <string name="timing_adhan_footer">আজান হলেই ফোন চুপ। বাসায় বা অফিসে সাথে সাথে নামাজ পড়লে এটা ভালো।</string>
+    <string name="timing_jamaat_footer">আপনার মসজিদের জামাত ধরে চলবে। জামাতের একটু আগে ফোন চুপ হবে, শেষ হলে আবার বাজবে।</string>
+    <string name="adhan_x">আজান %1$s</string>
+    <string name="times_are_jamaat">ডান পাশের সময়গুলো জামাতের।</string>
+    <string name="jamaat_times">আপনার মসজিদের জামাত</string>
+    <string name="jamaat_adjusted">আজ: %1$s (ওয়াক্তের ভেতরেই রাখা হয়েছে)</string>
+    <string name="jumuah">জুমা</string>
+    <string name="jamaat_footer">যে নামাজ মসজিদে সারা বছর একই সময়ে হয়, যেমন যোহর দেড়টায়, সেটার জন্য নির্দিষ্ট সময় দিন। মাগরিব প্রতিদিন সূর্য ডোবার সাথে বদলায়, তাই সেটা \"আজানের পর\" দিন। নির্দিষ্ট সময় কখনো আজানের আগে বা ওয়াক্ত শেষ হওয়ার পরে বসবে না।</string>
+    <string name="before_jamaat">জামাতের আগে</string>
+    <string name="after_jamaat">জামাতের পরে</string>
+    <string name="jumuah_before">জুমা: জামাতের আগে</string>
+    <string name="jumuah_before_sub">খুতবার জন্য একটু আগে থেকেই</string>
+    <string name="adhan_today_x">আজ আজান: %1$s</string>
+    <string name="fixed_time">নির্দিষ্ট সময়</string>
+    <string name="after_adhan">আজানের পর</string>
+    <string name="fixed_time_hint">প্রতিদিন একই সময়। মৌসুম বদলালে হয়তো বদলে নিতে হবে।</string>
+    <string name="after_adhan_hint">আজানের সাথে সাথে সরবে, তাই সারা বছর ঠিক থাকবে।</string>
+    <string name="next_jamaat">পরের জামাত</string>
+    <string name="perm_sheet_title">চলুন ঠিকঠাক চালু করি</string>
+    <string name="perm_sheet_text">এগুলো Android-এ আপনাকেই চালু করতে হবে। একটায় চাপুন, চালু করুন, তারপর এখানে ফিরে আসুন।</string>
+    <string name="perm_sheet_dnd">DND চালু-বন্ধ করতে লাগবেই</string>
+    <string name="perm_sheet_notif">টাইমার, নামাজের আগে নোটিশ আর এক চাপে বন্ধের বাটন দেখাতে</string>
+    <string name="perm_sheet_exact">শিডিউল আর নামাজের সাইলেন্স একদম ঠিক সময়ে শুরু করতে</string>
+    <string name="perm_sheet_battery">ফোন যেন অ্যাপটাকে ঘুম পাড়িয়ে না দেয়</string>
+    <string name="recommended">ভালো হয়</string>
+    <string name="not_now">এখন না</string>
+    <string name="continue_label">চালিয়ে যান</string>
+    <string name="live_chip_min">%s মি.</string>
+    <string name="live_chip_hm">%1$s ঘ. %2$s মি.</string>
+    <string name="a11y_less">%s কমান</string>
+    <string name="a11y_more">%s বাড়ান</string>
+    <string name="perm_sheet_allow">চালু</string>
+    <string name="wn7_title">লাইভ নোটিফিকেশন</string>
+    <string name="wn7_text">কুইক ফোকাস, টাইমার আর প্রতিটা সাইলেন্সের সময় একটা বার দেখাবে, সময় যত যায় তত ভরে ওঠে। Android 16-এ স্ট্যাটাস বারে বাকি সময়ও দেখা যাবে।</string>
+</resources>

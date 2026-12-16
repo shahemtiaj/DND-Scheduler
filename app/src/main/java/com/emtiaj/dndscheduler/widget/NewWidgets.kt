@@ -93,14 +93,18 @@ data class NextPrayer(
         fun compute(cfg: PrayerConfig, now: Instant): NextPrayer {
             val zone = cfg.zone
             val today = now.atZone(zone).toLocalDate()
+            val jamaatMode = cfg.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT
             fun pick(date: LocalDate): NextPrayer? {
-                val times = PrayerSilence.times(cfg, date).times
-                val list = times.entries.map { it.key to it.value }
+                val day = PrayerSilence.times(cfg, date)
+                // With jamaat timing the widget shows jamaat times, since that is when people pray.
+                val list = day.times.entries.map { (p, t) ->
+                    p to (if (jamaatMode) PrayerSilence.jamaatTime(cfg, date, p, day).at.toLocalTime() else t)
+                }
                 list.forEachIndexed { i, (p, t) ->
                     val at = ZonedDateTime.of(date, t, zone).toInstant()
                     if (at.isAfter(now)) {
                         val jumuah = p == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
-                        val quiet = if (cfg.enabled && p in cfg.enabledPrayers) at.plusSeconds(if (jumuah) 0 else cfg.delayMinutes * 60L) else null
+                        val quiet = if (cfg.enabled && p in cfg.enabledPrayers) PrayerSilence.window(cfg, date, p, day).first.toInstant() else null
                         return NextPrayer(p, jumuah, at, quiet, list, i, zone)
                     }
                 }
@@ -146,7 +150,7 @@ class PrayerWidget : GlanceAppWidget(), WidgetContent {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Image(ImageProvider(R.drawable.ic_w_mosque), null, GlanceModifier.size(18.dp))
                 Spacer(GlanceModifier.width(6.dp))
-                Text(ctx.getString(R.string.widget_prayer_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+                Text(ctx.getString(if (cfg.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT) R.string.next_jamaat else R.string.widget_prayer_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
                     modifier = GlanceModifier.defaultWeight())
                 if (wide) {
                     Text(TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())),

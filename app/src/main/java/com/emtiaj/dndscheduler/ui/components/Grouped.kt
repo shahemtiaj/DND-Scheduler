@@ -1,5 +1,7 @@
 package com.emtiaj.dndscheduler.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -135,18 +137,27 @@ fun ListRow(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            androidx.compose.runtime.CompositionLocalProvider(LocalRowTitle provides title) { trailing() }
+        }
         if (chevron) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = AppTheme.ext.textTertiary, modifier = Modifier.padding(start = 2.dp))
         }
     }
 }
 
+/** The title of the ListRow a control sits in, so it can name itself for TalkBack. */
+val LocalRowTitle = androidx.compose.runtime.compositionLocalOf<String?> { null }
+
 @Composable
-fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true, tag: String? = null) {
+fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true, tag: String? = null, label: String? = null) {
     val haptic = LocalHapticFeedback.current
+    // Screen readers say what the switch is for: the row's title unless a label is given.
+    val name = label ?: LocalRowTitle.current
     Switch(
-        modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
+        modifier = (if (tag != null) Modifier.testTag(tag) else Modifier)
+            .then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier),
         checked = checked,
         onCheckedChange = { haptic.performHapticFeedback(HapticFeedbackType.ToggleOn); onCheckedChange(it) },
         enabled = enabled,

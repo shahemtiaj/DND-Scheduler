@@ -50,7 +50,7 @@ class SalahScreenTest {
         DndDatabase.resetForTests(); Prefs.resetForTests()
         ctx.deleteDatabase(DndDatabase.NAME)
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit()
-        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true)
+        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true); TestPerms.grant(ctx)
     }
 
     private fun open() {
@@ -69,8 +69,21 @@ class SalahScreenTest {
         compose.onNodeWithTag("salah-master").performClick()
         waitFor("on") { prefs.current.prayer.enabled }
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("prayer-asr"))
-        compose.onNodeWithTag("prayer-asr").performClick()
+        compose.onNodeWithTag("prayer-asr").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         waitFor("asr off") { Prayer.ASR !in prefs.current.prayer.enabledPrayers }
+    }
+
+    @Test fun switch_to_jamaat_and_set_a_fixed_time() {
+        prefs.setPrayer(PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN))
+        open()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-timing"))
+        compose.onNodeWithText("At jamaat").performClick()
+        waitFor("jamaat") { prefs.current.prayer.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("jamaat-maghrib"))
+        compose.onNodeWithTag("jamaat-maghrib").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        compose.onNodeWithText("Fixed time").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("jamaat-save").performClick()
+        waitFor("maghrib fixed") { prefs.current.prayer.jamaat[Prayer.MAGHRIB]?.fixed == true }
     }
 
     @Test fun search_a_city_and_pick_it() {

@@ -155,7 +155,7 @@ class V3FeaturesTest {
     // ---------- Quiet windows ----------
 
     @Test fun default_is_quiet_from_adhan_for_30_minutes() {
-        val cfg = PrayerConfig(enabled = true)
+        val cfg = PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN)
         assertEquals(0, cfg.delayMinutes)
         assertEquals(30, cfg.durationMinutes)
         val date = LocalDate.of(2026, 12, 15) // a Tuesday
@@ -168,7 +168,7 @@ class V3FeaturesTest {
     }
 
     @Test fun taraweeh_extends_isha_only_in_ramadan() {
-        val cfg = PrayerConfig(enabled = true, ramadan = RamadanMode.ON, taraweehMinutes = 60)
+        val cfg = PrayerConfig(enabled = true, ramadan = RamadanMode.ON, taraweehMinutes = 60, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN)
         val date = LocalDate.of(2026, 12, 15)
         val from = date.atStartOfDay(dhaka).toInstant()
         val ws = PrayerSilence.windows(cfg, from, from.plusSeconds(86_400)) { p, _ -> p.name }
@@ -177,6 +177,64 @@ class V3FeaturesTest {
         val off = cfg.copy(ramadan = RamadanMode.OFF)
         val w2 = PrayerSilence.windows(off, from, from.plusSeconds(86_400)) { p, _ -> p.name }.first { it.label == "ISHA" }
         assertEquals(30, Duration.between(w2.start, w2.end).toMinutes())
+    }
+
+    // ---------- Jamaat (mosque) timing ----------
+
+    private fun hm(z: ZonedDateTime) = z.toLocalTime().withSecond(0).withNano(0).toString()
+
+    @Test fun jamaat_windows_are_15_before_and_after() {
+        val cfg = PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT)
+        val wed = LocalDate.of(2026, 12, 16)
+        val (ds, de) = PrayerSilence.window(cfg, wed, Prayer.DHUHR)
+        assertEquals("13:15", hm(ds)); assertEquals("13:45", hm(de))
+        val (fs, fe) = PrayerSilence.window(cfg, wed, Prayer.FAJR)
+        assertEquals("05:45", hm(fs)); assertEquals("06:15", hm(fe))
+        val (is_, ie) = PrayerSilence.window(cfg, wed, Prayer.ISHA)
+        assertEquals("18:45", hm(is_)); assertEquals("19:15", hm(ie))
+        // Maghrib follows the adhan (+5) because it moves with sunset.
+        val adhan = PrayerSilence.times(cfg, wed).times.getValue(Prayer.MAGHRIB)
+        val (ms, _) = PrayerSilence.window(cfg, wed, Prayer.MAGHRIB)
+        assertEquals(adhan.plusMinutes(5 - 15).withSecond(0).withNano(0).toString(), hm(ms))
+    }
+
+    @Test fun jumuah_starts_earlier_for_the_khutbah() {
+        val cfg = PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT)
+        val fri = LocalDate.of(2026, 12, 18)
+        val (s, e) = PrayerSilence.window(cfg, fri, Prayer.DHUHR)
+        assertEquals("13:00", hm(s)); assertEquals("13:45", hm(e))
+    }
+
+    @Test fun fixed_winter_times_stay_inside_the_prayer_in_summer() {
+        val cfg = PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT)
+        val june = LocalDate.of(2026, 6, 15)
+        val day = PrayerSilence.times(cfg, june)
+        val fajr = PrayerSilence.jamaatTime(cfg, june, Prayer.FAJR, day)
+        assertTrue("6:00 is after sunrise in June, so it moves", fajr.adjusted)
+        assertEquals(day.sunrise.minusMinutes(10).withSecond(0).withNano(0).toString(), hm(fajr.at))
+        val isha = PrayerSilence.jamaatTime(cfg, june, Prayer.ISHA, day)
+        assertTrue("7:00 PM is before the June Isha adhan", isha.adjusted)
+        assertEquals(day.times.getValue(Prayer.ISHA).withSecond(0).withNano(0).toString(), hm(isha.at))
+        val dhuhr = PrayerSilence.jamaatTime(cfg, june, Prayer.DHUHR, day)
+        assertFalse(dhuhr.adjusted)
+    }
+
+    @Test fun jamaat_rules_save_and_come_back() {
+        val custom = mapOf(Prayer.ASR to com.emtiaj.dndscheduler.engine.JamaatRule(true, 16 * 60 + 15), Prayer.MAGHRIB to com.emtiaj.dndscheduler.engine.JamaatRule(false, 10))
+        prefs.setPrayer(PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT, jamaat = custom, jumuahTime = 13 * 60, beforeMinutes = 10, afterMinutes = 20))
+        Prefs.resetForTests()
+        val p = prefs.current.prayer
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT, p.timing)
+        assertEquals(custom, p.jamaat)
+        assertEquals(13 * 60, p.jumuahTime); assertEquals(10, p.beforeMinutes); assertEquals(20, p.afterMinutes)
+        assertEquals(com.emtiaj.dndscheduler.engine.JamaatRule(true, 6 * 60), p.rule(Prayer.FAJR)) // default fills the rest
+    }
+
+    @Test fun bangladesh_defaults_to_jamaat_and_elsewhere_to_adhan() {
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT, prefs.current.prayer.timing)
+        ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().putString("v2_prayer_city", "london").commit()
+        Prefs.resetForTests()
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN, prefs.current.prayer.timing)
     }
 
     // ---------- Hijri ----------
@@ -378,15 +436,15 @@ class V3FeaturesTest {
 
     @Test fun time_ranges_say_am_pm_once_and_never_use_a_dash() {
         val f = com.emtiaj.dndscheduler.ui.util.TimeFormat
-        assertEquals("5:16 - 5:46 AM", f.range(ctx, LocalTime.of(5, 16), LocalTime.of(5, 46)))
-        assertEquals("11:57 AM - 12:27 PM", f.range(ctx, LocalTime.of(11, 57), LocalTime.of(12, 27)))
+        assertEquals("5:16 - 5:46 AM", f.range(ctx, LocalTime.of(5, 16), LocalTime.of(5, 46)).replace('\u00A0', ' '))
+        assertEquals("11:57 AM - 12:27 PM", f.range(ctx, LocalTime.of(11, 57), LocalTime.of(12, 27)).replace('\u00A0', ' '))
         assertFalse(f.range(ctx, LocalTime.of(23, 0), LocalTime.of(6, 30)).contains("–"))
     }
 
     @Test @Config(qualifiers = "bn") fun bangla_ranges_say_the_part_of_day_once() {
         val f = com.emtiaj.dndscheduler.ui.util.TimeFormat
-        assertEquals("ভোর ৫:১৬ - ৫:৪৬", f.range(ctx, LocalTime.of(5, 16), LocalTime.of(5, 46)))
-        assertEquals("সকাল ১১:৫৭ - দুপুর ১২:২৭", f.range(ctx, LocalTime.of(11, 57), LocalTime.of(12, 27)))
+        assertEquals("ভোর ৫:১৬ - ৫:৪৬", f.range(ctx, LocalTime.of(5, 16), LocalTime.of(5, 46)).replace('\u00A0', ' '))
+        assertEquals("সকাল ১১:৫৭ - দুপুর ১২:২৭", f.range(ctx, LocalTime.of(11, 57), LocalTime.of(12, 27)).replace('\u00A0', ' '))
     }
 
     @Test fun skip_upcoming_prayer_keeps_phone_ringing() = runBlocking {

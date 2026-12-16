@@ -308,7 +308,7 @@ fun VacationDialog(current: Long, keepPrayer: Boolean, onDismiss: () -> Unit, on
                     Text(stringResource(R.string.keep_salah), style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.keep_salah_sub), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
                 }
-                AppSwitch(keep, { keep = it })
+                AppSwitch(keep, { keep = it }, label = stringResource(R.string.keep_salah))
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
                 if (current > 0) TextButton(onClick = { onSet(0, keep) }) { Text(stringResource(R.string.resume_now)) }

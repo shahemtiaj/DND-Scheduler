@@ -55,6 +55,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val schedules: StateFlow<List<DndSchedule>> =
         db.dndDao().observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** False until the first real check, so the permission sheet never flashes on a default value. */
+    private val _permissionsChecked = MutableStateFlow(false)
+    val permissionsChecked = _permissionsChecked.asStateFlow()
     private val _permissions = MutableStateFlow(Permissions())
     val permissions = _permissions.asStateFlow()
 
@@ -108,7 +111,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         tick.value++
     }
 
+    fun lastPermissionAsk(): Long = prefs.lastPermissionAsk
+    fun markPermissionAsk() { prefs.lastPermissionAsk = System.currentTimeMillis() }
+
     fun refreshPermissions() {
+        _permissionsChecked.value = true
         _permissions.value = Permissions(
             dnd = DndController(ctx).hasAccess,
             exactAlarms = DndController.canScheduleExact(ctx),

@@ -174,6 +174,19 @@ class Prefs private constructor(context: Context) {
             ramadan = RamadanMode.entries.getOrElse(sp.getInt(K_PR_RAMADAN, 0)) { RamadanMode.AUTO },
             taraweehMinutes = sp.getInt(K_PR_TARAWEEH, 60),
             headsUp = sp.getBoolean(K_PR_HEADSUP, true),
+            // Not chosen yet: Bangladesh defaults to mosque (jamaat) times, which is how people
+            // there actually pray; elsewhere it starts at adhan.
+            timing = if (!sp.contains(K_PR_TIMING)) {
+                if ((custom?.country ?: com.emtiaj.dndscheduler.engine.Cities.byId(cityId).country).equals("BD", true))
+                    com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT else com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN
+            } else com.emtiaj.dndscheduler.engine.PrayerTiming.entries.getOrElse(sp.getInt(K_PR_TIMING, 0)) { com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN },
+            jamaat = Prayer.entries.mapNotNull { p ->
+                com.emtiaj.dndscheduler.engine.JamaatRule.decode(sp.getString(K_PR_JAMAAT + p.ordinal, null))?.let { p to it }
+            }.toMap(),
+            jumuahTime = sp.getInt(K_PR_JUMUAH_TIME, 13 * 60 + 30),
+            beforeMinutes = sp.getInt(K_PR_BEFORE, 15),
+            afterMinutes = sp.getInt(K_PR_AFTER, 15),
+            jumuahBeforeMinutes = sp.getInt(K_PR_JUMUAH_BEFORE, 30),
         )
     }
 
@@ -227,6 +240,15 @@ class Prefs private constructor(context: Context) {
         putInt(K_PR_RAMADAN, c.ramadan.ordinal)
         putInt(K_PR_TARAWEEH, c.taraweehMinutes)
         putBoolean(K_PR_HEADSUP, c.headsUp)
+        putInt(K_PR_TIMING, c.timing.ordinal)
+        Prayer.entries.forEach { p ->
+            val r = c.jamaat[p]
+            if (r == null) remove(K_PR_JAMAAT + p.ordinal) else putString(K_PR_JAMAAT + p.ordinal, r.encode())
+        }
+        putInt(K_PR_JUMUAH_TIME, c.jumuahTime)
+        putInt(K_PR_BEFORE, c.beforeMinutes)
+        putInt(K_PR_AFTER, c.afterMinutes)
+        putInt(K_PR_JUMUAH_BEFORE, c.jumuahBeforeMinutes)
     }
 
     fun setTutorialDone(v: Boolean = true) = write { putBoolean(K_TUTORIAL, v) }
@@ -296,6 +318,10 @@ class Prefs private constructor(context: Context) {
         get() = sp.getLong(K_OVERRIDE_UNTIL, 0)
         set(v) = sp.edit(commit = true) { putLong(K_OVERRIDE_UNTIL, v) }
     /** Charging sleep: when the current charging session ends (epoch ms, 0 = none). */
+    /** When the permission sheet was last closed (epoch ms). */
+    var lastPermissionAsk: Long
+        get() = sp.getLong(K_PERM_ASK, 0)
+        set(v) = sp.edit { putLong(K_PERM_ASK, v) }
     var chargingFrom: Long
         get() = sp.getLong(K_CH_FROM, 0)
         set(v) = sp.edit(commit = true) { putLong(K_CH_FROM, v) }
@@ -306,6 +332,10 @@ class Prefs private constructor(context: Context) {
     var lastReminderKey: String
         get() = sp.getString(K_REMINDER_KEY, "") ?: ""
         set(v) = sp.edit(commit = true) { putString(K_REMINDER_KEY, v) }
+    /** The schedule or prayer window shown as a live card: "label|startMs|untilMs" (until 0 = no end). */
+    var liveCard: String
+        get() = sp.getString(K_LIVE_CARD, "") ?: ""
+        set(v) = sp.edit(commit = true) { putString(K_LIVE_CARD, v) }
     var lastActiveKey: String
         get() = sp.getString(K_LAST_ACTIVE_KEY, "") ?: ""
         set(v) = sp.edit(commit = true) { putString(K_LAST_ACTIVE_KEY, v) }
@@ -348,6 +378,12 @@ class Prefs private constructor(context: Context) {
         private const val K_PR_RAMADAN = "v3_prayer_ramadan"
         private const val K_PR_TARAWEEH = "v3_prayer_taraweeh"
         private const val K_PR_HEADSUP = "v3_prayer_headsup"
+        private const val K_PR_TIMING = "v3_prayer_timing"
+        private const val K_PR_JAMAAT = "v3_prayer_jamaat_"
+        private const val K_PR_JUMUAH_TIME = "v3_prayer_jumuah_time"
+        private const val K_PR_BEFORE = "v3_prayer_before"
+        private const val K_PR_AFTER = "v3_prayer_after"
+        private const val K_PR_JUMUAH_BEFORE = "v3_prayer_jumuah_before"
         private const val K_PL_NAME = "v3_place_name"
         private const val K_PL_NAME_BN = "v3_place_name_bn"
         private const val K_PL_COUNTRY = "v3_place_country"
@@ -360,6 +396,8 @@ class Prefs private constructor(context: Context) {
         private const val K_CH_MODE = "v3_charging_mode"
         private const val K_CH_UNTIL = "v3_charging_until"
         private const val K_CH_FROM = "v3_charging_from"
+        private const val K_PERM_ASK = "v3_perm_ask"
+        private const val K_LIVE_CARD = "v3_live_card"
         private const val K_CAL_ENABLED = "v3_calendar_enabled"
         private const val K_CAL_BUSY = "v3_calendar_busy_only"
         private const val K_CAL_MODE = "v3_calendar_mode"
@@ -381,7 +419,7 @@ class Prefs private constructor(context: Context) {
         /** Live engine state that must never be restored from a backup. */
         private val RUNTIME_KEYS = setOf(
             K_MANAGED_FILTER, K_SESSION_START, K_SESSION_LABEL, K_SESSION_KIND, K_OVERRIDE_UNTIL,
-            K_LAST_ACTIVE_KEY, K_Q_ACTIVE, K_Q_START, K_Q_UNTIL, K_Q_MODE, K_CH_UNTIL, K_CH_FROM, K_REMINDER_KEY,
+            K_LAST_ACTIVE_KEY, K_Q_ACTIVE, K_Q_START, K_Q_UNTIL, K_Q_MODE, K_CH_UNTIL, K_CH_FROM, K_REMINDER_KEY, K_PERM_ASK, K_LIVE_CARD,
             K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
             K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
         )

@@ -71,6 +71,9 @@ import com.emtiaj.dndscheduler.engine.Prayer
 import com.emtiaj.dndscheduler.engine.PrayerConfig
 import com.emtiaj.dndscheduler.engine.PrayerSilence
 import com.emtiaj.dndscheduler.engine.RamadanMode
+import com.emtiaj.dndscheduler.engine.PrayerTiming
+import com.emtiaj.dndscheduler.engine.JamaatRule
+import androidx.compose.runtime.mutableIntStateOf
 import com.emtiaj.dndscheduler.engine.WorldCities
 import com.emtiaj.dndscheduler.model.FocusMode
 import com.emtiaj.dndscheduler.ui.MainViewModel
@@ -103,26 +106,33 @@ val Emerald = Color(0xFF12A150)
 private val EmeraldSoft = Color(0xFF34D399)
 
 /** Next prayer, with the previous one, both as instants. Shared by the Salah tab and the home card. */
-data class PrayerMoment(val prayer: Prayer, val at: Instant, val jumuah: Boolean)
+data class PrayerMoment(val prayer: Prayer, val at: Instant, val jumuah: Boolean, val adhan: Instant = at)
 
-data class NextPrayerInfo(val prev: PrayerMoment, val next: PrayerMoment, val quietFrom: Instant?, val quietTo: Instant?)
+data class NextPrayerInfo(val prev: PrayerMoment, val next: PrayerMoment, val quietFrom: Instant?, val quietTo: Instant?, val jamaat: Boolean)
 
+/**
+ * With adhan timing the countdown runs to the next adhan. With jamaat timing it runs to
+ * the next jamaat, since that is when people actually pray (Dhuhr adhan may be at 11:57
+ * but the jamaat at 1:30).
+ */
 fun nextPrayerInfo(cfg: PrayerConfig, now: Instant): NextPrayerInfo {
     val zone = cfg.zone
     val today = now.atZone(zone).toLocalDate()
+    val jamaat = cfg.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT
     val all = (-1L..1L).flatMap { d ->
         val date = today.plusDays(d)
-        PrayerSilence.times(cfg, date).times.map { (p, t) ->
-            PrayerMoment(p, ZonedDateTime.of(date, t, zone).toInstant(), p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY)
+        val day = PrayerSilence.times(cfg, date)
+        day.times.map { (p, t) ->
+            val adhan = ZonedDateTime.of(date, t, zone).toInstant()
+            val at = if (jamaat) PrayerSilence.jamaatTime(cfg, date, p, day).at.toInstant() else adhan
+            PrayerMoment(p, at, p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY, adhan)
         }
     }.sortedBy { it.at }
     val i = all.indexOfFirst { it.at.isAfter(now) }.coerceAtLeast(1)
     val next = all[i]
     val enabled = cfg.enabled && next.prayer in cfg.enabledPrayers
-    val from = if (enabled) next.at.plusSeconds(if (next.jumuah) 0 else cfg.delayMinutes * 60L) else null
-    var len = if (next.jumuah) cfg.jumuahMinutes else cfg.durationMinutes
-    if (next.prayer == Prayer.ISHA && cfg.isRamadan(next.at.atZone(zone).toLocalDate())) len += cfg.taraweehMinutes
-    return NextPrayerInfo(all[i - 1], next, from, from?.plusSeconds(len * 60L))
+    val w = if (enabled) PrayerSilence.window(cfg, next.adhan.atZone(zone).toLocalDate(), next.prayer) else null
+    return NextPrayerInfo(all[i - 1], next, w?.first?.toInstant(), w?.second?.toInstant(), jamaat)
 }
 
 fun placeName(ctx: Context, c: City): String = if (TimeFormat.isBangla(ctx) && c.nameBn.isNotBlank()) c.nameBn else c.name
@@ -170,6 +180,9 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
     val ramadan = cfg.isRamadan(date)
     var placeDialog by remember { mutableStateOf(false) }
     var methodDialog by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Prayer?>(null) }
+    var editingJumuah by remember { mutableStateOf(false) }
+    val jamaatMode = cfg.timing == PrayerTiming.JAMAAT
 
     LargeTitleList(
         title = stringResource(R.string.tab_salah),
@@ -202,6 +215,21 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
             }
         }
 
+        item(key = "timing") {
+            SectionHeader(stringResource(R.string.when_quiet))
+            GroupedCard {
+                Column(Modifier.padding(16.dp)) {
+                    SegmentedControl(
+                        listOf(stringResource(R.string.timing_adhan), stringResource(R.string.timing_jamaat)),
+                        cfg.timing.ordinal,
+                        { vm.updatePrayer(cfg.copy(timing = PrayerTiming.entries[it])) },
+                        modifier = Modifier.testTag("salah-timing"),
+                    )
+                }
+            }
+            SectionFooter(stringResource(if (jamaatMode) R.string.timing_jamaat_footer else R.string.timing_adhan_footer))
+        }
+
         item(key = "times") {
             SectionHeader(stringResource(R.string.todays_times))
             GroupedCard {
@@ -209,14 +237,19 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                     if (i > 0) RowDivider(16.dp)
                     val on = p in cfg.enabledPrayers
                     val jumuah = p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY
-                    val start = ZonedDateTime.of(date, t, zone).toInstant().plusSeconds(if (jumuah) 0 else cfg.delayMinutes * 60L)
-                    var len = if (jumuah) cfg.jumuahMinutes else cfg.durationMinutes
-                    if (ramadan && p == Prayer.ISHA) len += cfg.taraweehMinutes
-                    val isNext = p == info.next.prayer && info.next.at.atZone(zone).toLocalDate() == date
+                    val (ws, we) = PrayerSilence.window(cfg, date, p, today)
+                    val j = if (jamaatMode) PrayerSilence.jamaatTime(cfg, date, p, today) else null
+                    val isNext = p == info.next.prayer && info.next.adhan.atZone(zone).toLocalDate() == date
+                    val range = TimeFormat.range(ctx, ws.toInstant(), we.toInstant(), zone)
                     PrayerRow(
                         name = FocusEngine.prayerLabel(ctx, p, jumuah),
-                        time = TimeFormat.time(ctx, t),
-                        quiet = if (on && cfg.enabled) stringResource(R.string.quiet_range, TimeFormat.range(ctx, start, start.plusSeconds(len * 60L), zone)) else stringResource(R.string.rings_normally),
+                        time = TimeFormat.time(ctx, j?.at?.toLocalTime() ?: t),
+                        quiet = when {
+                            j != null -> stringResource(R.string.adhan_x, TimeFormat.time(ctx, t)) + " · " +
+                                (if (on && cfg.enabled) stringResource(R.string.quiet_range, range) else stringResource(R.string.rings_normally))
+                            on && cfg.enabled -> stringResource(R.string.quiet_range, range)
+                            else -> stringResource(R.string.rings_normally)
+                        },
                         highlight = isNext,
                         checked = on,
                         tag = "prayer-" + p.name.lowercase(),
@@ -224,14 +257,57 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                 }
             }
             SectionFooter(
-                stringResource(R.string.sunrise_x, TimeFormat.time(ctx, today.sunrise)) + " · " +
+                (if (jamaatMode) stringResource(R.string.times_are_jamaat) + " " else "") +
+                    stringResource(R.string.sunrise_x, TimeFormat.time(ctx, today.sunrise)) + " · " +
                     stringResource(R.string.method_used_x, methodName(ctx, cfg.effectiveMethod))
             )
+        }
+
+        if (jamaatMode) item(key = "jamaat") {
+            SectionHeader(stringResource(R.string.jamaat_times))
+            GroupedCard {
+                Prayer.entries.forEachIndexed { i, p ->
+                    if (i > 0) RowDivider(16.dp)
+                    val r = cfg.rule(p)
+                    val j = PrayerSilence.jamaatTime(cfg, date, p, today)
+                    ListRow(
+                        title = FocusEngine.prayerLabel(ctx, p, false),
+                        subtitle = if (j.adjusted && !j.friday) stringResource(R.string.jamaat_adjusted, TimeFormat.time(ctx, j.at.toLocalTime())) else null,
+                        trailing = { Text(ruleLabel(ctx, r), color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium) },
+                        chevron = true,
+                        modifier = Modifier.testTag("jamaat-" + p.name.lowercase()),
+                        onClick = { editing = p },
+                    )
+                }
+                RowDivider(16.dp)
+                ListRow(
+                    title = stringResource(R.string.jumuah),
+                    trailing = { Text(TimeFormat.time(ctx, cfg.jumuahTime / 60, cfg.jumuahTime % 60), color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium) },
+                    chevron = true,
+                    modifier = Modifier.testTag("jamaat-jumuah"),
+                    onClick = { editingJumuah = true },
+                )
+            }
+            SectionFooter(stringResource(R.string.jamaat_footer))
         }
 
         item(key = "window") {
             SectionHeader(stringResource(R.string.quiet_window))
             GroupedCard {
+                if (jamaatMode) {
+                    StepperRow(stringResource(R.string.before_jamaat), cfg.beforeMinutes, 0, 45, 5, format = { TimeFormat.duration(ctx, it) }, tag = "before-jamaat") {
+                        vm.updatePrayer(cfg.copy(beforeMinutes = it))
+                    }
+                    RowDivider(16.dp)
+                    StepperRow(stringResource(R.string.after_jamaat), cfg.afterMinutes, 5, 60, 5, format = { TimeFormat.duration(ctx, it) }) {
+                        vm.updatePrayer(cfg.copy(afterMinutes = it))
+                    }
+                    RowDivider(16.dp)
+                    StepperRow(stringResource(R.string.jumuah_before), cfg.jumuahBeforeMinutes, 0, 90, 15, format = { TimeFormat.duration(ctx, it) },
+                        subtitle = stringResource(R.string.jumuah_before_sub)) {
+                        vm.updatePrayer(cfg.copy(jumuahBeforeMinutes = it))
+                    }
+                } else {
                 StepperRow(
                     stringResource(R.string.start_label), cfg.delayMinutes, 0, 30, 5,
                     format = { if (it == 0) ctx.getString(R.string.at_adhan) else ctx.getString(R.string.x_after_adhan, TimeFormat.duration(ctx, it)) },
@@ -243,6 +319,7 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                 RowDivider(16.dp)
                 StepperRow(stringResource(R.string.jumuah_duration), cfg.jumuahMinutes, 30, 150, 15, format = { TimeFormat.duration(ctx, it) }) {
                     vm.updatePrayer(cfg.copy(jumuahMinutes = it))
+                }
                 }
                 RowDivider(16.dp)
                 ListRow(
@@ -257,7 +334,7 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                     SegmentedControl(FocusMode.entries.map { modeLabel(ctx, it, true) }, cfg.mode.ordinal, { vm.updatePrayer(cfg.copy(mode = FocusMode.entries[it])) })
                 }
             }
-            SectionFooter(stringResource(R.string.jumuah_footer))
+            if (!jamaatMode) SectionFooter(stringResource(R.string.jumuah_footer))
         }
 
         item(key = "ramadan-settings") {
@@ -324,6 +401,24 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
             )
         }
     }
+    editing?.let { p ->
+        JamaatDialog(
+            title = FocusEngine.prayerLabel(ctx, p, false),
+            rule = cfg.rule(p),
+            adhan = today.times.getValue(p),
+            allowAfterAdhan = true,
+            onDismiss = { editing = null },
+        ) { r -> editing = null; vm.updatePrayer(cfg.copy(jamaat = cfg.jamaat + (p to r))) }
+    }
+    if (editingJumuah) {
+        JamaatDialog(
+            title = stringResource(R.string.jumuah),
+            rule = JamaatRule(true, cfg.jumuahTime),
+            adhan = today.times.getValue(Prayer.DHUHR),
+            allowAfterAdhan = false,
+            onDismiss = { editingJumuah = false },
+        ) { r -> editingJumuah = false; vm.updatePrayer(cfg.copy(jumuahTime = r.minutes)) }
+    }
     if (methodDialog) {
         val auto = CalcMethod.forCountry(cfg.place.country)
         val options = listOf(ctx.getString(R.string.auto_method_x, methodName(ctx, auto))) + CalcMethod.entries.map { methodName(ctx, it) }
@@ -337,6 +432,56 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
             vm.updatePrayer(if (i == 0) cfg.copy(methodAuto = true) else cfg.copy(methodAuto = false, method = CalcMethod.entries[i - 1]))
         }
     }
+}
+
+fun ruleLabel(ctx: Context, r: JamaatRule): String =
+    if (r.fixed) TimeFormat.time(ctx, r.minutes / 60, r.minutes % 60)
+    else if (r.minutes == 0) ctx.getString(R.string.at_adhan)
+    else ctx.getString(R.string.x_after_adhan, TimeFormat.duration(ctx, r.minutes))
+
+/** Pick a fixed jamaat time, or "N minutes after adhan" for prayers that move with the sun. */
+@Composable
+private fun JamaatDialog(title: String, rule: JamaatRule, adhan: java.time.LocalTime, allowAfterAdhan: Boolean, onDismiss: () -> Unit, onSave: (JamaatRule) -> Unit) {
+    val ctx = LocalContext.current
+    var fixed by remember { mutableStateOf(rule.fixed || !allowAfterAdhan) }
+    val start = if (rule.fixed) rule.minutes else (adhan.hour * 60 + adhan.minute + rule.minutes) % 1440
+    var h by remember { mutableIntStateOf(start / 60) }
+    var m by remember { mutableIntStateOf(start % 60) }
+    var after by remember { mutableIntStateOf(if (rule.fixed) 10 else rule.minutes) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppTheme.ext.card,
+        title = { Text(title) },
+        text = {
+            Column {
+                Text(stringResource(R.string.adhan_today_x, TimeFormat.time(ctx, adhan)), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                Spacer(Modifier.height(12.dp))
+                if (allowAfterAdhan) {
+                    SegmentedControl(
+                        listOf(stringResource(R.string.fixed_time), stringResource(R.string.after_adhan)),
+                        if (fixed) 0 else 1, { fixed = it == 0 }, modifier = Modifier.testTag("jamaat-kind"),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+                if (fixed) {
+                    com.emtiaj.dndscheduler.ui.components.WheelTimePicker(
+                        h, m, android.text.format.DateFormat.is24HourFormat(ctx), ctx.getString(R.string.am) to ctx.getString(R.string.pm),
+                        { TimeFormat.digits(ctx, it) }, { nh, nm -> h = nh; m = nm },
+                    )
+                    Text(stringResource(R.string.fixed_time_hint), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                } else {
+                    StepperRow(stringResource(R.string.after_adhan), after, 0, 90, 5, format = { TimeFormat.duration(ctx, it) }) { after = it }
+                    Text(stringResource(R.string.after_adhan_hint), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(if (fixed) JamaatRule(true, h * 60 + m) else JamaatRule(false, after)) }, modifier = Modifier.testTag("jamaat-save")) {
+                Text(stringResource(R.string.done))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable
@@ -358,7 +503,7 @@ private fun PrayerRow(name: String, time: String, quiet: String, highlight: Bool
         }
         Text(time, style = MaterialTheme.typography.titleMedium, color = if (checked) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textTertiary)
         Spacer(Modifier.width(12.dp))
-        AppSwitch(checked, onToggle)
+        AppSwitch(checked, onToggle, label = name)
     }
 }
 
@@ -393,7 +538,7 @@ fun NextPrayerCard(cfg: PrayerConfig, info: NextPrayerInfo, now: Instant, compac
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.next_prayer).uppercase(), style = MaterialTheme.typography.labelSmall, color = EmeraldSoft, fontWeight = FontWeight.Bold)
+                Text(stringResource(if (info.jamaat) R.string.next_jamaat else R.string.next_prayer).uppercase(), style = MaterialTheme.typography.labelSmall, color = EmeraldSoft, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(name, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, color = Color.White)
                     Spacer(Modifier.width(8.dp))

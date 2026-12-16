@@ -43,7 +43,7 @@ class SettingsFeaturesTest {
         DndDatabase.resetForTests(); Prefs.resetForTests()
         ctx.deleteDatabase(DndDatabase.NAME)
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit()
-        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true)
+        prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true); TestPerms.grant(ctx)
         val vm = MainViewModel(ctx as Application)
         compose.setContent { DNDSchedulerTheme { AppRoot(vm, startOnboarding = false) } }
         compose.waitForIdle()

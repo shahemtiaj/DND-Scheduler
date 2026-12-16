@@ -1,5 +1,7 @@
 package com.emtiaj.dndscheduler.ui.components
 
+import com.emtiaj.dndscheduler.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -60,20 +62,20 @@ fun StepperRow(
         Text(format(value), style = MaterialTheme.typography.bodyMedium, color = AppTheme.ext.textSecondary)
         Spacer(Modifier.width(10.dp))
         Row(Modifier.clip(RoundedCornerShape(10.dp)).background(AppTheme.ext.groupedBackground)) {
-            StepButton(Icons.Rounded.Remove, value > min) { onChange((value - step).coerceAtLeast(min)) }
+            StepButton(Icons.Rounded.Remove, stringResource(R.string.a11y_less, label), value > min) { onChange((value - step).coerceAtLeast(min)) }
             Box(Modifier.width(0.7.dp).height(32.dp).background(AppTheme.ext.separator))
-            StepButton(Icons.Rounded.Add, value < max) { onChange((value + step).coerceAtMost(max)) }
+            StepButton(Icons.Rounded.Add, stringResource(R.string.a11y_more, label), value < max) { onChange((value + step).coerceAtMost(max)) }
         }
     }
 }
 
 @Composable
-private fun StepButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
+private fun StepButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.size(width = 44.dp, height = 32.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = if (enabled) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textTertiary, modifier = Modifier.size(18.dp))
+        Icon(icon, description, tint = if (enabled) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 

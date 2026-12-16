@@ -32,9 +32,25 @@ object SystemIntents {
         ctx.launch(i, appDetails(ctx))
     }
 
-    fun playStore(ctx: Context) = ctx.launch(
-        Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ctx.packageName}")),
-        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${ctx.packageName}")),
+    private const val PLAY = "com.android.vending"
+
+    /** The real package of the Play listing (the test build has a ".preview" suffix). */
+    private fun listingId(ctx: Context) = ctx.packageName.removeSuffix(".preview")
+
+    /**
+     * Opens this app on Google Play itself. Some phones (Xiaomi, Oppo, Vivo, Huawei, Samsung)
+     * answer "market://" links with their own store first, so the Play Store app is asked
+     * for by name; the web page is only the fallback when Play isn't installed.
+     */
+    fun playStore(ctx: Context) = openPlay(ctx, "details?id=${listingId(ctx)}", "https://play.google.com/store/apps/details?id=${listingId(ctx)}")
+
+    /** All apps by the developer, on Google Play. */
+    fun playDeveloper(ctx: Context) = openPlay(ctx, "search?q=pub:Shah%20Emtiaj&c=apps", "https://play.google.com/store/search?q=pub:Shah%20Emtiaj&c=apps")
+
+    private fun openPlay(ctx: Context, marketPath: String, web: String) = ctx.launch(
+        Intent(Intent.ACTION_VIEW, Uri.parse("market://$marketPath")).setPackage(PLAY),
+        Intent(Intent.ACTION_VIEW, Uri.parse(web)).setPackage(PLAY),
+        Intent(Intent.ACTION_VIEW, Uri.parse(web)),
     )
 
     fun share(ctx: Context, text: String) {

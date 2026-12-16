@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="when_quiet">When to go quiet</string>
+    <string name="timing_adhan">At adhan</string>
+    <string name="timing_jamaat">At jamaat</string>
+    <string name="timing_adhan_footer">Silence starts with the adhan. Good if you pray right away, at home or at work.</string>
+    <string name="timing_jamaat_footer">Silence follows your mosque. The phone goes quiet a little before the jamaat and comes back after it.</string>
+    <string name="adhan_x">Adhan %1$s</string>
+    <string name="times_are_jamaat">Times on the right are jamaat times.</string>
+    <string name="jamaat_times">Your mosque\'s jamaat</string>
+    <string name="jamaat_adjusted">Today: %1$s (kept inside the prayer\'s time)</string>
+    <string name="jumuah">Jumu\'ah</string>
+    <string name="jamaat_footer">Use a fixed time for prayers your mosque keeps all year, like Dhuhr at 1:30. Use \"after adhan\" for Maghrib, which moves with sunset every day. A fixed time is never put before the adhan or after the prayer\'s time ends.</string>
+    <string name="before_jamaat">Before jamaat</string>
+    <string name="after_jamaat">After jamaat</string>
+    <string name="jumuah_before">Jumu\'ah: before jamaat</string>
+    <string name="jumuah_before_sub">Starts earlier for the khutbah</string>
+    <string name="adhan_today_x">Adhan today: %1$s</string>
+    <string name="fixed_time">Fixed time</string>
+    <string name="after_adhan">After adhan</string>
+    <string name="fixed_time_hint">Same time every day. You may need to change it when the season changes.</string>
+    <string name="after_adhan_hint">Moves with the adhan, so it stays right through the year.</string>
+    <string name="next_jamaat">Next jamaat</string>
+    <string name="perm_sheet_title">Let\'s get it working</string>
+    <string name="perm_sheet_text">Android needs you to allow these. Tap one, switch it on, then come back here.</string>
+    <string name="perm_sheet_dnd">Needed to turn Do Not Disturb on and off</string>
+    <string name="perm_sheet_notif">Shows timers, prayer heads-ups and a quick way to end</string>
+    <string name="perm_sheet_exact">Starts schedules and prayers on the dot</string>
+    <string name="perm_sheet_battery">Stops the phone from putting the app to sleep</string>
+    <string name="recommended">Recommended</string>
+    <string name="not_now">Not now</string>
+    <string name="continue_label">Continue</string>
+    <string name="live_chip_min">%sm</string>
+    <string name="live_chip_hm">%1$sh %2$sm</string>
+    <string name="a11y_less">Decrease %s</string>
+    <string name="a11y_more">Increase %s</string>
+    <string name="perm_sheet_allow">Allow</string>
+    <string name="wn7_title">Live notifications</string>
+    <string name="wn7_text">Quick Focus, the timer and every quiet window show a bar that fills as time passes. On Android 16 you also get a small time left chip in the status bar.</string>
+</resources>
