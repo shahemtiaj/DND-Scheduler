@@ -6,7 +6,6 @@
     <string name="tab_today">Today</string>
     <string name="tab_insights">Insights</string>
     <string name="tab_settings">Settings</string>
-    <string name="today_title">Today</string>
 
     <!-- State -->
     <string name="focus_on">On</string>
@@ -19,7 +18,6 @@
     <string name="all_clear">All clear</string>
     <string name="until_x">Until %1$s</string>
     <string name="until_off">Until you turn it off</string>
-    <string name="next_x_at_y">Next: %1$s · %2$s</string>
     <string name="next_x_at_y_in_z">%1$s at %2$s · in %3$s</string>
     <string name="nothing_planned">Nothing planned</string>
     <string name="nothing_planned_long">No quiet time planned. Add a schedule or start Quick Focus.</string>
@@ -28,8 +26,6 @@
     <!-- Quick Focus -->
     <string name="quick_focus">Quick Focus</string>
     <string name="quick_focus_on">Quick Focus is on</string>
-    <string name="until_alarm_short">Alarm</string>
-    <string name="until_alarm_caption">Until alarm</string>
     <string name="until_off_short">No end</string>
     <string name="until_next_alarm">Until next alarm</string>
     <string name="custom">Custom</string>
@@ -54,12 +50,10 @@
     <string name="duplicate">Duplicate</string>
     <string name="reset">Reset</string>
     <string name="skip">Skip</string>
-    <string name="search">Search</string>
     <string name="open_settings">Open settings</string>
 
     <!-- Banners -->
     <string name="banner_access_title">Allow Do Not Disturb access</string>
-    <string name="banner_access_text">Android needs your OK before this app can turn DND on and off. Find “DND Scheduler” in the list and switch it on.</string>
     <string name="banner_exact_title">Make it start on the dot</string>
     <string name="banner_exact_text">Allow “Alarms &amp; reminders” so schedules start exactly on time instead of a few minutes late.</string>
 
@@ -152,14 +146,9 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="prayer_jumuah">Jumu’ah</string>
-    <string name="location">Location</string>
-    <string name="city_hint">Times are calculated for this city</string>
-    <string name="choose_city">Choose your city</string>
     <string name="todays_times">Today’s times</string>
     <string name="sunrise_x">Sunrise %1$s</string>
-    <string name="times_disclaimer">Times may differ from your mosque by a few minutes.</string>
     <string name="quiet_window">Quiet window</string>
-    <string name="start_after_adhan">Start after adhan</string>
     <string name="at_adhan">At adhan</string>
     <string name="stay_quiet_for">Stay quiet for</string>
     <string name="jumuah_duration">Jumu’ah on Friday</string>
@@ -169,7 +158,6 @@
     <string name="asr_method">Asr time</string>
     <string name="asr_hanafi">Hanafi</string>
     <string name="asr_standard">Shafi’i / Standard</string>
-    <string name="calc_footer">Bangladesh, India and Pakistan usually use Karachi with Hanafi Asr. Picking a city sets this for you.</string>
     <string name="method_karachi">University of Islamic Sciences, Karachi</string>
     <string name="method_mwl">Muslim World League</string>
     <string name="method_isna">ISNA (North America)</string>
@@ -239,23 +227,20 @@
 
     <!-- About -->
     <string name="dev_name">Shah Emtiaj</string>
-    <string name="dev_role">Video editor · indie app maker</string>
-    <string name="dev_bio">I build small, honest tools I want on my own phone. Thanks for using DND Scheduler. Feedback is always welcome.</string>
-    <string name="find_me">Find me</string>
     <string name="credits">Typeface: Inter (SIL Open Font License).</string>
 
     <!-- Privacy -->
     <string name="pp_h1">Short version</string>
-    <string name="pp_b1">DND Scheduler doesn’t collect, send or sell any personal data. It has no account, no ads, no analytics and doesn’t use the internet.</string>
+    <string name="pp_b1">DND Scheduler doesn’t collect, send or sell any personal data. It has no account, no ads and no analytics. Everything is worked out on your phone.</string>
     <string name="pp_h2">What stays on your phone</string>
-    <string name="pp_b2">Your schedules, settings, chosen prayer city and focus history are stored only on your device. Uninstalling the app deletes them.</string>
+    <string name="pp_b2">Your schedules, settings, prayer location and focus history are stored only on your device. Uninstalling the app deletes them. A backup file is only made when you ask for one, and goes where you choose.</string>
     <string name="pp_h3">Permissions</string>
-    <string name="pp_b3">Do Not Disturb access lets the app switch DND on and off. Alarms &amp; reminders lets schedules start on time. Notifications show the Quick Focus timer. Run at startup re-arms your schedules after a restart.</string>
+    <string name="pp_b3">Do Not Disturb access lets the app switch DND on and off, and set who can still call you. Alarms &amp; reminders lets schedules start on time. Notifications show timers and reminders. Run at startup re-arms your schedules after a restart. Approximate location is asked only when you tap "Use my location", read once and used to work out prayer times on the phone. Calendar is read only if you turn on "Quiet during meetings", and only on the phone.</string>
     <string name="pp_h4">Backups</string>
     <string name="pp_b4">If Android backup is on, your schedules may be included in your personal Google backup, which only you can restore.</string>
     <string name="pp_h5">Contact</string>
     <string name="pp_b5">Questions? Reach me through shahemtiaj.com.</string>
-    <string name="pp_updated">Last updated: November 2026</string>
+    <string name="pp_updated">Last updated: December 2026</string>
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">Quiet hours, on autopilot</string>

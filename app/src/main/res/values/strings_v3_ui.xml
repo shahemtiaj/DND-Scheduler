@@ -21,7 +21,7 @@
     <string name="until_alarm_title">Until alarm</string>
     <string name="no_alarm_short">No alarm set</string>
     <string name="vacation">Vacation</string>
-    <string name="vacation_sub">Pause schedules</string>
+    <string name="vacation_sub">Pause all</string>
     <string name="timer_short">%1$dm × %2$d</string>
     <string name="timer_already">The focus timer is already running</string>
     <string name="snack_timer_started">Focus timer on. First round: %1$s min</string>
@@ -107,7 +107,7 @@
     <string name="automations">Automations</string>
     <string name="automations_sub">Charging, meetings, bedtime, focus timer, vacation</string>
     <string name="charging_sleep">Sleep when charging</string>
-    <string name="charging_sleep_sub">Plug in between %1$s and %2$s and the phone goes quiet until morning</string>
+    <string name="charging_sleep_sub">Plug in after %1$s, quiet until %2$s</string>
     <string name="from_time">From</string>
     <string name="until_time">Until</string>
     <string name="charging_footer">Android starts this within a minute or two of plugging in. It stays quiet until the end time, even if you unplug.</string>
@@ -191,4 +191,6 @@
     <string name="whats_new_sub">The biggest update yet. Here is what changed.</string>
     <string name="wn6_title">Every button does what it says</string>
     <string name="wn6_text">Quick Focus, End and the main switch no longer get stuck, and the home screen shows if Do Not Disturb is really on.</string>
+    <string name="focus_timer_short">Focus timer</string>
+    <string name="add_time">Add more time</string>
 </resources>

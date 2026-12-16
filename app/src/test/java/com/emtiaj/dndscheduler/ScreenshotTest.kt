@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
@@ -58,7 +60,12 @@ class ScreenshotTest {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         DndDatabase.resetForTests(); Prefs.resetForTests()
         ctx.deleteDatabase(DndDatabase.NAME)
-        Prefs.get(ctx).setOnboardingDone(); Prefs.get(ctx).setSeenVersion(MainViewModel.WHATS_NEW_VERSION)
+        nm.notificationPolicy = NotificationManager.Policy(
+            NotificationManager.Policy.PRIORITY_CATEGORY_CALLS or NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS,
+            NotificationManager.Policy.PRIORITY_SENDERS_STARRED, NotificationManager.Policy.PRIORITY_SENDERS_CONTACTS)
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Dhaka"))
+        ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit(); Prefs.resetForTests()
+        Prefs.get(ctx).setOnboardingDone(); Prefs.get(ctx).setSeenVersion(MainViewModel.WHATS_NEW_VERSION); Prefs.get(ctx).setTutorialDone(true)
         val db = DndDatabase.get(ctx)
         val dao = db.dndDao()
         if (dao.getAll().isEmpty()) {
@@ -112,10 +119,70 @@ class ScreenshotTest {
     @Test fun editor() = shoot("03_editor") { compose.onNodeWithContentDescription("New schedule").performClick() }
     @Test fun insights() = shoot("04_insights") { compose.onNodeWithText("Insights").performClick() }
     @Test fun settings() = shoot("05_settings") { compose.onNodeWithText("Settings").performClick() }
-    @Test fun prayer() = shoot("06_prayer") {
-        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle()
-        compose.onNodeWithText("Salah Silence").performClick()
+    @Test fun prayer() = shoot("06_salah") { compose.onNodeWithTag("tab-1").performClick() }
+    @Test fun prayerLower() = shoot("06b_salah_lower") {
+        compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle(); Thread.sleep(500)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("salah-method"))
     }
+    @Test @Config(qualifiers = "+night") fun prayerDark() = shoot("06c_salah_dark") { compose.onNodeWithTag("tab-1").performClick() }
+    @Test @Config(qualifiers = "+bn") fun prayerBangla() = shoot("06d_salah_bn") { compose.onNodeWithTag("tab-1").performClick() }
+    @Test fun ramadan() = shoot("30_ramadan", before = {
+        Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true, ramadan = com.emtiaj.dndscheduler.engine.RamadanMode.ON))
+    }) { compose.onNodeWithTag("tab-1").performClick() }
+    @Test fun ramadanHome() = shoot("31_ramadan_home", before = {
+        Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true, ramadan = com.emtiaj.dndscheduler.engine.RamadanMode.ON))
+    }) { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("next-prayer-card")) }
+    @Test fun placeDialog() = shoot("32_place_dialog") {
+        compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("salah-location").performClick(); compose.waitForIdle()
+    }
+    @Test fun timer() = shoot("33_timer", before = { com.emtiaj.dndscheduler.engine.FocusActions.startTimer(ctx) })
+    @Test fun homeLower() = shoot("34_home_lower") {
+        repeat(2) { compose.onNodeWithTag("screen-list").performTouchInput { swipeUp() }; compose.waitForIdle() }
+    }
+    @Test fun automations() = shoot("35_automations", before = {
+        Prefs.get(ctx).setCharging(com.emtiaj.dndscheduler.data.ChargingSleep(enabled = true))
+    }) {
+        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-automations"))
+        compose.onNodeWithTag("open-automations").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+    @Test fun calls() = shoot("36_important_calls") {
+        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-calls"))
+        compose.onNodeWithTag("open-calls").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+    @Test fun about() = shoot("37_about") {
+        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-about"))
+        compose.onNodeWithTag("open-about").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+    @Test fun aboutLower() = shoot("37b_about_lower") {
+        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-about"))
+        compose.onNodeWithTag("open-about").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle(); Thread.sleep(400)
+        repeat(3) { compose.onNodeWithTag("screen-list").performTouchInput { swipeUp() }; compose.waitForIdle() }
+    }
+    @Test @Config(qualifiers = "+night") fun aboutDark() = shoot("37c_about_dark") {
+        compose.onNodeWithText("Settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-about"))
+        compose.onNodeWithTag("open-about").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+    @Test fun tutorial1() = shoot("38_tutorial_1", before = { Prefs.get(ctx).setTutorialDone(false) })
+    @Test fun tutorial2() = shoot("38_tutorial_2", before = { Prefs.get(ctx).setTutorialDone(false) }) { compose.onNodeWithTag("tutorial-next").performClick() }
+    @Test fun tutorial3() = shoot("38_tutorial_3", before = { Prefs.get(ctx).setTutorialDone(false) }) {
+        compose.onNodeWithTag("tutorial-next").performClick(); compose.waitForIdle(); compose.onNodeWithTag("tutorial-next").performClick()
+    }
+    @Test fun tutorial4() = shoot("38_tutorial_4", before = { Prefs.get(ctx).setTutorialDone(false) }) {
+        repeat(3) { compose.onNodeWithTag("tutorial-next").performClick(); compose.waitForIdle() }
+    }
+    @Test @Config(qualifiers = "+bn") fun tutorialBangla() = shoot("38_tutorial_bn", before = { Prefs.get(ctx).setTutorialDone(false) }) { compose.onNodeWithTag("tutorial-next").performClick() }
+    @Test fun vacation() = shoot("39_vacation_dialog") { compose.onNodeWithTag("action-vacation").performClick() }
+    @Test fun vacationOn() = shoot("40_vacation_on", before = {
+        com.emtiaj.dndscheduler.engine.FocusActions.setVacation(ctx, System.currentTimeMillis() + 3 * 86_400_000L, true)
+        Prefs.get(ctx).setCharging(com.emtiaj.dndscheduler.data.ChargingSleep(enabled = true))
+    })
+    @Test @Config(qualifiers = "+bn") fun settingsBangla() = shoot("41_settings_bn") { compose.onNodeWithText("সেটিংস").performClick() }
     @Test fun todaySchedules() = shoot("10_today_schedules") {
         compose.onRoot().performTouchInput { swipeUp(startY = bottom * 0.85f, endY = top + 100f, durationMillis = 400) }
     }

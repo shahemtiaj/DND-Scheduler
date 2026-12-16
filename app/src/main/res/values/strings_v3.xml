@@ -13,7 +13,6 @@
     <string name="allow_access">Allow access</string>
     <string name="needs_access_hero">The app needs this to quiet your phone on time.</string>
     <string name="starts_at_x">Starts at %1$s</string>
-    <string name="ends_in_x">Ends in %1$s</string>
 
     <!-- Home: access dialog -->
     <string name="access_dialog_text">Without this, Android won\'t let the app switch Do Not Disturb on or off, so nothing would happen when you tap. On the next screen, find “DND Scheduler” and turn it on.</string>

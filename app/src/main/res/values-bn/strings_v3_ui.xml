@@ -19,7 +19,7 @@
     <string name="until_alarm_title">অ্যালার্ম পর্যন্ত</string>
     <string name="no_alarm_short">অ্যালার্ম দেওয়া নেই</string>
     <string name="vacation">ছুটি</string>
-    <string name="vacation_sub">শিডিউল থামান</string>
+    <string name="vacation_sub">সব থামান</string>
     <string name="timer_short">%1$d মি × %2$d</string>
     <string name="timer_already">ফোকাস টাইমার তো চলছেই</string>
     <string name="snack_timer_started">ফোকাস টাইমার চালু। প্রথম রাউন্ড %1$s মিনিট</string>
@@ -102,7 +102,7 @@
     <string name="automations">অটোমেশন</string>
     <string name="automations_sub">চার্জ, মিটিং, ঘুম, ফোকাস টাইমার, ছুটি</string>
     <string name="charging_sleep">চার্জে দিলে ঘুম</string>
-    <string name="charging_sleep_sub">%1$s থেকে %2$s-এর মধ্যে চার্জে দিলে সকাল পর্যন্ত ফোন চুপ</string>
+    <string name="charging_sleep_sub">%1$s-এর পর চার্জে দিলে %2$s পর্যন্ত চুপ</string>
     <string name="from_time">কখন থেকে</string>
     <string name="until_time">কখন পর্যন্ত</string>
     <string name="charging_footer">চার্জে দেওয়ার এক-দুই মিনিটের মধ্যে চালু হয়। চার্জ খুলে ফেললেও শেষ সময় পর্যন্ত চুপ থাকে।</string>
@@ -184,4 +184,6 @@
     <string name="whats_new_sub">এখন পর্যন্ত সবচেয়ে বড় আপডেট। যা যা বদলেছে:</string>
     <string name="wn6_title">প্রতিটা বাটন ঠিকঠাক কাজ করে</string>
     <string name="wn6_text">Quick Focus, শেষ করুন আর মেইন সুইচ আর আটকে থাকে না। DND আসলে চালু কিনা, হোম স্ক্রিনেই দেখা যায়।</string>
+    <string name="focus_timer_short">টাইমার</string>
+    <string name="add_time">আরও সময় যোগ করুন</string>
 </resources>

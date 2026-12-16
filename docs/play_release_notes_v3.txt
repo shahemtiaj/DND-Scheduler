@@ -1,20 +1,24 @@
 <en-US>
-What's new in 3.0
-• Buttons work every time. Quick Focus, End and the main switch no longer get stuck.
-• Shows your phone's real Do Not Disturb state, even if you turned it on from Quick Settings.
-• 4 new widgets: Next prayer, Week schedule, One-tap DND and Focus stats.
-• New ⋯ menu on each schedule: edit, skip, duplicate, delete.
-• Add +15, +30 or +1 h while Quick Focus is on.
-• Salah Silence now covers all 64 districts of Bangladesh.
-• Many small fixes.
+The biggest update yet:
+• Prayer times anywhere. Bangladesh uses the Islamic Foundation timetable
+• Quiet from adhan for 30 min, with a heads-up before
+• Ramadan mode: Sehri, Iftar and Taraweeh
+• Focus timer
+• Sleep when charging, quiet in meetings, bedtime nudge
+• Vacation pause and backup
+• Choose who can still call you
+• New home screen and 4 new widgets
+• Every button now works as it should
 </en-US>
 <bn-BD>
-৩.০ তে যা নতুন
-• এখন সব বাটন ঠিকমতো কাজ করে। Quick Focus, শেষ করুন আর মেইন সুইচ আর আটকে থাকে না।
-• ফোনে DND আসলে চালু কিনা সেটাই দেখায়, Quick Settings থেকে চালু করলেও।
-• ৪টা নতুন উইজেট: পরের নামাজ, সপ্তাহের শিডিউল, এক ট্যাপে DND আর ফোকাসের হিসাব।
-• প্রতিটা শিডিউলে নতুন ⋯ মেনু: এডিট, স্কিপ, কপি, ডিলিট।
-• Quick Focus চলার সময় +১৫, +৩০ বা +১ ঘণ্টা বাড়ানো যায়।
-• নামাজের সাইলেন্সে এখন বাংলাদেশের ৬৪ জেলাই আছে।
-• আরও অনেক ছোটখাটো ঠিক করা হয়েছে।
+এখন পর্যন্ত সবচেয়ে বড় আপডেট:
+• যেকোনো জায়গার নামাজের সময়। বাংলাদেশে ইসলামিক ফাউন্ডেশনের সময়সূচি
+• আজান থেকে ৩০ মিনিট চুপ, তার আগে নোটিশ
+• রমজান মোড: সেহরি, ইফতার আর তারাবি
+• ফোকাস টাইমার
+• চার্জে দিলে ঘুম, মিটিংয়ে চুপ, ঘুমের আগে মনে করিয়ে দেওয়া
+• ছুটিতে সব থামানো আর ব্যাকআপ
+• কারা কল দিতে পারবে, ঠিক করুন
+• নতুন হোম স্ক্রিন আর ৪টা নতুন উইজেট
+• প্রতিটা বাটন এখন ঠিকঠাক কাজ করে
 </bn-BD>

@@ -4,7 +4,6 @@
     <string name="tab_today">আজ</string>
     <string name="tab_insights">পরিসংখ্যান</string>
     <string name="tab_settings">সেটিংস</string>
-    <string name="today_title">আজ</string>
 
     <!-- State -->
     <string name="focus_on">চালু</string>
@@ -17,7 +16,6 @@
     <string name="all_clear">কিছু নেই</string>
     <string name="until_x">%1$s পর্যন্ত</string>
     <string name="until_off">আপনি বন্ধ না করা পর্যন্ত</string>
-    <string name="next_x_at_y">এরপর: %1$s · %2$s</string>
     <string name="next_x_at_y_in_z">%1$s, %2$s · আর %3$s বাকি</string>
     <string name="nothing_planned">কিছু সেট করা নেই</string>
     <string name="nothing_planned_long">কোনো সাইলেন্ট সময় সেট করা নেই। একটা শিডিউল বানান বা কুইক ফোকাস চালু করুন।</string>
@@ -26,8 +24,6 @@
     <!-- Quick Focus -->
     <string name="quick_focus">কুইক ফোকাস</string>
     <string name="quick_focus_on">কুইক ফোকাস চালু আছে</string>
-    <string name="until_alarm_short">অ্যালার্ম</string>
-    <string name="until_alarm_caption">অ্যালার্ম পর্যন্ত</string>
     <string name="until_off_short">যতক্ষণ চান</string>
     <string name="until_next_alarm">পরের অ্যালার্ম পর্যন্ত</string>
     <string name="custom">নিজে ঠিক করুন</string>
@@ -52,12 +48,10 @@
     <string name="duplicate">কপি করুন</string>
     <string name="reset">রিসেট</string>
     <string name="skip">বাদ দিন</string>
-    <string name="search">খুঁজুন</string>
     <string name="open_settings">সেটিংস খুলুন</string>
 
     <!-- Banners -->
     <string name="banner_access_title">ডু নট ডিস্টার্ব-এর অনুমতি দিন</string>
-    <string name="banner_access_text">DND নিজে থেকে চালু-বন্ধ করতে অ্যান্ড্রয়েড আগে আপনার অনুমতি চায়। লিস্টে “DND Scheduler” খুঁজে চালু করে দিন।</string>
     <string name="banner_exact_title">একদম ঠিক সময়ে চালু হোক</string>
     <string name="banner_exact_text">“অ্যালার্ম ও রিমাইন্ডার” চালু করুন, তাহলে শিডিউল কয়েক মিনিট দেরিতে না, ঠিক সময়েই শুরু হবে।</string>
 
@@ -150,14 +144,9 @@
     <string name="prayer_maghrib">মাগরিব</string>
     <string name="prayer_isha">এশা</string>
     <string name="prayer_jumuah">জুমা</string>
-    <string name="location">এলাকা</string>
-    <string name="city_hint">এই শহরের হিসাবে সময় বের হয়</string>
-    <string name="choose_city">আপনার শহর বেছে নিন</string>
     <string name="todays_times">আজকের সময়</string>
     <string name="sunrise_x">সূর্যোদয় %1$s</string>
-    <string name="times_disclaimer">আপনার মসজিদের সময়ের সাথে কয়েক মিনিট এদিক-ওদিক হতে পারে।</string>
     <string name="quiet_window">কতক্ষণ সাইলেন্ট</string>
-    <string name="start_after_adhan">আজানের কতক্ষণ পর</string>
     <string name="at_adhan">আজানের সময়েই</string>
     <string name="stay_quiet_for">সাইলেন্ট থাকবে</string>
     <string name="jumuah_duration">শুক্রবার জুমা</string>
@@ -167,7 +156,6 @@
     <string name="asr_method">আসরের সময়</string>
     <string name="asr_hanafi">হানাফি</string>
     <string name="asr_standard">শাফেয়ি / সাধারণ</string>
-    <string name="calc_footer">বাংলাদেশ, ভারত আর পাকিস্তানে সাধারণত করাচি পদ্ধতি আর হানাফি আসর ব্যবহার হয়। শহর বাছলে এটা নিজেই সেট হয়ে যায়।</string>
     <string name="method_karachi">ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস, করাচি</string>
     <string name="method_mwl">মুসলিম ওয়ার্ল্ড লিগ</string>
     <string name="method_isna">ISNA (উত্তর আমেরিকা)</string>
@@ -237,23 +225,20 @@
 
     <!-- About -->
     <string name="dev_name">শাহ ইমতিয়াজ</string>
-    <string name="dev_role">ভিডিও এডিটর · ইন্ডি অ্যাপ মেকার</string>
-    <string name="dev_bio">নিজের ফোনে যেসব ছোট, কাজের টুল চাই, সেগুলোই বানাই। DND Scheduler ব্যবহার করার জন্য ধন্যবাদ। যেকোনো মতামত জানাতে পারেন।</string>
-    <string name="find_me">যোগাযোগ</string>
     <string name="credits">ফন্ট: Inter (SIL Open Font License)।</string>
 
     <!-- Privacy -->
     <string name="pp_h1">সংক্ষেপে</string>
-    <string name="pp_b1">DND Scheduler আপনার কোনো ব্যক্তিগত তথ্য নেয় না, কোথাও পাঠায় না, বিক্রিও করে না। কোনো অ্যাকাউন্ট নেই, বিজ্ঞাপন নেই, অ্যানালিটিক্স নেই, ইন্টারনেটও লাগে না।</string>
+    <string name="pp_b1">DND Scheduler আপনার কোনো ব্যক্তিগত তথ্য নেয় না, কোথাও পাঠায় না, বিক্রিও করে না। কোনো অ্যাকাউন্ট নেই, বিজ্ঞাপন নেই, অ্যানালিটিক্স নেই। সব হিসাব ফোনের ভেতরেই হয়।</string>
     <string name="pp_h2">যা আপনার ফোনেই থাকে</string>
-    <string name="pp_b2">আপনার শিডিউল, সেটিংস, নামাজের জন্য বাছা শহর আর ফোকাসের হিস্টোরি শুধু আপনার ফোনেই থাকে। অ্যাপ আনইনস্টল করলে সব মুছে যায়।</string>
+    <string name="pp_b2">আপনার শিডিউল, সেটিংস, নামাজের লোকেশন আর ফোকাসের হিস্টোরি শুধু আপনার ফোনেই থাকে। অ্যাপ আনইনস্টল করলে সব মুছে যায়। ব্যাকআপ ফাইল শুধু আপনি চাইলে বানানো হয়, আর যেখানে রাখতে বলবেন সেখানেই যায়।</string>
     <string name="pp_h3">অনুমতিগুলো</string>
-    <string name="pp_b3">ডু নট ডিস্টার্ব-এর অনুমতি দিয়ে অ্যাপ DND চালু-বন্ধ করে। অ্যালার্ম ও রিমাইন্ডার দিয়ে শিডিউল ঠিক সময়ে শুরু হয়। নোটিফিকেশনে কুইক ফোকাসের টাইমার দেখায়। ফোন চালু হলে অ্যাপ আবার শিডিউলগুলো সেট করে নেয়।</string>
+    <string name="pp_b3">ডু নট ডিস্টার্ব-এর অনুমতি দিয়ে অ্যাপ DND চালু-বন্ধ করে, আর কারা কল দিতে পারবে সেটা ঠিক করে। অ্যালার্ম ও রিমাইন্ডার দিয়ে শিডিউল ঠিক সময়ে শুরু হয়। নোটিফিকেশনে টাইমার আর রিমাইন্ডার দেখায়। ফোন চালু হলে অ্যাপ আবার শিডিউলগুলো সেট করে নেয়। "আমার লোকেশন নিন" চাপলে শুধু একবার মোটামুটি লোকেশন নেওয়া হয়, ফোনেই নামাজের সময় হিসাব করতে। "মিটিংয়ের সময় চুপ" চালু করলে তবেই ক্যালেন্ডার পড়া হয়, তাও শুধু ফোনে।</string>
     <string name="pp_h4">ব্যাকআপ</string>
     <string name="pp_b4">অ্যান্ড্রয়েড ব্যাকআপ চালু থাকলে আপনার শিডিউল আপনার নিজের গুগল ব্যাকআপে থাকতে পারে, যেটা শুধু আপনিই ফেরত আনতে পারবেন।</string>
     <string name="pp_h5">যোগাযোগ</string>
     <string name="pp_b5">কোনো প্রশ্ন থাকলে shahemtiaj.com-এ যোগাযোগ করুন।</string>
-    <string name="pp_updated">সর্বশেষ আপডেট: নভেম্বর ২০২৬</string>
+    <string name="pp_updated">সর্বশেষ আপডেট: ডিসেম্বর ২০২৬</string>
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">সাইলেন্ট সময়, নিজে থেকেই</string>

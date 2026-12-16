@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
@@ -272,13 +273,14 @@ fun TodayScreen(
         }
 
         // ---- Quick start ----
-        item(key = "quick-h") { SectionHeader(stringResource(if (status.isQuick) R.string.quick_focus else R.string.quick_start)) }
+        item(key = "quick-h") { SectionHeader(stringResource(if (status.isQuick) R.string.add_time else R.string.quick_start)) }
         item(key = "quick") {
-            Box(Modifier.tutorialTarget(targets, "quick")) {
+            val target = Modifier.tutorialTarget(targets, "quick")
+            Box {
                 if (status.isQuick) {
                     // While Quick Focus runs, the card above has End; here you can add time.
                     val until = status.state?.until
-                    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.padding(horizontal = 16.dp).then(target), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (until != null) {
                             QuickTile(stringResource(R.string.action_plus_15), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND) { extend(15) }
                             QuickTile(stringResource(R.string.action_plus_30), Icons.Rounded.Timer, Modifier.weight(1f), tag = TodayTags.QUICK_EXTEND + "-30") { extend(30) }
@@ -291,6 +293,7 @@ fun TodayScreen(
                     val alarm = remember(status.now.epochSecond / 60) { vm.nextAlarm() }
                     val d = settings.timerDefaults
                     QuickStartSection(
+                        modifier = target,
                         alarm = alarm,
                         timerLabel = if (settings.timer != null) stringResource(R.string.running) else
                             TimeFormat.digits(ctx, ctx.getString(R.string.timer_short, d.workMinutes, d.rounds)),
@@ -467,7 +470,7 @@ private fun HeroCard(
     val fg2 = if (on) Color.White.copy(alpha = 0.78f) else ext.textSecondary
 
     Box(
-        modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).then(modifier).fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(if (on) ext.heroOn else ext.heroOff)
             .then(if (!on && !ext.isDark) Modifier.border(0.7.dp, ext.separator, RoundedCornerShape(28.dp)) else Modifier)
@@ -854,7 +857,7 @@ private fun WhatsNewDialog(onDismiss: () -> Unit) {
         Triple(Icons.Rounded.Bedtime, R.string.wn2_title, R.string.wn2_text),
         Triple(Icons.Rounded.Timer, R.string.wn3_title, R.string.wn3_text),
         Triple(Icons.Rounded.Bolt, R.string.wn4_title, R.string.wn4_text),
-        Triple(Icons.Rounded.Add, R.string.wn5_title, R.string.wn5_text),
+        Triple(Icons.Rounded.Widgets, R.string.wn5_title, R.string.wn5_text),
         Triple(Icons.Rounded.NotificationsOff, R.string.wn6_title, R.string.wn6_text),
     )
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
@@ -863,7 +866,7 @@ private fun WhatsNewDialog(onDismiss: () -> Unit) {
         ) {
             Box(Modifier.fillMaxWidth().background(AppTheme.ext.heroOn).padding(22.dp)) {
                 Column {
-                    Text(TimeFormat.digits(ctx, "3.0"), style = MaterialTheme.typography.labelLarge, color = Brand.Cyan, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.app_name).uppercase(), style = MaterialTheme.typography.labelMedium, color = Brand.Cyan, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.whats_new_title), style = MaterialTheme.typography.headlineSmall, color = Color.White)
                     Text(stringResource(R.string.whats_new_sub), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.78f))
                 }

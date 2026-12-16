@@ -5,6 +5,12 @@ plugins {
 }
 
 android {
+    lint {
+        // Compose style checks that want stringResource() everywhere. Many of these strings are
+        // formatted inside plain lambdas (not composable), and the activity is recreated on
+        // language/config changes, so reading through LocalContext is correct here.
+        disable += setOf("LocalContextGetResourceValueCall", "LocalContextConfigurationRead")
+    }
     namespace = "com.emtiaj.dndscheduler"
     compileSdk {
         version = release(36) {
@@ -37,6 +43,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // A shrunk, release-like build that installs next to the Play version,
+        // signed with the debug key, for trying a version on a real phone.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
         }
     }
     compileOptions {

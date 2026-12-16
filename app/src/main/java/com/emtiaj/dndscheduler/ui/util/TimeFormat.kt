@@ -56,8 +56,25 @@ object TimeFormat {
 
     fun number(context: Context, n: Int): String = digits(context, n.toString())
 
-    /** "9:00 PM - 6:30 AM". A plain hyphen, never a dash. */
-    fun range(context: Context, from: Instant, to: Instant): String = time(context, from) + " - " + time(context, to)
+    /**
+     * "9:00 PM - 6:30 AM". A plain hyphen, never a dash. When both ends share
+     * AM/PM (or the Bangla part of day) it is said once: "5:16 - 5:46 AM",
+     * "ভোর ৫:১৬ - ৫:৪৬".
+     */
+    fun range(context: Context, from: Instant, to: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
+        range(context, from.atZone(zone).toLocalTime(), to.atZone(zone).toLocalTime())
+
+    fun range(context: Context, a: LocalTime, b: LocalTime): String {
+        val fa = time(context, a); val fb = time(context, b)
+        if (DateFormat.is24HourFormat(context)) return "$fa - $fb"
+        val ca = compactTime(context, a); val cb = compactTime(context, b)
+        if (isBangla(context)) {
+            val pa = fa.removeSuffix(ca).trim(); val pb = fb.removeSuffix(cb).trim()
+            return if (pa.isNotEmpty() && pa == pb) "$fa - $cb" else "$fa - $fb"
+        }
+        val sa = fa.removePrefix(ca).trim(); val sb = fb.removePrefix(cb).trim()
+        return if (sa.isNotEmpty() && sa == sb) "$ca - $fb" else "$fa - $fb"
+    }
 
     /** "6 Rajab 1448" / "৬ রজব ১৪৪৮". */
     fun hijri(context: Context, h: com.emtiaj.dndscheduler.engine.HijriDate): String {

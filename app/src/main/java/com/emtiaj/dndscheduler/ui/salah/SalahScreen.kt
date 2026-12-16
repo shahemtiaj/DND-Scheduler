@@ -216,7 +216,7 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
                     PrayerRow(
                         name = FocusEngine.prayerLabel(ctx, p, jumuah),
                         time = TimeFormat.time(ctx, t),
-                        quiet = if (on && cfg.enabled) stringResource(R.string.quiet_range, TimeFormat.range(ctx, start, start.plusSeconds(len * 60L))) else stringResource(R.string.rings_normally),
+                        quiet = if (on && cfg.enabled) stringResource(R.string.quiet_range, TimeFormat.range(ctx, start, start.plusSeconds(len * 60L), zone)) else stringResource(R.string.rings_normally),
                         highlight = isNext,
                         checked = on,
                         tag = "prayer-" + p.name.lowercase(),
@@ -342,7 +342,9 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
 @Composable
 private fun PrayerRow(name: String, time: String, quiet: String, highlight: Boolean, checked: Boolean, tag: String, onToggle: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().heightIn(min = 62.dp)
+            .clickable(role = Role.Switch, onClickLabel = name) { onToggle(!checked) }
+            .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(4.dp).height(34.dp).clip(RoundedCornerShape(2.dp)).background(if (highlight) Emerald else Color.Transparent))
@@ -352,7 +354,7 @@ private fun PrayerRow(name: String, time: String, quiet: String, highlight: Bool
                 Text(name, style = MaterialTheme.typography.titleSmall)
                 if (highlight) { Spacer(Modifier.width(8.dp)); Pill(stringResource(R.string.next_label), Emerald) }
             }
-            Text(quiet, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(quiet, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Text(time, style = MaterialTheme.typography.titleMedium, color = if (checked) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textTertiary)
         Spacer(Modifier.width(12.dp))
@@ -402,7 +404,7 @@ fun NextPrayerCard(cfg: PrayerConfig, info: NextPrayerInfo, now: Instant, compac
                 val sub = when {
                     !cfg.enabled -> ctx.getString(R.string.salah_off_hint)
                     info.quietFrom == null -> ctx.getString(R.string.prayer_rings_x, name)
-                    else -> ctx.getString(R.string.quiet_range, TimeFormat.range(ctx, info.quietFrom, info.quietTo!!))
+                    else -> ctx.getString(R.string.quiet_range, TimeFormat.range(ctx, info.quietFrom, info.quietTo!!, cfg.zone))
                 }
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.78f))
                 if (!compact) {
@@ -479,12 +481,15 @@ fun PlaceDialog(cfg: PrayerConfig, onDismiss: () -> Unit, onSelect: (City) -> Un
         if (granted) locate() else error = ctx.getString(R.string.location_denied)
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = AppTheme.ext.card,
-        title = { Text(stringResource(R.string.choose_place)) },
-        text = {
-            Column {
+    // A plain Dialog, not AlertDialog: AlertDialog measures its content twice (intrinsics),
+    // and a text field inside that can keep the layout busy on some screen sizes.
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Column(
+                Modifier.padding(horizontal = 20.dp, vertical = 24.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                    .background(AppTheme.ext.card).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp),
+            ) {
+                Text(stringResource(R.string.choose_place), style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(16.dp))
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Brand.Azure.copy(alpha = 0.10f))
                         .clickable(role = Role.Button) {
@@ -525,10 +530,11 @@ fun PlaceDialog(cfg: PrayerConfig, onDismiss: () -> Unit, onSelect: (City) -> Un
                         }
                     }
                 }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
+    }
 }
 
 /** A friendly nudge on the home screen when Salah Silence is off. */

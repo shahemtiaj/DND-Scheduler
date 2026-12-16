@@ -30,15 +30,18 @@ object WorldCities {
         cache ?: load(context).also { cache = it }
     }
 
-    private fun load(context: Context): List<City> =
-        context.assets.open("world_cities.tsv").bufferedReader().useLines { lines ->
+    private fun load(context: Context): List<City> {
+        val used = HashSet<String>()
+        return context.assets.open("world_cities.tsv").bufferedReader().useLines { lines ->
             lines.mapNotNull { line ->
                 val p = line.split('\t')
                 if (p.size < 6) return@mapNotNull null
                 val name = p[0]
                 val region = p[1]
+                var id = City.CUSTOM_PREFIX + slug("$name-${p[2]}-$region")
+                if (!used.add(id)) { var n = 2; while (!used.add("$id-$n")) n++; id = "$id-$n" }
                 City(
-                    id = City.CUSTOM_PREFIX + slug("$name-${p[2]}-$region"),
+                    id = id,
                     name = name, nameBn = "", country = p[2],
                     lat = p[3].toDoubleOrNull() ?: return@mapNotNull null,
                     lng = p[4].toDoubleOrNull() ?: return@mapNotNull null,
@@ -46,8 +49,16 @@ object WorldCities {
                 ).also { regions[it.id] = region }
             }.toList()
         }
+    }
 
     private val regions = HashMap<String, String>()
+
+    private val ALIASES = mapOf(
+        "mecca" to "makkah", "makka" to "makkah", "madinah" to "medina", "madina" to "medina",
+        "al quds" to "jerusalem", "bombay" to "mumbai", "calcutta" to "kolkata", "dacca" to "dhaka",
+        "chattogram" to "chittagong", "yangon" to "rangoon", "kiev" to "kyiv", "constantinople" to "istanbul",
+        "peking" to "beijing", "new york" to "new york", "nyc" to "new york",
+    )
 
     /** Province or state, for telling same-named cities apart. */
     fun region(city: City): String = regions[city.id].orEmpty()
@@ -57,8 +68,10 @@ object WorldCities {
      * Matches the start of a word, ignoring accents and case.
      */
     fun search(context: Context, query: String, limit: Int = 40): List<City> {
-        val q = fold(query.trim())
-        if (q.isEmpty()) return Cities.all
+        val raw = fold(query.trim())
+        if (raw.isEmpty()) return Cities.all
+        // Common other spellings of the same city.
+        val q = ALIASES.entries.firstOrNull { (k, _) -> k.startsWith(raw) && raw.length >= 3 }?.value ?: raw
         val local = Cities.all.filter { fold(it.name).contains(q) || it.nameBn.contains(query.trim()) }
         val seen = local.map { fold(it.name) to it.country }.toMutableSet()
         val world = all(context).asSequence()

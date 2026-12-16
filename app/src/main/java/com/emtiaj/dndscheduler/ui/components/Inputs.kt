@@ -79,22 +79,28 @@ private fun StepButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit)
 
 @Composable
 fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AppTheme.ext.groupedBackground)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Rounded.Search, null, tint = AppTheme.ext.textTertiary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(placeholder, color = AppTheme.ext.textTertiary, style = MaterialTheme.typography.bodyLarge)
-            BasicTextField(
-                value, onValueChange, singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth().testTag("search-field"),
-            )
-        }
-    }
+    // Placeholder and icon live in the decoration box: a Row with a weighted text field
+    // inside a dialog can keep re-measuring forever on some screen sizes.
+    BasicTextField(
+        value, onValueChange, singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        modifier = modifier.fillMaxWidth().testTag("search-field"),
+        decorationBox = { inner ->
+            Row(
+                Modifier.clip(RoundedCornerShape(12.dp)).background(AppTheme.ext.groupedBackground)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Search, null, tint = AppTheme.ext.textTertiary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Box {
+                    if (value.isEmpty()) Text(placeholder, color = AppTheme.ext.textTertiary, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                    inner()
+                }
+            }
+        },
+    )
 }
 
 /** Small rounded label, used for "On", "Now", "Auto". */

@@ -16,10 +16,10 @@
 
 <p align="center">
   <img src="docs/screenshots/v3/01_home.png" width="19%">
-  <img src="docs/screenshots/v3/02_quick_focus.png" width="19%">
-  <img src="docs/screenshots/v3/03_schedule_menu.png" width="19%">
-  <img src="docs/screenshots/v3/05_dark.png" width="19%">
-  <img src="docs/screenshots/v3/06_bangla.png" width="19%">
+  <img src="docs/screenshots/v3/02_salah.png" width="19%">
+  <img src="docs/screenshots/v3/03_ramadan.png" width="19%">
+  <img src="docs/screenshots/v3/04_automations.png" width="19%">
+  <img src="docs/screenshots/v3/05_about.png" width="19%">
 </p>
 
 <p align="center">
@@ -30,16 +30,25 @@
 
 ## What's new in 3.0
 
-Version 3 is about making every button do what it says. See [CHANGELOG.md](CHANGELOG.md) for the full list.
+The biggest update yet. Full list in [CHANGELOG.md](CHANGELOG.md).
 
-- **Buttons that work every time.** In 2.0, Quick Focus, End and the master switch sometimes did nothing, because background actions read old settings. Fixed at the root, with tests that tap every button on the home screen.
-- **Shows the phone's real state.** If Do Not Disturb was turned on from Quick Settings or another app, the home screen says so and offers to turn it off. Quick Focus can take over from it.
-- **Clear feedback** after every action, with Undo where it makes sense.
-- **A visible ⋯ menu** on each schedule for Edit, Skip next, Duplicate and Delete.
-- **"Coming up"** list for the next 24 hours, and +15 / +30 / +1 h buttons while Quick Focus is running.
-- **4 new widgets** (7 in total): Next prayer, Week schedule, One-tap DND (1×1) and Focus stats.
-- **Salah Silence** now covers all 64 district towns of Bangladesh (80 cities in total) and shows times in the city's own time zone.
-- The Haptics switch now works, and the time wheels no longer jump back to an old value.
+**Salah, anywhere**
+- A new Salah tab with a live "next prayer" ring and today's five times.
+- Search about 7,000 cities worldwide (offline) or use the phone's location once.
+- Bangladesh follows the **Islamic Foundation** timetable (18° Fajr and Isha, Hanafi Asr, 3 minutes of caution on Fajr, Dhuhr and Maghrib). Other countries get their own method automatically: Umm al-Qura, Diyanet, JAKIM, MUIS, Kemenag, ISNA, MWL and more.
+- Quiet from adhan for 30 minutes by default, with a heads-up 5 minutes before and "Skip this one".
+- Ramadan mode: Sehri and Iftar countdown, extra quiet for Taraweeh. Hijri date everywhere.
+
+**Focus and automations**
+- Focus timer (25/5 × 4, adjustable).
+- Sleep when charging at night, quiet during calendar meetings, bedtime wind-down nudge.
+- Vacation pause that can keep Salah Silence running.
+- Important calls: choose who still gets through in Priority only.
+
+**Everyday**
+- New home screen with Quick start, live status chips and a Salah card.
+- A short, skippable tour for new users. Google Play in-app updates and a "What's new" sheet.
+- Backup and restore. 7 home screen widgets. Every home screen button fixed and covered by tests.
 
 ## What was new in 2.0
 
@@ -74,6 +83,7 @@ app/src/main/java/com/emtiaj/dndscheduler/
 4. Screenshots: `./gradlew testDebugUnitTest --tests '*ScreenshotTest*' -Proborazzi.record=true`
 5. Widget renders: `./gradlew testDebugUnitTest --tests '*WidgetRenderTest*' -Proborazzi.record=true` (written to `app/build/outputs/widgets`)
 6. Release bundle: `./gradlew bundleRelease`, then sign it in Android Studio (Build → Generate Signed Bundle)
+7. Test build that installs next to the Play version: `./gradlew assemblePreview` (package `com.emtiaj.dndscheduler.preview`, debug-signed)
 
 Release builds must be signed with the original upload key. The keystore is not part of this repository.
 

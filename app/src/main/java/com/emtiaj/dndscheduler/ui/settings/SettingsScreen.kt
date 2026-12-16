@@ -5,6 +5,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -328,7 +331,7 @@ fun SettingsScreen(
                 RowDivider()
                 ListRow(title = stringResource(R.string.privacy_policy), leading = { IconTile(Icons.Rounded.PrivacyTip, Slate) }, chevron = true, onClick = onOpenPrivacy)
                 RowDivider()
-                ListRow(title = stringResource(R.string.about_developer), leading = { IconTile(Icons.Rounded.Person, Indigo) }, chevron = true, onClick = onOpenAbout)
+                ListRow(title = stringResource(R.string.about_developer), leading = { IconTile(Icons.Rounded.Person, Indigo) }, chevron = true, onClick = onOpenAbout, modifier = Modifier.testTag("open-about"))
             }
             Spacer(Modifier.height(20.dp))
             Text(
@@ -375,10 +378,11 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onDismiss:
         containerColor = AppTheme.ext.card,
         title = { Text(title) },
         text = {
-            Column {
+            // Scrolls, so long lists (18 calculation methods) still fit on small phones.
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 options.forEachIndexed { i, o ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onSelect(i) }.padding(vertical = 6.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onSelect(i) }.padding(vertical = 6.dp).testTag("choice-$i"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = i == selected, onClick = { onSelect(i) })

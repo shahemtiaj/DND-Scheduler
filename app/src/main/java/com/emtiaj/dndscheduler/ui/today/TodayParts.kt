@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +92,7 @@ fun greetingRes(t: LocalTime): Int = when (t.hour) {
  */
 @Composable
 fun QuickStartSection(
+    modifier: Modifier = Modifier,
     alarm: Long?,
     timerLabel: String,
     onMinutes: (Int?) -> Unit,
@@ -101,7 +102,7 @@ fun QuickStartSection(
     onVacation: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    Column(Modifier.padding(horizontal = 16.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).then(modifier)) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(AppTheme.ext.card).padding(vertical = 14.dp),
         ) {
@@ -130,7 +131,7 @@ fun QuickStartSection(
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ActionTile(Icons.Rounded.Timer, stringResource(R.string.focus_timer), timerLabel, Color(0xFFE08A00), Modifier.weight(1f), TodayTags.TIMER, onTimer)
+            ActionTile(Icons.Rounded.Timer, stringResource(R.string.focus_timer_short), timerLabel, Color(0xFFE08A00), Modifier.weight(1f), TodayTags.TIMER, onTimer)
             ActionTile(
                 Icons.Rounded.Alarm, stringResource(R.string.until_alarm_title),
                 alarm?.let { TimeFormat.time(ctx, Instant.ofEpochMilli(it)) } ?: stringResource(R.string.no_alarm_short),
@@ -287,34 +288,38 @@ fun VacationDialog(current: Long, keepPrayer: Boolean, onDismiss: () -> Unit, on
         },
     )
     var keep by remember { mutableStateOf(keepPrayer) }
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                val picked = state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: return@TextButton
-                // Paused through the whole of the last day; schedules return the next morning.
-                onSet(picked.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(), keep)
-            }, modifier = Modifier.testTag("vacation-confirm")) { Text(stringResource(R.string.pause_schedules)) }
-        },
-        dismissButton = {
-            Row {
+    // Own dialog rather than DatePickerDialog, so the "keep Salah" switch sits cleanly under the calendar.
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 24.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                .background(AppTheme.ext.card)
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(top = 20.dp, bottom = 8.dp),
+        ) {
+            Text(stringResource(R.string.vacation_until), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(stringResource(R.string.vacation_off_sub), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+            DatePicker(
+                state = state, title = null, headline = null, showModeToggle = false,
+                colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = AppTheme.ext.card),
+            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.keep_salah), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.keep_salah_sub), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                }
+                AppSwitch(keep, { keep = it })
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
                 if (current > 0) TextButton(onClick = { onSet(0, keep) }) { Text(stringResource(R.string.resume_now)) }
+                Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = {
+                    val picked = state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: return@TextButton
+                    // Paused through the whole of the last day; schedules return the next morning.
+                    onSet(picked.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(), keep)
+                }, modifier = Modifier.testTag("vacation-confirm")) { Text(stringResource(R.string.pause_schedules)) }
             }
-        },
-    ) {
-        DatePicker(
-            state = state,
-            title = { Text(stringResource(R.string.vacation_until), modifier = Modifier.padding(start = 24.dp, top = 16.dp), style = MaterialTheme.typography.labelLarge) },
-            headline = null,
-            showModeToggle = false,
-        )
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.keep_salah), style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.keep_salah_sub), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
-            }
-            AppSwitch(keep, { keep = it })
         }
     }
 }

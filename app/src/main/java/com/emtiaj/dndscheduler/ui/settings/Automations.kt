@@ -244,7 +244,7 @@ fun ImportantCallsScreen(vm: MainViewModel, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val nm = remember { ctx.getSystemService(NotificationManager::class.java) }
     val hasAccess = DndController(ctx).hasAccess
-    var policy by remember { mutableStateOf(runCatching { nm.notificationPolicy }.getOrNull()) }
+    var policy by remember { mutableStateOf(runCatching { nm.notificationPolicy }.getOrNull() ?: if (hasAccess) NotificationManager.Policy(0, 0, 0) else null) }
 
     fun apply(categories: Int, calls: Int = policy?.priorityCallSenders ?: 0, messages: Int = policy?.priorityMessageSenders ?: 0) {
         val old = policy ?: return

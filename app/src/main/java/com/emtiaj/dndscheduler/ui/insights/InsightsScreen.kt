@@ -18,6 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
@@ -124,7 +127,10 @@ fun InsightsScreen(vm: MainViewModel, padding: PaddingValues) {
                     Triple(DndUsage.KIND_SCHEDULE, R.string.src_schedules, Icons.Rounded.Schedule),
                     Triple(DndUsage.KIND_QUICK, R.string.quick_focus, Icons.Rounded.Timer),
                     Triple(DndUsage.KIND_PRAYER, R.string.salah_silence, Icons.Rounded.Mosque),
-                )
+                    Triple(DndUsage.KIND_TIMER, R.string.focus_timer, Icons.Rounded.HourglassBottom),
+                    Triple(DndUsage.KIND_CALENDAR, R.string.meetings, Icons.Rounded.Event),
+                    Triple(DndUsage.KIND_CHARGING, R.string.charging_sleep, Icons.Rounded.Bolt),
+                ).filterIndexed { i, (kind, _, _) -> i < 3 || (bySource[kind] ?: 0) > 0 } // newer sources show once used
                 val total = bySource.values.sum().coerceAtLeast(1)
                 rows.forEachIndexed { i, (kind, label, icon) ->
                     if (i > 0) RowDivider(16.dp)

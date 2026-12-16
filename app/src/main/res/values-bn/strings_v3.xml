@@ -11,7 +11,6 @@
     <string name="allow_access">অনুমতি দিন</string>
     <string name="needs_access_hero">ঠিক সময়ে ফোন সাইলেন্ট করতে এটা লাগবে।</string>
     <string name="starts_at_x">%1$s-এ শুরু</string>
-    <string name="ends_in_x">আর %1$s বাকি</string>
 
     <string name="access_dialog_text">অনুমতি না দিলে অ্যান্ড্রয়েড অ্যাপটাকে DND চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>
 

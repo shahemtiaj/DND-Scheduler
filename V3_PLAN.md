@@ -68,3 +68,15 @@ Plus picker preview images for every widget.
 - `testDebugUnitTest`: all green (FocusActions 12, TodayButtons 16, WidgetLogic 6, FocusPlanner 11, Migration 2, PrayerTimes 3).
 - `bundleRelease` with R8: builds. Unsigned AAB, sign in Android Studio.
 - Lint: 39 compose-lint "LocalContext resource" notices, the same pattern as v2; no functional issues.
+
+## 7. Round two (Dec 16): features
+Asked for after testing the first v3 build: "not a big enough update".
+- Salah tab; worldwide cities (offline, ~7,000) and "use my location"; method by country with Islamic Foundation Bangladesh for BD; quiet from adhan for 30 min by default (v2 users on old defaults migrated); heads-up 5 min before.
+- Ramadan mode (Sehri/Iftar, Taraweeh), Hijri date with adjustment.
+- Focus timer, sleep when charging (WorkManager charging constraint), quiet during meetings (calendar, content-URI trigger), bedtime wind-down, vacation pause.
+- Important calls (sets the system DND policy directly), backup and restore.
+- New home screen, skippable spotlight tour, Play in-app updates (flexible), new What's new, new About the developer, privacy policy updated.
+- No dash characters anywhere in app text.
+- Found and fixed while testing: the place search dialog could keep re-measuring forever on some screen sizes (AlertDialog + text field), the method list didn't scroll (18 entries), prayer rows only toggled on the switch itself.
+- Tests: 85 run (V3FeaturesTest, SalahScreenTest, SettingsFeaturesTest added), all green. Lint: 0 errors.
+- New `preview` build type: release-like, debug-signed, installs next to the Play version.
