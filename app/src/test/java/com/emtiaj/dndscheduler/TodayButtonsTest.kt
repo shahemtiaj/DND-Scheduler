@@ -95,7 +95,15 @@ class TodayButtonsTest {
 
     /** Real touch tap (goes through hit testing, like a finger). */
     private fun tap(tag: String) {
-        if (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && !tag.startsWith(TodayTags.QUICK_EXTEND)) {
+        val inSheet = (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && !tag.startsWith(TodayTags.QUICK_EXTEND) &&
+            tag != TodayTags.QUICK_START && tag != TodayTags.QUICK_MORE) || tag == TodayTags.TIMER || tag == TodayTags.VACATION
+        if (inSheet && !exists("quick-row")) {
+            // 4.0: every way to go quiet lives in a sheet behind "More".
+            waitFor("quick card shown") { exists(TodayTags.QUICK_MORE) }
+            compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag(TodayTags.QUICK_MORE)); compose.waitForIdle()
+            compose.onNodeWithTag(TodayTags.QUICK_MORE, useUnmergedTree = true).performClick(); compose.waitForIdle()
+        }
+        if (inSheet && tag.startsWith(TodayTags.QUICK_PREFIX)) {
             waitFor("quick tiles shown") { exists("quick-row") }
             if (!exists(tag) && tag != TodayTags.QUICK_PREFIX + "alarm") {
                 // tiles further right in the side-scrolling row aren't composed until scrolled to
@@ -307,10 +315,10 @@ class TodayButtonsTest {
     @Test fun prayer_card_opens_salah_tab() {
         prefs.setPrayer(PrayerConfig(enabled = true))
         launch()
-        scrollTo("next-prayer-card")
-        press("next-prayer-card")
+        scrollTo("coming-prayer")
+        press("coming-prayer")
         compose.waitForIdle(); Thread.sleep(600); compose.waitForIdle()
-        seeText(ctx.getString(R.string.calc_method))
+        waitFor("salah tab") { exists("salah-part") }
     }
 
     @Test fun focus_timer_starts_and_stops() {
@@ -361,7 +369,7 @@ class TodayButtonsTest {
     @Test fun whats_new_shows_once_for_updating_users() {
         prefs.setSeenVersion(0)
         launch()
-        seeText("What's new in 3.0")
+        seeText("What’s new in 4.0")
         compose.onNodeWithTag("whats-new-ok").performClick()
         waitFor("seen saved") { prefs.current.seenVersion == MainViewModel.WHATS_NEW_VERSION }
     }

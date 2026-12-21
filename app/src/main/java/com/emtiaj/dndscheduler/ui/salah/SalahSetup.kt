@@ -572,20 +572,28 @@ fun rememberMosqueImporter(vm: MainViewModel): MosqueImporter {
     val dialogs: @Composable () -> Unit = {
         if (pasting) {
             var text by remember { mutableStateOf("") }
-            AlertDialog(
-                onDismissRequest = { pasting = false },
-                containerColor = AppTheme.ext.card,
-                title = { Text(stringResource(R.string.share_paste)) },
-                text = {
-                    Column {
-                        Text(stringResource(R.string.share_paste_hint), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 96.dp).testTag("mosque-paste-field"), placeholder = { Text("DNDS1;…") })
+            // A plain Dialog: AlertDialog measures its content twice, and a text field inside
+            // that can keep the layout busy forever on some screen sizes.
+            Dialog(onDismissRequest = { pasting = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                Column(
+                    Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                        .background(AppTheme.ext.card).padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 10.dp),
+                ) {
+                    Text(stringResource(R.string.share_paste), style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.share_paste_hint), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        text, { text = it },
+                        Modifier.fillMaxWidth().height(120.dp).testTag("mosque-paste-field"),
+                        placeholder = { Text("DNDS1;…") },
+                    )
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { pasting = false }) { Text(stringResource(R.string.cancel)) }
+                        TextButton(onClick = { pasting = false; found(text) }, modifier = Modifier.testTag("mosque-paste-check")) { Text(stringResource(R.string.share_check)) }
                     }
-                },
-                confirmButton = { TextButton(onClick = { pasting = false; found(text) }) { Text(stringResource(R.string.share_check)) } },
-                dismissButton = { TextButton(onClick = { pasting = false }) { Text(stringResource(R.string.cancel)) } },
-            )
+                }
+            }
         }
         shared?.let { s ->
             val cfg = settings.prayer

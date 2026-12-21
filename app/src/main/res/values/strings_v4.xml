@@ -28,7 +28,7 @@
     <string name="rel_setup_footer_ok">All set. Your phone lets the app change Do Not Disturb right on time.</string>
     <string name="rel_timing">Timing</string>
     <string name="rel_precise">Alarm-clock timing</string>
-    <string name="rel_precise_sub">Most exact: the phone wakes up for every start and end. Some phones show an alarm icon and the next change as your next alarm.</string>
+    <string name="rel_precise_sub">The most exact: the phone wakes up for every start and end</string>
     <string name="rel_modes">DND modes in phone settings</string>
     <string name="rel_modes_sub">The app has its own modes (Salah time, Sleep, Focus time). You can see them there and choose what gets through.</string>
     <string name="rel_log">Log</string>
@@ -221,4 +221,5 @@
     <string name="wnv4_6_text">Pick who gets through while the app keeps you quiet, without touching your phone’s own settings.</string>
     <string name="wnv4_7_title">Bangla that looks the same everywhere</string>
     <string name="wnv4_7_text">The Kalpurush font now comes with the app, so every phone shows the same letters.</string>
+    <string name="rel_precise_footer">Some phones then show an alarm icon, and the next change appears as your next alarm on the lock screen. Turn this off if that bothers you; the app then uses ordinary exact alarms, which can be a little late in deep sleep.</string>
 </resources>

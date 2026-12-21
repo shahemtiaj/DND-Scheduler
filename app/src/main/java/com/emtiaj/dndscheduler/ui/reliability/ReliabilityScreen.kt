@@ -150,6 +150,7 @@ fun ReliabilityScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Un
                     )
                 }
             }
+            SectionFooter(stringResource(R.string.rel_precise_footer))
         }
 
         item(key = "log") {

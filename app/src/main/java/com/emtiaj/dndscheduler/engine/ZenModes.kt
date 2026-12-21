@@ -64,6 +64,11 @@ interface ZenApi {
     fun currentFilter(): Int
     /** Every mode this app has made, so strays can be switched off. */
     fun allRules(): Map<String, RuleKey>
+    /**
+     * Removes the app's other modes: on Android 15+, 3.0's classic switch left an
+     * automatic "DND Scheduler" mode in the phone's list. Returns how many went.
+     */
+    fun removeLeftovers(): Int = 0
 }
 
 object ZenModes {
@@ -182,6 +187,15 @@ class PlatformZenApi(private val context: Context) : ZenApi {
             Log.w(TAG, "Can't switch mode ${key.encode()}", e)
             false
         }
+    }
+
+    override fun removeLeftovers(): Int {
+        if (Build.VERSION.SDK_INT < 29) return 0
+        return try {
+            val stale = nm.automaticZenRules.filter { (_, r) -> keyOf(r.conditionId) == null }.keys
+            stale.forEach { nm.removeAutomaticZenRule(it) }
+            stale.size
+        } catch (e: Exception) { Log.w(TAG, "Can't tidy old modes", e); 0 }
     }
 
     override fun isEnabled(id: String): Boolean = try {

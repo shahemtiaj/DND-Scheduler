@@ -690,9 +690,11 @@ private fun ComingUp(items: List<QuietWindow>, now: Instant, masterEnabled: Bool
         items.forEachIndexed { i, w ->
             if (i > 0) RowDivider(60.dp)
             val active = now in w
+            val firstPrayer = w.source == QuietSource.PRAYER && items.indexOfFirst { it.source == QuietSource.PRAYER } == i
             Row(
                 Modifier.fillMaxWidth()
                     .then(if (w.source == QuietSource.PRAYER) Modifier.clickable(role = Role.Button, onClick = onOpenPrayer) else Modifier)
+                    .then(if (firstPrayer) Modifier.testTag("coming-prayer") else Modifier)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

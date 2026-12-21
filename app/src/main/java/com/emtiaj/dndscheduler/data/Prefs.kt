@@ -477,6 +477,10 @@ class Prefs private constructor(context: Context) {
     var extensions: String
         get() = sp.getString(K_EXTENSIONS, "") ?: ""
         set(v) = sp.edit(commit = true) { putString(K_EXTENSIONS, v) }
+    /** App version that last removed leftover DND modes. */
+    var leftoversCleanedOn: Int
+        get() = sp.getInt(K_LEFTOVERS, 0)
+        set(v) = sp.edit(commit = true) { putInt(K_LEFTOVERS, v) }
     /** When "Finish phone setup" on the home screen was put off (epoch ms). */
     var setupNudgeDismissed: Long
         get() = sp.getLong(K_SETUP_NUDGE, 0)
@@ -589,6 +593,7 @@ class Prefs private constructor(context: Context) {
         private const val K_EXTENSIONS = "v4_extensions"
         private const val K_WEEKLY_DAY = "v4_weekly_day"
         private const val K_SETUP_NUDGE = "v4_setup_nudge"
+        private const val K_LEFTOVERS = "v4_leftovers_cleaned"
         private const val K_SS_SUMMER = "v4_season_summer"
         private const val K_SS_RAMADAN = "v4_season_ramadan"
         private const val K_SS_SUMMER_START = "v4_season_summer_start"
@@ -601,7 +606,7 @@ class Prefs private constructor(context: Context) {
             K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
             K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
             K_ACTIVE_RULE, K_NEXT_CHANGE, K_MODES_BROKEN, K_MODE_DISABLED, K_EXTERNAL_NOTE, K_VERIFY_AT,
-            K_EXTENSIONS, K_WEEKLY_DAY, K_SETUP_NUDGE, K_AUTOSTART_DONE, K_RECENTS_DONE,
+            K_EXTENSIONS, K_WEEKLY_DAY, K_SETUP_NUDGE, K_LEFTOVERS, K_AUTOSTART_DONE, K_RECENTS_DONE,
         )
 
         @Volatile private var instance: Prefs? = null

@@ -179,6 +179,12 @@ object FocusEngine {
             if (dnd.currentFilter != NotificationManager.INTERRUPTION_FILTER_ALL) dnd.turnOff()
             prefs.managedFilter = 0
         }
+        // Once per version: tidy the leftover mode 3.0's classic switch created on Android 15+.
+        val version = ZenModes.appVersion(run.app)
+        if (prefs.leftoversCleanedOn != version) {
+            api.removeLeftovers()
+            prefs.leftoversCleanedOn = version
+        }
         val target = desired?.let { RuleKey(it.primary.group(), it.mode) }
 
         if (target == null) {

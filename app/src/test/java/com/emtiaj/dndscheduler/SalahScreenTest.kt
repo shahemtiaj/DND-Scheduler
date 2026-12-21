@@ -60,6 +60,15 @@ class SalahScreenTest {
         compose.onNodeWithTag("tab-1").performClick(); compose.waitForIdle()
     }
 
+    /** Opens the Setup part of the Salah tab. */
+    private fun setup(more: Boolean = false) {
+        compose.onNodeWithText("Setup").performClick(); compose.waitForIdle()
+        if (more) {
+            compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-more"))
+            compose.onNodeWithTag("salah-more").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        }
+    }
+
     private fun waitFor(what: String, cond: () -> Boolean) {
         try { compose.waitUntil(8_000) { cond() } } catch (e: Throwable) { throw AssertionError("Timed out waiting for: $what", e) }
     }
@@ -76,6 +85,7 @@ class SalahScreenTest {
     @Test fun switch_to_jamaat_and_set_a_fixed_time() {
         prefs.setPrayer(PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN))
         open()
+        setup()
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-timing"))
         compose.onNodeWithText("At jamaat").performClick()
         waitFor("jamaat") { prefs.current.prayer.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT }
@@ -101,6 +111,7 @@ class SalahScreenTest {
 
     @Test fun pick_a_manual_method_then_back_to_auto() {
         open()
+        setup(more = true)
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-method"))
         compose.onNodeWithTag("salah-method").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
         compose.onNodeWithTag("choice-${CalcMethod.MWL.ordinal + 1}").performScrollTo().performClick()
@@ -116,34 +127,81 @@ class SalahScreenTest {
     @Test fun asr_shows_hanafi_for_bangladesh_and_can_be_changed() {
         prefs.setPrayer(PrayerConfig(enabled = true))
         open()
+        setup(more = true)
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-asr"))
-        compose.onNodeWithText("Shafi’i / Standard").performClick()
+        compose.onNodeWithText("Shafi’i / Standard").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         waitFor("shafii") { prefs.current.prayer.effectiveAsr == com.emtiaj.dndscheduler.engine.AsrMethod.STANDARD }
-        compose.onNodeWithText("Hanafi").performClick()
+        compose.onNodeWithText("Hanafi").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         waitFor("back to hanafi, automatic again") { prefs.current.prayer.effectiveAsr == com.emtiaj.dndscheduler.engine.AsrMethod.HANAFI && prefs.current.prayer.asrAuto }
     }
 
-    @Test fun turning_on_salah_silence_asks_for_the_mosque_times() {
+    /** 4.0: turning Salah Silence on the first time opens the three-step guided setup. */
+    @Test fun turning_on_salah_silence_opens_the_guided_setup() {
         prefs.salahTipShown = false
         prefs.setPrayer(PrayerConfig(enabled = false, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN))
         open()
         compose.onNodeWithTag("salah-master").performClick()
-        waitFor("tip shown") { compose.onAllNodes(hasTestTag("salah-tip")).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("salah-tip-set").performClick()
-        waitFor("jamaat mode") { prefs.current.prayer.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT && prefs.current.prayer.enabled }
+        waitFor("guided setup shown") { compose.onAllNodes(hasTestTag("salah-wizard-dialog")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("wizard-next").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("At jamaat").performClick()
+        waitFor("jamaat") { prefs.current.prayer.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT }
+        compose.onNodeWithTag("wizard-jamaat-isha").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("jamaat-save").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("wizard-next").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("wizard-next").performClick()
+        waitFor("done and on") { prefs.current.prayer.enabled && compose.onAllNodes(hasTestTag("salah-wizard-dialog")).fetchSemanticsNodes().isEmpty() }
         assertTrue(prefs.salahTipShown)
+        assertTrue(prefs.current.prayer.jamaat.containsKey(Prayer.ISHA))
     }
 
-    @Test fun later_keeps_it_on_and_asks_again_next_time() {
+    @Test fun closing_the_guided_setup_keeps_salah_silence_on() {
         prefs.salahTipShown = false
         prefs.setPrayer(PrayerConfig(enabled = false))
         open()
         compose.onNodeWithTag("salah-master").performClick()
-        waitFor("tip shown") { compose.onAllNodes(hasTestTag("salah-tip")).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("salah-tip-later").performClick()
-        waitFor("tip closed") { compose.onAllNodes(hasTestTag("salah-tip")).fetchSemanticsNodes().isEmpty() }
+        waitFor("guided setup shown") { compose.onAllNodes(hasTestTag("salah-wizard-dialog")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("wizard-close").performClick()
+        waitFor("closed") { compose.onAllNodes(hasTestTag("salah-wizard-dialog")).fetchSemanticsNodes().isEmpty() }
         assertTrue(prefs.current.prayer.enabled)
-        assertTrue(!prefs.salahTipShown)
+    }
+
+    @Test fun guided_setup_can_be_opened_again_from_setup() {
+        prefs.setPrayer(PrayerConfig(enabled = true))
+        open()
+        setup()
+        compose.onNodeWithTag("salah-wizard").performClick()
+        waitFor("guided setup shown") { compose.onAllNodes(hasTestTag("salah-wizard-dialog")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun summer_timetable_turns_on_with_bangladesh_times() {
+        prefs.setPrayer(PrayerConfig(enabled = true, timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT))
+        open()
+        setup()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-timetables"))
+        compose.onNodeWithTag("salah-timetables").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        compose.onNodeWithTag("timetable-summer").performClick()
+        waitFor("summer saved") { prefs.current.prayer.seasons.summer == com.emtiaj.dndscheduler.engine.SeasonSet.BANGLADESH_SUMMER }
+    }
+
+    @Test fun pasting_a_mosque_code_uses_its_times() {
+        prefs.setPrayer(PrayerConfig(enabled = true, cityId = "sylhet", timing = com.emtiaj.dndscheduler.engine.PrayerTiming.ADHAN))
+        val code = com.emtiaj.dndscheduler.engine.MosqueCode.encode(
+            PrayerConfig(cityId = "dhaka", jamaat = com.emtiaj.dndscheduler.engine.JamaatRule.BANGLADESH + (Prayer.ISHA to com.emtiaj.dndscheduler.engine.JamaatRule(true, 20 * 60)))
+        )
+        open()
+        setup()
+        compose.onNodeWithText("At jamaat").performClick()
+        waitFor("jamaat") { prefs.current.prayer.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-share"))
+        compose.onNodeWithTag("salah-share").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("mosque-paste"))
+        compose.onNodeWithTag("mosque-paste").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        compose.onNodeWithTag("mosque-paste-field").performTextInput("From the imam: $code")
+        compose.onNodeWithTag("mosque-paste-check").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("mosque-use").performClick()
+        waitFor("times used, place too") {
+            prefs.current.prayer.jamaat[Prayer.ISHA] == com.emtiaj.dndscheduler.engine.JamaatRule(true, 20 * 60) && prefs.current.prayer.cityId == "dhaka"
+        }
     }
 }
 
