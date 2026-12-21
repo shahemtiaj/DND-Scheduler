@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own DND modes, shown by name in the phone's settings -->
+    <string name="zen_rule_prayer">Salah time</string>
+    <string name="zen_rule_sleep">Sleep</string>
+    <string name="zen_rule_focus">Focus time</string>
+    <string name="zen_rule_suffix">%1$s · %2$s</string>
+    <string name="zen_trigger_prayer">At your prayer times</string>
+    <string name="zen_trigger_sleep">On your sleep schedule</string>
+    <string name="zen_trigger_focus">On your schedules and Quick Focus</string>
+
+    <!-- Reliability log -->
+    <string name="log_started">Turned on</string>
+    <string name="log_ended">Turned off</string>
+    <string name="log_fixed">Fixed on the one-minute check</string>
+    <string name="log_turned_off_by_you">You turned it off, so this one was skipped</string>
+    <string name="log_already_on">DND was already on from somewhere else</string>
+    <string name="log_no_access">Couldn’t change: no Do Not Disturb access</string>
+    <string name="log_mode_disabled">Couldn’t change: the mode is off in phone settings</string>
+    <string name="log_fallback">Phone ignored the DND mode, used the classic switch</string>
+    <string name="log_failed">The phone refused the change</string>
+    <string name="log_extended">Extended</string>
+</resources>

@@ -67,7 +67,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val usage: StateFlow<List<DndUsage>> =
         combine(db.usageDao().observeSince(System.currentTimeMillis() - 35L * 86_400_000), tick) { list, _ ->
             val now = System.currentTimeMillis()
-            if (prefs.managedFilter != 0 && prefs.sessionStart in 1 until now) {
+            if (prefs.sessionActive && prefs.sessionStart in 1 until now) {
                 list + DndUsage(startTimeMillis = prefs.sessionStart, endTimeMillis = now, durationMillis = now - prefs.sessionStart,
                     label = prefs.sessionLabel, kind = prefs.sessionKind)
             } else list

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zen_rule_prayer">নামাজের সময়</string>
+    <string name="zen_rule_sleep">ঘুম</string>
+    <string name="zen_rule_focus">ফোকাসের সময়</string>
+    <string name="zen_rule_suffix">%1$s · %2$s</string>
+    <string name="zen_trigger_prayer">আপনার নামাজের সময়গুলোতে</string>
+    <string name="zen_trigger_sleep">আপনার ঘুমের শিডিউলে</string>
+    <string name="zen_trigger_focus">আপনার শিডিউল আর কুইক ফোকাসে</string>
+
+    <string name="log_started">চালু হয়েছে</string>
+    <string name="log_ended">বন্ধ হয়েছে</string>
+    <string name="log_fixed">এক মিনিট পরের চেকে ঠিক করা হয়েছে</string>
+    <string name="log_turned_off_by_you">আপনি নিজে বন্ধ করেছেন, তাই এবারেরটা বাদ গেছে</string>
+    <string name="log_already_on">অন্য কোথাও থেকে DND আগেই চালু ছিল</string>
+    <string name="log_no_access">বদলানো যায়নি: DND-র অনুমতি নেই</string>
+    <string name="log_mode_disabled">বদলানো যায়নি: ফোনের সেটিংসে মোডটা বন্ধ করা</string>
+    <string name="log_fallback">ফোন DND মোড মানেনি, তাই পুরোনো সুইচ দিয়ে চালু করা হয়েছে</string>
+    <string name="log_failed">ফোন বদলাতে দেয়নি</string>
+    <string name="log_extended">সময় বাড়ানো হয়েছে</string>
+</resources>

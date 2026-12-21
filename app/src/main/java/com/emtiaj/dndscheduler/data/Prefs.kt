@@ -41,7 +41,46 @@ data class AppSettings(
     val vacationUntil: Long = 0,
     val vacationKeepPrayer: Boolean = true,
     val windDown: WindDown = WindDown(),
+    /** Starts and ends use clock-style alarms, which Android never postpones (4.0). */
+    val preciseTiming: Boolean = true,
+    /** Who may still reach you while one of the app's modes runs (Android 10+). */
+    val people: PeopleRules = PeopleRules(),
+    /** Grey screen, dim wallpaper, dark theme while quiet (Android 15+). */
+    val calm: CalmScreen = CalmScreen(),
+    /** A Friday notification with the week's numbers. */
+    val weeklySummary: Boolean = true,
+    /** The user said autostart and "lock in recent apps" are done (phones that stop apps). */
+    val autostartDone: Boolean = false,
+    val recentsLockDone: Boolean = false,
 )
+
+/**
+ * Who can reach you while the app keeps the phone quiet in "Priority only".
+ * [custom] false = follow the phone's own Do Not Disturb settings (the 3.0 behaviour).
+ * Senders: 0 anyone, 1 contacts, 2 starred, 3 nobody.
+ */
+data class PeopleRules(
+    val custom: Boolean = false,
+    val calls: Int = 2,
+    val messages: Int = 2,
+    val repeatCallers: Boolean = true,
+    /** 0 all conversations, 1 important (priority) conversations, 2 none. */
+    val conversations: Int = 1,
+    val alarms: Boolean = true,
+    val media: Boolean = false,
+)
+
+/** Android 15+ "device effects" while a mode runs, and which kinds of quiet use them. */
+data class CalmScreen(
+    val grayscale: Boolean = false,
+    val dimWallpaper: Boolean = false,
+    val darkTheme: Boolean = false,
+    val onPrayer: Boolean = true,
+    val onSleep: Boolean = true,
+    val onFocus: Boolean = false,
+) {
+    val any: Boolean get() = grayscale || dimWallpaper || darkTheme
+}
 
 /** At night, plugging the phone in starts sleep mode until [endMinute]. */
 data class ChargingSleep(
@@ -143,6 +182,27 @@ class Prefs private constructor(context: Context) {
             scheduleId = sp.getLong(K_WD_SCHEDULE, 0),
             minutes = sp.getInt(K_WD_MINUTES, 30),
         ),
+        preciseTiming = sp.getBoolean(K_PRECISE, true),
+        people = PeopleRules(
+            custom = sp.getBoolean(K_PP_CUSTOM, false),
+            calls = sp.getInt(K_PP_CALLS, 2),
+            messages = sp.getInt(K_PP_MESSAGES, 2),
+            repeatCallers = sp.getBoolean(K_PP_REPEAT, true),
+            conversations = sp.getInt(K_PP_CONVO, 1),
+            alarms = sp.getBoolean(K_PP_ALARMS, true),
+            media = sp.getBoolean(K_PP_MEDIA, false),
+        ),
+        calm = CalmScreen(
+            grayscale = sp.getBoolean(K_CS_GRAY, false),
+            dimWallpaper = sp.getBoolean(K_CS_DIM, false),
+            darkTheme = sp.getBoolean(K_CS_DARK, false),
+            onPrayer = sp.getBoolean(K_CS_PRAYER, true),
+            onSleep = sp.getBoolean(K_CS_SLEEP, true),
+            onFocus = sp.getBoolean(K_CS_FOCUS, false),
+        ),
+        weeklySummary = sp.getBoolean(K_WEEKLY, true),
+        autostartDone = sp.getBoolean(K_AUTOSTART_DONE, false),
+        recentsLockDone = sp.getBoolean(K_RECENTS_DONE, false),
     )
 
     private fun readPrayer(): PrayerConfig {
@@ -284,6 +344,20 @@ class Prefs private constructor(context: Context) {
         putBoolean(K_WD_ENABLED, w.enabled); putLong(K_WD_SCHEDULE, w.scheduleId); putInt(K_WD_MINUTES, w.minutes)
     }
 
+    fun setPreciseTiming(v: Boolean) = write { putBoolean(K_PRECISE, v) }
+    fun setPeople(p: PeopleRules) = write {
+        putBoolean(K_PP_CUSTOM, p.custom); putInt(K_PP_CALLS, p.calls); putInt(K_PP_MESSAGES, p.messages)
+        putBoolean(K_PP_REPEAT, p.repeatCallers); putInt(K_PP_CONVO, p.conversations)
+        putBoolean(K_PP_ALARMS, p.alarms); putBoolean(K_PP_MEDIA, p.media)
+    }
+    fun setCalm(c: CalmScreen) = write {
+        putBoolean(K_CS_GRAY, c.grayscale); putBoolean(K_CS_DIM, c.dimWallpaper); putBoolean(K_CS_DARK, c.darkTheme)
+        putBoolean(K_CS_PRAYER, c.onPrayer); putBoolean(K_CS_SLEEP, c.onSleep); putBoolean(K_CS_FOCUS, c.onFocus)
+    }
+    fun setWeeklySummary(v: Boolean) = write { putBoolean(K_WEEKLY, v) }
+    fun setAutostartDone(v: Boolean) = write { putBoolean(K_AUTOSTART_DONE, v) }
+    fun setRecentsLockDone(v: Boolean) = write { putBoolean(K_RECENTS_DONE, v) }
+
     /** Everything a backup needs, as plain key/value pairs (engine bookkeeping left out). */
     fun exportAll(): Map<String, Any?> = sp.all.filterKeys { k -> k !in RUNTIME_KEYS }
 
@@ -354,6 +428,45 @@ class Prefs private constructor(context: Context) {
     var lastActiveKey: String
         get() = sp.getString(K_LAST_ACTIVE_KEY, "") ?: ""
         set(v) = sp.edit(commit = true) { putString(K_LAST_ACTIVE_KEY, v) }
+
+    // ---- 4.0 engine bookkeeping ----
+    /** The app's own DND mode that is switched on right now ("PRAYER:1"), "" = none. */
+    var activeRule: String
+        get() = sp.getString(K_ACTIVE_RULE, "") ?: ""
+        set(v) = sp.edit(commit = true) { putString(K_ACTIVE_RULE, v) }
+    /** A quiet session the app started is still running (used for live stats). */
+    val sessionActive: Boolean get() = (activeRule.isNotEmpty() || managedFilter != 0) && sessionStart > 0
+    /** When the next planned change is (epoch ms), so a clock alarm can be put back after peeking. */
+    var nextChangeAt: Long
+        get() = sp.getLong(K_NEXT_CHANGE, 0)
+        set(v) = sp.edit(commit = true) { putLong(K_NEXT_CHANGE, v) }
+    /**
+     * The phone did not react to the app's own DND mode, so the classic switch is used.
+     * Stores the app version that found it, so an update tries the modes again.
+     */
+    var modesBrokenOnVersion: Int
+        get() = sp.getInt(K_MODES_BROKEN, 0)
+        set(v) = sp.edit(commit = true) { putInt(K_MODES_BROKEN, v) }
+    /** A mode the user switched off in the phone's settings: "label" ("" = fine). */
+    var modeDisabledLabel: String
+        get() = sp.getString(K_MODE_DISABLED, "") ?: ""
+        set(v) = sp.edit(commit = true) { putString(K_MODE_DISABLED, v) }
+    /** Key of the window where DND was already on when it started, so it is logged once. */
+    var externalNoteKey: String
+        get() = sp.getString(K_EXTERNAL_NOTE, "") ?: ""
+        set(v) = sp.edit(commit = true) { putString(K_EXTERNAL_NOTE, v) }
+    /** When the one-minute check is due (epoch ms, 0 = none). */
+    var verifyAt: Long
+        get() = sp.getLong(K_VERIFY_AT, 0)
+        set(v) = sp.edit(commit = true) { putLong(K_VERIFY_AT, v) }
+    /** Extra minutes added to running windows ("+10 min"): "key=minutes;key=minutes". */
+    var extensions: String
+        get() = sp.getString(K_EXTENSIONS, "") ?: ""
+        set(v) = sp.edit(commit = true) { putString(K_EXTENSIONS, v) }
+    /** Last Friday summary sent (epoch day). */
+    var lastWeeklyDay: Long
+        get() = sp.getLong(K_WEEKLY_DAY, 0)
+        set(v) = sp.edit(commit = true) { putLong(K_WEEKLY_DAY, v) }
 
     companion object {
         const val FILE = "dnd_prefs"
@@ -432,6 +545,31 @@ class Prefs private constructor(context: Context) {
         private const val K_WD_SCHEDULE = "v3_winddown_schedule"
         private const val K_WD_MINUTES = "v3_winddown_minutes"
         private const val K_REMINDER_KEY = "v3_last_reminder"
+        private const val K_PRECISE = "v4_precise_timing"
+        private const val K_PP_CUSTOM = "v4_people_custom"
+        private const val K_PP_CALLS = "v4_people_calls"
+        private const val K_PP_MESSAGES = "v4_people_messages"
+        private const val K_PP_REPEAT = "v4_people_repeat"
+        private const val K_PP_CONVO = "v4_people_conversations"
+        private const val K_PP_ALARMS = "v4_people_alarms"
+        private const val K_PP_MEDIA = "v4_people_media"
+        private const val K_CS_GRAY = "v4_calm_gray"
+        private const val K_CS_DIM = "v4_calm_dim"
+        private const val K_CS_DARK = "v4_calm_dark"
+        private const val K_CS_PRAYER = "v4_calm_prayer"
+        private const val K_CS_SLEEP = "v4_calm_sleep"
+        private const val K_CS_FOCUS = "v4_calm_focus"
+        private const val K_WEEKLY = "v4_weekly_summary"
+        private const val K_AUTOSTART_DONE = "v4_autostart_done"
+        private const val K_RECENTS_DONE = "v4_recents_done"
+        private const val K_ACTIVE_RULE = "v4_active_rule"
+        private const val K_NEXT_CHANGE = "v4_next_change"
+        private const val K_MODES_BROKEN = "v4_modes_broken"
+        private const val K_MODE_DISABLED = "v4_mode_disabled"
+        private const val K_EXTERNAL_NOTE = "v4_external_note"
+        private const val K_VERIFY_AT = "v4_verify_at"
+        private const val K_EXTENSIONS = "v4_extensions"
+        private const val K_WEEKLY_DAY = "v4_weekly_day"
 
         /** Live engine state that must never be restored from a backup. */
         private val RUNTIME_KEYS = setOf(
@@ -439,6 +577,8 @@ class Prefs private constructor(context: Context) {
             K_LAST_ACTIVE_KEY, K_Q_ACTIVE, K_Q_START, K_Q_UNTIL, K_Q_MODE, K_CH_UNTIL, K_CH_FROM, K_REMINDER_KEY, K_PERM_ASK, K_LIVE_CARD, K_BD_DEFAULTS, K_SALAH_TIP,
             K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
             K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
+            K_ACTIVE_RULE, K_NEXT_CHANGE, K_MODES_BROKEN, K_MODE_DISABLED, K_EXTERNAL_NOTE, K_VERIFY_AT,
+            K_EXTENSIONS, K_WEEKLY_DAY, K_AUTOSTART_DONE, K_RECENTS_DONE,
         )
 
         @Volatile private var instance: Prefs? = null

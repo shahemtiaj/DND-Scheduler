@@ -397,7 +397,7 @@ data class FocusStats(val todayMin: Int, val weekMin: Int, val streak: Int) {
             val now = System.currentTimeMillis()
             val usage = DndDatabase.get(context).usageDao().getSince(now - 36L * 86_400_000).toMutableList()
             val prefs = Prefs.get(context)
-            if (prefs.managedFilter != 0 && prefs.sessionStart in 1 until now) {
+            if (prefs.sessionActive && prefs.sessionStart in 1 until now) {
                 usage += DndUsage(startTimeMillis = prefs.sessionStart, endTimeMillis = now, durationMillis = now - prefs.sessionStart,
                     label = prefs.sessionLabel, kind = prefs.sessionKind)
             }
