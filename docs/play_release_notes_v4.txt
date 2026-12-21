@@ -1,0 +1,20 @@
+<en-US>
+Prayer silence rebuilt to start and end on time, every time:
+• The app now runs its own Do Not Disturb modes and checks each change a minute later
+• Settings → Reliability: phone setup steps and a log of every start and end
+• Summer and Ramadan mosque timetables that switch by themselves
+• Share mosque times by QR code
+• +10 min for a long khutbah
+• Choose who can reach you
+• Guided Salah setup, simpler home screen, Kalpurush Bangla font
+</en-US>
+<bn-BD>
+নামাজের সাইলেন্ট নতুন করে বানানো, যাতে প্রতিবার ঠিক সময়ে চালু আর বন্ধ হয়:
+• অ্যাপ এখন নিজের DND মোড চালায়, আর প্রতিবার এক মিনিট পর আবার দেখে নেয়
+• সেটিংস → সময়মতো চলা: ফোনের সেটআপ আর প্রতিটা চালু-বন্ধের হিস্টোরি
+• গরম আর রমজানের সময়সূচি, তারিখ এলে নিজেই বদলায়
+• QR কোডে মসজিদের সময় শেয়ার
+• খুতবা লম্বা হলে +১০ মিনিট
+• কে কে কল দিতে পারবে, বাছুন
+• ধাপে ধাপে নামাজের সেটআপ, সহজ হোম স্ক্রিন, কালপুরুষ ফন্ট
+</bn-BD>

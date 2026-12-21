@@ -262,6 +262,8 @@ class PlatformZenApi(private val context: Context) : ZenApi {
         return AutomaticZenRule(name, null, owner, key.conditionId, policy, filter, enabled)
     }
 
+    // people() only ever returns ZenPolicy.PEOPLE_TYPE_* values; lint can't follow the when.
+    @android.annotation.SuppressLint("WrongConstant")
     @RequiresApi(29)
     private fun policy(s: AppSettings): ZenPolicy {
         val p = s.people
