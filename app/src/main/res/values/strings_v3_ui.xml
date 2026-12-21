@@ -188,7 +188,7 @@
     <string name="version_footer_v3">Version %1$s (build %2$d)</string>
 
     <!-- What's new -->
-    <string name="whats_new_sub">The biggest update yet. Here is what changed.</string>
+    <string name="whats_new_sub">Prayer silence rebuilt so it starts and ends on time, every time.</string>
     <string name="wn6_title">Every button does what it says</string>
     <string name="wn6_text">Quick Focus, End and the main switch no longer get stuck, and the home screen shows if Do Not Disturb is really on.</string>
     <string name="focus_timer_short">Focus timer</string>

@@ -189,6 +189,8 @@ object Notifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setColor(0xFF2F6BFF.toInt())
         if (until != null) {
+            // A long khutbah or a late jamaat: ten more minutes for this window only.
+            b.addAction(0, context.getString(R.string.action_plus_10), action(context, ActionReceiver.ACTION_PLUS_TEN, 27))
             b.setWhen(until.toEpochMilli()).setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true)
                 .setTimeoutAfter(until.toEpochMilli() - System.currentTimeMillis() + 5_000)
             Live.window(context, b, start, until, now, kind, marker)

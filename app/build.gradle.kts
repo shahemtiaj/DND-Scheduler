@@ -21,11 +21,11 @@ android {
     defaultConfig {
         // Must stay the same as the published app so Play Store updates work.
         applicationId = "com.emtiaj.dndscheduler"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
-        // v1.0 = 1, v2.0 = 2, v3.0.0 = 3. Every new upload needs a higher number.
-        versionCode = 4
-        versionName = "3.0.0"
+        // v1.0 = 1, v2.0 = 2, v3.0.0 = 3 and 4, v4.0.0 = 5. Every new upload needs a higher number.
+        versionCode = 5
+        versionName = "4.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -109,6 +109,8 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.play.app.update.ktx)
+    implementation(libs.zxing.core)
+    implementation(libs.play.code.scanner)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

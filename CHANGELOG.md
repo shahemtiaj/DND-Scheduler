@@ -1,5 +1,38 @@
 # Changelog
 
+## 4.0.0 (versionCode 5)
+
+The release is about one thing first: prayer silence that starts and ends on time on every phone. 3.0 could start a few minutes late, sometimes not start at all, and sometimes never switch off. The causes were found in the code and each one is fixed.
+
+### Reliability (the 3.1 plan, shipped inside 4.0)
+- **The app's own Do Not Disturb modes** (Android 10+): "Salah time", "Sleep" and "Focus time" (plus "alarms only" / "total silence" variants when used). The app turns its own mode on and off instead of flipping the phone's global DND switch, so a phone that reports a slightly different filter (Xiaomi turns "Alarms only" into "Priority"; Android 15 mixes modes) can no longer look like a hand change and stop the app from ending the window. Your own DND and other modes stay untouched.
+- **Clock-style alarms** for every start and end (`setAlarmClock`), which Android never postpones and which wake the phone from deep sleep. Reminders, live-card updates and checks use their own alarms, so they can never push a start back. Can be turned off in Settings → Reliability.
+- **The next three changes are planned**, not just the next one, so one lost alarm can't break the chain.
+- **Switch first, everything else after**: DND changes before notifications, widgets and history are updated.
+- **A check one minute after every change**: if the phone isn't in the right state it is fixed and logged.
+- **Turning it off by hand skips only that window**; the next prayer starts as usual. A mode switched off in the phone's settings is respected and shown on the home screen.
+- **Phones that ignore DND modes** are detected on the first try and fall back to the classic switch (with the 3.0 bug fixed: only "DND is off" counts as a hand change).
+- **Reliability screen** with a setup score: DND access, Alarms & reminders, notifications, battery, background limits, and for Xiaomi, Oppo, Realme, Vivo, Samsung, Huawei, OnePlus and Transsion phones the exact autostart and battery pages plus "lock in recent apps" steps.
+- **Reliability log**: every planned start and end with when it ran, how late, and why anything was skipped. Kept 14 days on the phone; can be shared as plain text.
+- **Home screen warning** when something will make prayers late (Alarms & reminders off, a mode switched off, background limits), and a gentle "Finish phone setup" nudge on phones that stop apps.
+- Upgrading in the middle of a window hands 3.0's classic switch back cleanly; Android 15's leftover "DND Scheduler" mode from 3.0 is removed once.
+- Oldest Android supported is now 8.0.
+
+### New
+- **Summer and Ramadan mosque timetables**: save each once; the app switches on the dates you set (Bangladesh summer defaults included).
+- **Share mosque times by QR code or message**: others scan with Google's code scanner (no camera permission) or paste the message.
+- **+10 minutes** for a running prayer or schedule, from the home card, the notification and the widgets.
+- **Who can reach you**: calls, messages, repeat callers, priority conversations, alarms and media for the app's modes only; the phone's own DND settings stay as they are.
+- **Calm screen** (Android 15+): grey screen, dim wallpaper and dark theme while the app keeps you quiet, for prayer, sleep or focus.
+- **Friday summary**: prayers kept quiet, focus time and whether everything ran on time.
+- **Kalpurush** ships inside the app (SIL Open Font License) for Bangla text, so every phone shows the same letters; English stays in Inter.
+
+### Redesign
+- **Home**: one status card with "+10 min" and "Turn off now", one-tap Quick Focus with every other option in a sheet, the day's plan as a simple list, status chips gone.
+- **Salah**: Today (next prayer, five prayers) and Setup (three numbered steps: place, mosque times, how long), a guided three-step setup the first time Salah Silence is turned on, calculation settings under "More".
+- **Settings**: reliability first, then Prayer and quiet, Automations, App, Support; backup, haptics, wallpaper colours and the tour under "More settings".
+- **First run**: what the app does, what should go quiet (prayer times, your own schedules or both), permissions with ticks.
+
 ## 3.0.0 (versionCode 4)
 
 Location hardware is optional (the app falls back to city search), so no phone or tablet that ran 2.0 loses updates. Build 3 was uploaded to Play but never released.

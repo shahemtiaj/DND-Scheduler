@@ -126,6 +126,10 @@ class QuickFocusWidget : GlanceAppWidget(), WidgetContent {
                     if (d.isQuick && wide) {
                         Chip(ctx.getString(R.string.action_plus_15), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<ExtendCallback>()))
                         Spacer(GlanceModifier.width(8.dp))
+                    } else if (!d.isQuick && d.status.state?.until != null && d.status.state.primary.source != com.emtiaj.dndscheduler.engine.QuietSource.TIMER) {
+                        // A prayer or schedule: ten more minutes for this one only.
+                        Chip(ctx.getString(R.string.action_plus_10), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<PlusTenCallback>()))
+                        Spacer(GlanceModifier.width(8.dp))
                     }
                     Chip(ctx.getString(R.string.action_end), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<EndCallback>()))
                 }
@@ -288,6 +292,13 @@ class UntilAlarmCallback : ActionCallback {
 class ExtendCallback : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
         FocusActions.extendQuick(context, 15)
+}
+
+/** "+10 min" on a running prayer or schedule. */
+class PlusTenCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        FocusActions.extendCurrent(context, 10)
+    }
 }
 
 class EndCallback : ActionCallback {
