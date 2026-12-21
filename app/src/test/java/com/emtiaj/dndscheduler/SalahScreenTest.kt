@@ -45,6 +45,9 @@ class SalahScreenTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
     private val prefs get() = Prefs.get(ctx)
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() {
         shadowOf(ctx.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(true)
         DndDatabase.resetForTests(); Prefs.resetForTests()

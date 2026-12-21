@@ -54,6 +54,9 @@ class MarketingShots {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() = runBlocking {
         Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")
         // pin the local clock to about 10:40 AM whatever time the test runs

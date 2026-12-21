@@ -51,6 +51,9 @@ import java.time.LocalTime
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = Application::class, qualifiers = "w393dp-h852dp-xxhdpi")
 class V4Shots {
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun onlyWhenRecording() {
         Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")
     }

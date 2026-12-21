@@ -88,6 +88,20 @@ object FocusEngine {
         )
     }
 
+    /** Tests only: wait until every background run has finished, so none spills into the next test. */
+    @androidx.annotation.VisibleForTesting
+    fun awaitIdleForTests(timeoutMs: Long = 10_000) = kotlinx.coroutines.runBlocking {
+        kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            while (true) {
+                val running = scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList()
+                if (running.isEmpty() && !mutex.isLocked) break
+                running.forEach { it.join() }
+                kotlinx.coroutines.delay(10)
+            }
+        }
+        Unit
+    }
+
     suspend fun reconcile(context: Context, reason: String) = mutex.withLock {
         val app = context.applicationContext
         val prefs = Prefs.get(app)

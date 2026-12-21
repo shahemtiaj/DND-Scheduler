@@ -64,6 +64,9 @@ class TodayButtonsTest {
     private val dndOn get() = nm.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
     private lateinit var office: DndSchedule
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() = runBlocking {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
@@ -325,6 +328,7 @@ class TodayButtonsTest {
         launch()
         tap(TodayTags.TIMER)
         waitFor("timer running and DND on") { prefs.current.timer != null && dndOn }
+        waitFor("timer card shown") { exists("timer-card") }
         scrollTo(TodayTags.TIMER_STOP)
         press(TodayTags.TIMER_STOP)
         waitFor("timer stopped and DND off") { prefs.current.timer == null && !dndOn }

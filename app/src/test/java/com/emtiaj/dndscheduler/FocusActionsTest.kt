@@ -38,6 +38,9 @@ class FocusActionsTest {
     private val filter get() = nm.currentInterruptionFilter
     private val prefs get() = Prefs.get(ctx)
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun reset() = runBlocking {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)

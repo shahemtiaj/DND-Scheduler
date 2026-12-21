@@ -48,6 +48,9 @@ class ReliabilityEngineTest {
     private val prefs get() = Prefs.get(ctx)
     private lateinit var zen: FakeZen
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun reset() = runBlocking {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
