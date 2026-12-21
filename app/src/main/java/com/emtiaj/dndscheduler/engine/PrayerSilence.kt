@@ -148,6 +148,45 @@ data class JamaatRule(val fixed: Boolean, val minutes: Int) {
     }
 }
 
+/** Which mosque timetable is in use on a day. */
+enum class Season { MAIN, SUMMER, RAMADAN }
+
+/** One mosque timetable: a jamaat rule per prayer and the Jumu'ah time. */
+data class SeasonSet(val jamaat: Map<Prayer, JamaatRule>, val jumuahTime: Int) {
+    companion object {
+        /** Typical Bangladesh mosque times in summer (Fajr earlier, Asr and Isha later). */
+        val BANGLADESH_SUMMER = SeasonSet(
+            mapOf(
+                Prayer.FAJR to JamaatRule(true, 4 * 60 + 30),
+                Prayer.DHUHR to JamaatRule(true, 13 * 60 + 30),
+                Prayer.ASR to JamaatRule(true, 17 * 60),
+                Prayer.MAGHRIB to JamaatRule(false, 5),
+                Prayer.ISHA to JamaatRule(true, 20 * 60 + 30),
+            ),
+            13 * 60 + 30,
+        )
+    }
+}
+
+/**
+ * Seasonal timetables. The main timetable is used all year unless [summer] is on, then the
+ * summer one runs from [summerStart] until [winterStart] (both month * 100 + day). A
+ * [ramadan] timetable, when set, is used for the whole month.
+ */
+data class Seasons(
+    val summer: SeasonSet? = null,
+    val summerStart: Int = 401,
+    val winterStart: Int = 1001,
+    val ramadan: SeasonSet? = null,
+) {
+    fun isSummer(date: LocalDate): Boolean {
+        if (summer == null) return false
+        val md = date.monthValue * 100 + date.dayOfMonth
+        return if (summerStart <= winterStart) md in summerStart until winterStart
+        else md >= summerStart || md < winterStart
+    }
+}
+
 data class PrayerConfig(
     val enabled: Boolean = false,
     val cityId: String = "dhaka",
@@ -178,8 +217,39 @@ data class PrayerConfig(
     val afterMinutes: Int = 15,
     /** Jumu'ah starts earlier for the khutbah. */
     val jumuahBeforeMinutes: Int = 30,
+    /** Summer and Ramadan timetables (4.0). */
+    val seasons: Seasons = Seasons(),
 ) {
+    /** The main (or winter) timetable's rule. */
     fun rule(p: Prayer): JamaatRule = jamaat[p] ?: JamaatRule.defaultsFor(place.country).getValue(p)
+
+    /** Which timetable runs on [date]. */
+    fun season(date: LocalDate): Season = when {
+        seasons.ramadan != null && isRamadan(date) -> Season.RAMADAN
+        seasons.isSummer(date) -> Season.SUMMER
+        else -> Season.MAIN
+    }
+
+    fun set(season: Season): SeasonSet = when (season) {
+        Season.MAIN -> SeasonSet(Prayer.entries.associateWith { rule(it) }, jumuahTime)
+        Season.SUMMER -> seasons.summer ?: set(Season.MAIN)
+        Season.RAMADAN -> seasons.ramadan ?: set(Season.MAIN)
+    }
+
+    /** The rule in force on [date], following the seasonal timetables. */
+    fun rule(p: Prayer, date: LocalDate): JamaatRule = when (season(date)) {
+        Season.MAIN -> rule(p)
+        else -> set(season(date)).jamaat[p] ?: rule(p)
+    }
+
+    fun jumuahTime(date: LocalDate): Int = set(season(date)).jumuahTime
+
+    /** A copy with [s] changed to [set]. */
+    fun withSet(s: Season, set: SeasonSet): PrayerConfig = when (s) {
+        Season.MAIN -> copy(jamaat = set.jamaat, jumuahTime = set.jumuahTime)
+        Season.SUMMER -> copy(seasons = seasons.copy(summer = set))
+        Season.RAMADAN -> copy(seasons = seasons.copy(ramadan = set))
+    }
 
     val place: City get() = if (customPlace != null && cityId == customPlace.id) customPlace else Cities.byId(cityId)
     val effectiveMethod: CalcMethod get() = if (methodAuto) CalcMethod.forCountry(place.country) else method
@@ -215,7 +285,7 @@ object PrayerSilence {
         val zone = cfg.zone
         val adhan = ZonedDateTime.of(date, day.times.getValue(prayer), zone)
         val friday = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
-        val rule = if (friday) JamaatRule(true, cfg.jumuahTime) else cfg.rule(prayer)
+        val rule = if (friday) JamaatRule(true, cfg.jumuahTime(date)) else cfg.rule(prayer, date)
         val wanted = if (rule.fixed) ZonedDateTime.of(date, java.time.LocalTime.of(rule.minutes / 60, rule.minutes % 60), zone)
         else adhan.plusMinutes(rule.minutes.toLong())
         val periodEnd = when (prayer) {

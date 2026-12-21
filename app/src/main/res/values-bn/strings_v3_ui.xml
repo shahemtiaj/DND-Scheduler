@@ -181,7 +181,7 @@
     <string name="more_apps_sub">গুগল প্লে-তে</string>
     <string name="version_footer_v3">ভার্সন %1$s (বিল্ড %2$d)</string>
 
-    <string name="whats_new_sub">এখন পর্যন্ত সবচেয়ে বড় আপডেট। যা যা নতুন:</string>
+    <string name="whats_new_sub">নামাজের সাইলেন্ট নতুন করে বানানো, যাতে প্রতিবার ঠিক সময়ে চালু আর বন্ধ হয়।</string>
     <string name="wn6_title">প্রতিটা বাটন ঠিকঠাক কাজ করে</string>
     <string name="wn6_text">কুইক ফোকাস, বন্ধ করুন আর মেইন সুইচ আর আটকে যায় না। DND সত্যিই চালু কি না, হোম স্ক্রিনেই দেখা যায়।</string>
     <string name="focus_timer_short">টাইমার</string>

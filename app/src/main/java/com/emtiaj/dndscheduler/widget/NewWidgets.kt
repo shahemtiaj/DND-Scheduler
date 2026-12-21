@@ -191,7 +191,14 @@ class PrayerWidget : GlanceAppWidget(), WidgetContent {
                 }
                 Spacer(GlanceModifier.height(8.dp))
             }
-            if (statusLine.isNotEmpty()) {
+            if (quietNow && wide) {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(statusLine, style = TextStyle(color = GreenText, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+                        modifier = GlanceModifier.defaultWeight())
+                    Spacer(GlanceModifier.width(8.dp))
+                    Chip(ctx.getString(R.string.action_plus_10), false, GlanceModifier.clickable(actionRunCallback<PlusTenCallback>()))
+                }
+            } else if (statusLine.isNotEmpty()) {
                 Text(statusLine, style = TextStyle(color = if (cfg.enabled) GreenText else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 2)
             }
         }

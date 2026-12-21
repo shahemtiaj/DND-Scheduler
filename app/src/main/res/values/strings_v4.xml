@@ -20,4 +20,205 @@
     <string name="log_fallback">Phone ignored the DND mode, used the classic switch</string>
     <string name="log_failed">The phone refused the change</string>
     <string name="log_extended">Extended</string>
+
+    <!-- Reliability screen -->
+    <string name="rel_title">Reliability</string>
+    <string name="rel_setup">Phone setup</string>
+    <string name="rel_setup_footer">Each step stops your phone from delaying or blocking the app. Do them once and prayers won’t be missed.</string>
+    <string name="rel_setup_footer_ok">All set. Your phone lets the app change Do Not Disturb right on time.</string>
+    <string name="rel_timing">Timing</string>
+    <string name="rel_precise">Alarm-clock timing</string>
+    <string name="rel_precise_sub">Most exact: the phone wakes up for every start and end. Some phones show an alarm icon and the next change as your next alarm.</string>
+    <string name="rel_modes">DND modes in phone settings</string>
+    <string name="rel_modes_sub">The app has its own modes (Salah time, Sleep, Focus time). You can see them there and choose what gets through.</string>
+    <string name="rel_log">Log</string>
+    <string name="rel_log_empty">Nothing yet. Every start and end will show up here.</string>
+    <string name="rel_log_all">See full log</string>
+    <string name="rel_share">Send report to developer</string>
+    <string name="rel_share_sub">Plain text with your phone model and the log, nothing else</string>
+    <string name="rel_log_footer">Kept on this phone for 14 days. Nothing is sent unless you share it.</string>
+    <string name="rel_exact_sub">Without it Android can delay a change by up to an hour</string>
+    <string name="rel_battery">No battery limits</string>
+    <string name="rel_battery_sub">Set battery use to “No restrictions” or “Unrestricted”</string>
+    <string name="rel_background">Background activity</string>
+    <string name="rel_background_ok">The phone lets the app run in the background</string>
+    <string name="rel_background_bad">The phone is holding the app back. Allow background use.</string>
+    <string name="rel_autostart">Autostart on %1$s</string>
+    <string name="rel_autostart_sub">Lets the app start again after a restart, or after the phone clears it</string>
+    <string name="open_settings_short">Open</string>
+    <string name="rel_recents">Lock in recent apps</string>
+    <string name="rel_recents_xiaomi">Open recent apps, press and hold DND Scheduler, then tap the lock. Clearing recent apps won’t stop it then.</string>
+    <string name="rel_recents_samsung">Open recent apps, tap the DND Scheduler icon, then “Keep open”.</string>
+    <string name="rel_recents_generic">Open recent apps, press and hold DND Scheduler, then tap the lock or “Lock”.</string>
+    <string name="rel_mark_done">Done it? Turn this on</string>
+    <string name="rel_marked_done">Done</string>
+    <string name="rel_mode_off">“%1$s” is off in phone settings</string>
+    <string name="rel_mode_off_sub">While it’s off, the app can’t silence the phone at those times. Turn it back on.</string>
+    <string name="rel_all_set">All set</string>
+    <plurals name="rel_steps_left">
+        <item quantity="one">%s step left</item>
+        <item quantity="other">%s steps left</item>
+    </plurals>
+    <string name="rel_no_changes_yet">No starts or ends logged yet</string>
+    <string name="rel_on_time_x_of_y">%1$s of %2$s changes on time in the last 14 days</string>
+    <string name="rel_by_you">%1$s · by you</string>
+    <string name="rel_late">%1$s · %2$s late</string>
+    <string name="rel_on_time">%1$s · on time</string>
+    <string name="rel_late_tag">Late</string>
+    <string name="day_yesterday">Yesterday</string>
+
+    <!-- Settings 4.0 -->
+    <string name="rel_settings_ok">Everything is set up for on-time silence</string>
+    <string name="settings_group_quiet">Prayer and quiet</string>
+    <string name="settings_group_app">App</string>
+    <string name="more_settings">More settings</string>
+    <string name="more_settings_sub">Backup, vibration, wallpaper colours, app tour</string>
+    <string name="help">Help</string>
+    <string name="weekly_title">Friday summary</string>
+    <string name="weekly_sub">A short note each Friday: prayers kept quiet and focus time</string>
+
+    <!-- Who can reach you -->
+    <string name="quiet_modes_title">Who can reach you</string>
+    <string name="quiet_modes_sub">Calls, messages and the screen while the phone is quiet</string>
+    <string name="people_intro">These apply only while the app keeps your phone quiet in Priority only. Your phone’s own Do Not Disturb settings stay as they are.</string>
+    <string name="people_custom">Choose who gets through</string>
+    <string name="people_custom_on">Your choices below</string>
+    <string name="people_custom_off">Same as your phone’s Do Not Disturb settings</string>
+    <string name="people_conversations">Conversations</string>
+    <string name="people_conversations_sub">Chats you marked as priority in WhatsApp, Messenger and others</string>
+    <string name="people_convo_all">All</string>
+    <string name="people_convo_important">Priority</string>
+    <string name="people_footer">Star a contact in your Contacts app to let them through.</string>
+    <string name="people_open_phone">Open in phone settings</string>
+    <string name="calm_title">Calm screen</string>
+    <string name="calm_gray">Grey screen</string>
+    <string name="calm_gray_sub">Makes the phone less tempting to pick up</string>
+    <string name="calm_dim">Dim wallpaper</string>
+    <string name="calm_dark">Dark theme</string>
+    <string name="calm_footer">Only while the app keeps the phone quiet. Everything goes back when it ends.</string>
+    <string name="calm_when">Use during</string>
+
+    <!-- Home 4.0 -->
+    <string name="att_exact_title">Prayer silence may start late</string>
+    <string name="att_exact_text">“Alarms &amp; reminders” is off, so Android can delay starts and ends by up to an hour. Allow it to keep them on time.</string>
+    <string name="att_mode_title">“%1$s” is turned off</string>
+    <string name="att_mode_text">It was switched off in your phone’s Do Not Disturb settings, so the app can’t silence the phone at those times.</string>
+    <string name="att_bg_title">Your phone is holding the app back</string>
+    <string name="att_bg_text">Battery settings stop the app in the background, so starts and ends can be missed.</string>
+    <string name="att_setup_title">Finish phone setup</string>
+    <string name="att_setup_text">%1$s phones stop apps to save battery. Two minutes of setup keeps prayer silence on time.</string>
+    <string name="att_setup_action">Set up</string>
+    <string name="quick_card_sub">Quiet right now, ends by itself</string>
+    <string name="quick_start_cta">Quiet for %1$s</string>
+    <string name="quick_options">More</string>
+    <string name="quick_sheet_title">Go quiet now</string>
+    <string name="action_plus_10">+10 min</string>
+    <string name="snack_plus_ten">Quiet until %1$s</string>
+    <string name="snack_plus_ten_max">Can’t add more time to this one</string>
+
+    <!-- Salah 4.0 -->
+    <string name="close">Close</string>
+    <string name="change">Change</string>
+    <string name="back">Back</string>
+    <string name="salah_part_today">Today</string>
+    <string name="salah_part_setup">Setup</string>
+    <string name="salah_nudge_title">Use your mosque’s jamaat times</string>
+    <string name="salah_nudge_sub">Calculated adhan times rarely match when your mosque prays</string>
+    <string name="wizard_open">Set up step by step</string>
+    <string name="wizard_open_sub">Place, mosque times and how long, in three short steps</string>
+    <string name="step_x">%1$s. %2$s</string>
+    <string name="wizard_place_title">Where you pray</string>
+    <string name="wizard_times_title">Your mosque’s times</string>
+    <string name="wizard_length_title">How long to stay silent</string>
+    <string name="wizard_place_text">Prayer times are worked out for this place. Pick the town or area where you live.</string>
+    <string name="wizard_times_text">Pick “At jamaat” and enter the times your mosque prays. The phone then goes quiet a little before each jamaat.</string>
+    <string name="wizard_length_text">Choose how long before and after the prayer the phone stays silent.</string>
+    <string name="wizard_step_of">Step %1$d of %2$d</string>
+    <string name="wizard_today_fajr">Fajr adhan today %1$s</string>
+    <string name="wizard_have_code">Got a code from your mosque?</string>
+    <string name="wizard_have_code_sub">Scan it and all the times fill in</string>
+    <string name="wizard_length_example">Today: %1$s</string>
+    <string name="wizard_done">Turn on Salah Silence</string>
+    <string name="season_editing_x">These are the %1$s. The others are in Mosque timetables.</string>
+    <string name="timetables_title">Mosque timetables</string>
+    <string name="timetables_sub">Summer and Ramadan times that switch on their own</string>
+    <string name="timetables_on">Now using %1$s</string>
+    <string name="share_times_title">Share mosque times</string>
+    <string name="share_times_sub">QR code or message, so others don’t have to type them</string>
+    <string name="season_summer">summer times</string>
+    <string name="season_winter">winter times</string>
+    <string name="season_ramadan">Ramadan times</string>
+    <string name="season_main">mosque times</string>
+    <string name="salah_more">Calculation and Hijri date</string>
+    <string name="salah_more_sub">Method, Asr and moon-sighting adjustment</string>
+    <string name="timetables_intro">Many mosques change their times in summer and in Ramadan. Save each timetable once and the app switches on the dates you set.</string>
+    <string name="timetable_summer">Summer timetable</string>
+    <string name="timetable_summer_sub">Different times for the hot months</string>
+    <string name="timetable_summer_from">Summer times from</string>
+    <string name="timetable_winter_from">Winter times from</string>
+    <string name="timetable_ramadan">Ramadan timetable</string>
+    <string name="timetable_ramadan_sub">Used for the whole month of Ramadan</string>
+    <string name="timetable_edit">Times</string>
+    <string name="timetable_in_use">Today the app uses %1$s.</string>
+    <string name="share_intro">Show this code to people who pray at the same mosque. They scan it in DND Scheduler and get the same times.</string>
+    <string name="share_qr_desc">QR code with your mosque’s times</string>
+    <string name="share_needs_jamaat">You’re using adhan times. Switch to jamaat times in Setup to share your mosque’s timetable.</string>
+    <string name="share_send">Send</string>
+    <string name="share_as_message">Share as a message</string>
+    <string name="share_as_message_sub">WhatsApp, Messenger or SMS. The times are easy to read too.</string>
+    <string name="share_get">Get times from someone</string>
+    <string name="share_scan">Scan a QR code</string>
+    <string name="share_scan_sub">Uses Google’s scanner, no camera permission needed</string>
+    <string name="share_paste">Paste a code</string>
+    <string name="share_paste_sub">From a message someone sent you</string>
+    <string name="share_paste_hint">Paste the whole message. The app finds the code in it.</string>
+    <string name="share_check">Check</string>
+    <string name="share_not_a_code">That doesn’t contain mosque times from DND Scheduler.</string>
+    <string name="share_scan_failed">The scanner couldn’t start. Paste the code instead.</string>
+    <string name="share_found_title">Use these mosque times?</string>
+    <string name="share_has_ramadan">Includes Ramadan times</string>
+    <string name="share_use_place">Also use %1$s for prayer times</string>
+    <string name="share_use">Use these times</string>
+    <string name="share_used">Done. Salah Silence now follows these times.</string>
+    <string name="share_msg_title">Jamaat times at %1$s</string>
+    <string name="share_msg_summer">Summer times, from %1$s until %2$s:</string>
+    <string name="share_msg_how">To use these in DND Scheduler: Salah → Setup → Share mosque times → Paste a code.</string>
+
+    <!-- First run 4.0 -->
+    <string name="ob_choose_title">What should go quiet?</string>
+    <string name="ob_choose_text">Pick one or both. You can change this any time.</string>
+    <string name="ob_choose_prayer">Prayer times</string>
+    <string name="ob_choose_prayer_sub">Silent at every jamaat, set up in three short steps</string>
+    <string name="ob_choose_schedules">My own schedules</string>
+    <string name="ob_choose_schedules_sub">Sleep, work, classes: quiet on the days and times you pick</string>
+    <string name="ob_choose_extra">Quick Focus, widgets and the focus timer are always there too.</string>
+
+    <!-- Friday summary -->
+    <string name="weekly_notif_title">Your week</string>
+    <plurals name="weekly_prayers">
+        <item quantity="one">Silent for %s prayer</item>
+        <item quantity="other">Silent for %s prayers</item>
+    </plurals>
+    <string name="weekly_focus">%1$s of focus</string>
+    <string name="weekly_all_on_time">every start and end on time</string>
+    <plurals name="weekly_late">
+        <item quantity="one">%s change was late</item>
+        <item quantity="other">%s changes were late</item>
+    </plurals>
+
+    <!-- What's new 4.0 -->
+    <string name="wnv4_1_title">Prayer silence, always on time</string>
+    <string name="wnv4_1_text">Rebuilt from the ground up. The app now runs its own Do Not Disturb modes and checks every start and end a minute later.</string>
+    <string name="wnv4_2_title">See that it works</string>
+    <string name="wnv4_2_text">Settings → Reliability shows what your phone needs and a log of every start and end.</string>
+    <string name="wnv4_3_title">Summer and Ramadan timetables</string>
+    <string name="wnv4_3_text">Save your mosque’s seasonal times once. The app switches by itself.</string>
+    <string name="wnv4_4_title">Share mosque times by QR</string>
+    <string name="wnv4_4_text">Others at your mosque scan one code instead of typing every time.</string>
+    <string name="wnv4_5_title">+10 minutes</string>
+    <string name="wnv4_5_text">Long khutbah or a late jamaat? Add ten minutes from the notification.</string>
+    <string name="wnv4_6_title">Choose who can reach you</string>
+    <string name="wnv4_6_text">Pick who gets through while the app keeps you quiet, without touching your phone’s own settings.</string>
+    <string name="wnv4_7_title">Bangla that looks the same everywhere</string>
+    <string name="wnv4_7_text">The Kalpurush font now comes with the app, so every phone shows the same letters.</string>
 </resources>

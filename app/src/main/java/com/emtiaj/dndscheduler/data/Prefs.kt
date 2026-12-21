@@ -247,8 +247,18 @@ class Prefs private constructor(context: Context) {
             beforeMinutes = sp.getInt(K_PR_BEFORE, 15),
             afterMinutes = sp.getInt(K_PR_AFTER, 15),
             jumuahBeforeMinutes = sp.getInt(K_PR_JUMUAH_BEFORE, 30),
+            seasons = com.emtiaj.dndscheduler.engine.Seasons(
+                summer = readSet(K_SS_SUMMER),
+                summerStart = sp.getInt(K_SS_SUMMER_START, 401),
+                winterStart = sp.getInt(K_SS_WINTER_START, 1001),
+                ramadan = readSet(K_SS_RAMADAN),
+            ),
         )
     }
+
+    /** A saved timetable: "F360,F810,F960,A5,F1140|810", or null. */
+    private fun readSet(key: String): com.emtiaj.dndscheduler.engine.SeasonSet? =
+        com.emtiaj.dndscheduler.engine.MosqueCode.decodeSet(sp.getString(key, null))
 
     /**
      * One-time move from v2 settings. v2 users who never touched the prayer
@@ -319,6 +329,10 @@ class Prefs private constructor(context: Context) {
         putInt(K_PR_BEFORE, c.beforeMinutes)
         putInt(K_PR_AFTER, c.afterMinutes)
         putInt(K_PR_JUMUAH_BEFORE, c.jumuahBeforeMinutes)
+        c.seasons.summer.let { if (it == null) remove(K_SS_SUMMER) else putString(K_SS_SUMMER, com.emtiaj.dndscheduler.engine.MosqueCode.encodeSet(it)) }
+        c.seasons.ramadan.let { if (it == null) remove(K_SS_RAMADAN) else putString(K_SS_RAMADAN, com.emtiaj.dndscheduler.engine.MosqueCode.encodeSet(it)) }
+        putInt(K_SS_SUMMER_START, c.seasons.summerStart)
+        putInt(K_SS_WINTER_START, c.seasons.winterStart)
     }
 
     fun setTutorialDone(v: Boolean = true) = write { putBoolean(K_TUTORIAL, v) }
@@ -463,6 +477,10 @@ class Prefs private constructor(context: Context) {
     var extensions: String
         get() = sp.getString(K_EXTENSIONS, "") ?: ""
         set(v) = sp.edit(commit = true) { putString(K_EXTENSIONS, v) }
+    /** When "Finish phone setup" on the home screen was put off (epoch ms). */
+    var setupNudgeDismissed: Long
+        get() = sp.getLong(K_SETUP_NUDGE, 0)
+        set(v) = sp.edit { putLong(K_SETUP_NUDGE, v) }
     /** Last Friday summary sent (epoch day). */
     var lastWeeklyDay: Long
         get() = sp.getLong(K_WEEKLY_DAY, 0)
@@ -570,6 +588,11 @@ class Prefs private constructor(context: Context) {
         private const val K_VERIFY_AT = "v4_verify_at"
         private const val K_EXTENSIONS = "v4_extensions"
         private const val K_WEEKLY_DAY = "v4_weekly_day"
+        private const val K_SETUP_NUDGE = "v4_setup_nudge"
+        private const val K_SS_SUMMER = "v4_season_summer"
+        private const val K_SS_RAMADAN = "v4_season_ramadan"
+        private const val K_SS_SUMMER_START = "v4_season_summer_start"
+        private const val K_SS_WINTER_START = "v4_season_winter_start"
 
         /** Live engine state that must never be restored from a backup. */
         private val RUNTIME_KEYS = setOf(
@@ -578,7 +601,7 @@ class Prefs private constructor(context: Context) {
             K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
             K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
             K_ACTIVE_RULE, K_NEXT_CHANGE, K_MODES_BROKEN, K_MODE_DISABLED, K_EXTERNAL_NOTE, K_VERIFY_AT,
-            K_EXTENSIONS, K_WEEKLY_DAY, K_AUTOSTART_DONE, K_RECENTS_DONE,
+            K_EXTENSIONS, K_WEEKLY_DAY, K_SETUP_NUDGE, K_AUTOSTART_DONE, K_RECENTS_DONE,
         )
 
         @Volatile private var instance: Prefs? = null

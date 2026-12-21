@@ -32,6 +32,11 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -161,14 +166,26 @@ fun methodName(ctx: Context, m: CalcMethod): String = ctx.getString(
 )
 
 object SalahTags {
+    const val PART = "salah-part"
+    const val WIZARD = "salah-wizard"
+    const val TIMETABLES = "salah-timetables"
+    const val SHARE = "salah-share"
+    const val MORE = "salah-more"
     const val MASTER = "salah-master"
     const val LOCATION = "salah-location"
     const val METHOD = "salah-method"
     const val USE_GPS = "salah-gps"
 }
 
+object SalahPart { const val TODAY = 0; const val SETUP = 1 }
+
 @Composable
-fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
+fun SalahScreen(
+    vm: MainViewModel,
+    padding: PaddingValues,
+    onOpenTimetables: () -> Unit = {},
+    onOpenShare: () -> Unit = {},
+) {
     val ctx = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
     val status by vm.timeline.collectAsStateWithLifecycle()
@@ -179,240 +196,282 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
     val today = remember(cfg, date) { PrayerSilence.times(cfg, date) }
     val info = remember(cfg, now.epochSecond / 60) { nextPrayerInfo(cfg, now) }
     val ramadan = cfg.isRamadan(date)
+    var part by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(SalahPart.TODAY) }
     var placeDialog by remember { mutableStateOf(false) }
     var methodDialog by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Prayer?>(null) }
     var editingJumuah by remember { mutableStateOf(false) }
+    var moreOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val jamaatMode = cfg.timing == PrayerTiming.JAMAAT
-    var tip by remember { mutableStateOf(false) }
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-
-    if (tip) SalahTimeTip(
-        onSetTimes = {
-            tip = false
-            vm.markSalahTip()
-            vm.updatePrayer(cfg.copy(enabled = true, timing = PrayerTiming.JAMAAT))
-            // Bring "Your mosque's jamaat" into view so the times are one tap away.
-            scope.launch {
-                kotlinx.coroutines.delay(250)
-                val i = listState.layoutInfo.totalItemsCount.let { n -> (5 + if (ramadan) 1 else 0).coerceAtMost(n - 1) }
-                listState.animateScrollToItem(i.coerceAtLeast(0))
-            }
-        },
-        onLater = { tip = false },
-    )
+    var wizard by remember { mutableStateOf(false) }
+    val season = cfg.season(date)
+    val hasSeasons = cfg.seasons.summer != null || cfg.seasons.ramadan != null
+    val pendingWizard by vm.pendingSalahWizard.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(pendingWizard) {
+        if (pendingWizard) { vm.consumeSalahWizard(); part = SalahPart.SETUP; wizard = true }
+    }
 
     LargeTitleList(
         title = stringResource(R.string.tab_salah),
         subtitle = TimeFormat.hijri(ctx, cfg.hijri(date)),
         contentPadding = padding,
-        state = listState,
     ) {
-        item(key = "next") { NextPrayerCard(cfg, info, now) }
-
-        if (ramadan) item(key = "ramadan") { RamadanCard(cfg, today, now) }
-
-        item(key = "master") {
-            Spacer(Modifier.height(8.dp))
-            GroupedCard {
-                ListRow(
-                    title = stringResource(R.string.salah_silence),
-                    subtitle = stringResource(if (cfg.enabled) R.string.salah_master_on else R.string.salah_intro),
-                    leading = { IconTile(Icons.Rounded.NotificationsActive, Emerald) },
-                    trailing = {
-                        AppSwitch(cfg.enabled, {
-                            vm.updatePrayer(cfg.copy(enabled = it))
-                            if (it && !vm.salahTipShown()) tip = true
-                        }, tag = SalahTags.MASTER)
-                    },
-                )
-                RowDivider()
-                ListRow(
-                    title = placeName(ctx, cfg.place),
-                    subtitle = listOf(WorldCities.countryName(cfg.place.country), if (cfg.place.id == City.GPS_ID) ctx.getString(R.string.from_your_location) else null)
-                        .filterNot { it.isNullOrBlank() }.joinToString(" · "),
-                    leading = { IconTile(Icons.Rounded.Place, Brand.Azure) },
-                    chevron = true,
-                    modifier = Modifier.testTag(SalahTags.LOCATION),
-                    onClick = { placeDialog = true },
+        item(key = "part") {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                SegmentedControl(
+                    listOf(stringResource(R.string.salah_part_today), stringResource(R.string.salah_part_setup)),
+                    part, { part = it }, modifier = Modifier.testTag(SalahTags.PART),
                 )
             }
         }
 
-        item(key = "timing") {
-            SectionHeader(stringResource(R.string.when_quiet))
-            GroupedCard {
-                Column(Modifier.padding(16.dp)) {
-                    SegmentedControl(
-                        listOf(stringResource(R.string.timing_adhan), stringResource(R.string.timing_jamaat)),
-                        cfg.timing.ordinal,
-                        { vm.updatePrayer(cfg.copy(timing = PrayerTiming.entries[it])) },
-                        modifier = Modifier.testTag("salah-timing"),
-                    )
-                }
-            }
-            SectionFooter(stringResource(if (jamaatMode) R.string.timing_jamaat_footer else R.string.timing_adhan_footer))
-        }
+        if (part == SalahPart.TODAY) {
+            item(key = "next") { NextPrayerCard(cfg, info, now) }
+            if (ramadan) item(key = "ramadan") { RamadanCard(cfg, today, now) }
 
-        item(key = "times") {
-            SectionHeader(stringResource(R.string.todays_times))
-            GroupedCard {
-                today.times.entries.forEachIndexed { i, (p, t) ->
-                    if (i > 0) RowDivider(16.dp)
-                    val on = p in cfg.enabledPrayers
-                    val jumuah = p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY
-                    val (ws, we) = PrayerSilence.window(cfg, date, p, today)
-                    val j = if (jamaatMode) PrayerSilence.jamaatTime(cfg, date, p, today) else null
-                    val isNext = p == info.next.prayer && info.next.adhan.atZone(zone).toLocalDate() == date
-                    val range = TimeFormat.range(ctx, ws.toInstant(), we.toInstant(), zone)
-                    PrayerRow(
-                        name = FocusEngine.prayerLabel(ctx, p, jumuah),
-                        time = TimeFormat.time(ctx, j?.at?.toLocalTime() ?: t),
-                        quiet = when {
-                            j != null -> stringResource(R.string.adhan_x, TimeFormat.time(ctx, t)) + "\n" +
-                                (if (on && cfg.enabled) stringResource(R.string.quiet_range, range) else stringResource(R.string.rings_normally))
-                            on && cfg.enabled -> stringResource(R.string.quiet_range, range)
-                            else -> stringResource(R.string.rings_normally)
-                        },
-                        highlight = isNext,
-                        checked = on,
-                        tag = "prayer-" + p.name.lowercase(),
-                    ) { v -> vm.updatePrayer(cfg.copy(enabledPrayers = if (v) cfg.enabledPrayers + p else cfg.enabledPrayers - p)) }
-                }
-            }
-            SectionFooter(
-                (if (jamaatMode) stringResource(R.string.times_are_jamaat) + " " else "") +
-                    stringResource(R.string.sunrise_x, TimeFormat.time(ctx, today.sunrise)) + " · " +
-                    stringResource(R.string.method_used_x, methodName(ctx, cfg.effectiveMethod))
-            )
-        }
-
-        if (jamaatMode) item(key = "jamaat") {
-            SectionHeader(stringResource(R.string.jamaat_times))
-            GroupedCard {
-                Prayer.entries.forEachIndexed { i, p ->
-                    if (i > 0) RowDivider(16.dp)
-                    val r = cfg.rule(p)
-                    val j = PrayerSilence.jamaatTime(cfg, date, p, today)
+            item(key = "master") {
+                Spacer(Modifier.height(8.dp))
+                GroupedCard {
                     ListRow(
-                        title = FocusEngine.prayerLabel(ctx, p, false),
-                        subtitle = if (j.adjusted && !j.friday) stringResource(R.string.jamaat_adjusted, TimeFormat.time(ctx, j.at.toLocalTime())) else null,
-                        trailing = { Text(ruleLabel(ctx, r), color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium) },
-                        chevron = true,
-                        modifier = Modifier.testTag("jamaat-" + p.name.lowercase()),
-                        onClick = { editing = p },
-                    )
-                }
-                RowDivider(16.dp)
-                ListRow(
-                    title = stringResource(R.string.jumuah),
-                    trailing = { Text(TimeFormat.time(ctx, cfg.jumuahTime / 60, cfg.jumuahTime % 60), color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium) },
-                    chevron = true,
-                    modifier = Modifier.testTag("jamaat-jumuah"),
-                    onClick = { editingJumuah = true },
-                )
-            }
-            SectionFooter(stringResource(R.string.jamaat_footer))
-        }
-
-        item(key = "window") {
-            SectionHeader(stringResource(R.string.quiet_window))
-            GroupedCard {
-                if (jamaatMode) {
-                    StepperRow(stringResource(R.string.before_jamaat), cfg.beforeMinutes, 0, 45, 5, format = { TimeFormat.duration(ctx, it) }, tag = "before-jamaat") {
-                        vm.updatePrayer(cfg.copy(beforeMinutes = it))
-                    }
-                    RowDivider(16.dp)
-                    StepperRow(stringResource(R.string.after_jamaat), cfg.afterMinutes, 5, 60, 5, format = { TimeFormat.duration(ctx, it) }) {
-                        vm.updatePrayer(cfg.copy(afterMinutes = it))
-                    }
-                    RowDivider(16.dp)
-                    StepperRow(stringResource(R.string.jumuah_before), cfg.jumuahBeforeMinutes, 0, 90, 15, format = { TimeFormat.duration(ctx, it) },
-                        subtitle = stringResource(R.string.jumuah_before_sub)) {
-                        vm.updatePrayer(cfg.copy(jumuahBeforeMinutes = it))
-                    }
-                } else {
-                StepperRow(
-                    stringResource(R.string.start_label), cfg.delayMinutes, 0, 30, 5,
-                    format = { if (it == 0) ctx.getString(R.string.at_adhan) else ctx.getString(R.string.x_after_adhan, TimeFormat.duration(ctx, it)) },
-                ) { vm.updatePrayer(cfg.copy(delayMinutes = it)) }
-                RowDivider(16.dp)
-                StepperRow(stringResource(R.string.stay_quiet_for), cfg.durationMinutes, 10, 90, 5, format = { TimeFormat.duration(ctx, it) }) {
-                    vm.updatePrayer(cfg.copy(durationMinutes = it))
-                }
-                RowDivider(16.dp)
-                StepperRow(stringResource(R.string.jumuah_duration), cfg.jumuahMinutes, 30, 150, 15, format = { TimeFormat.duration(ctx, it) }) {
-                    vm.updatePrayer(cfg.copy(jumuahMinutes = it))
-                }
-                }
-                RowDivider(16.dp)
-                ListRow(
-                    title = stringResource(R.string.headsup_setting),
-                    subtitle = stringResource(R.string.headsup_setting_sub),
-                    trailing = { AppSwitch(cfg.headsUp, { vm.updatePrayer(cfg.copy(headsUp = it)) }) },
-                )
-                RowDivider(16.dp)
-                Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.how_quiet), style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(10.dp))
-                    SegmentedControl(FocusMode.entries.map { modeLabel(ctx, it, true) }, cfg.mode.ordinal, { vm.updatePrayer(cfg.copy(mode = FocusMode.entries[it])) })
-                }
-            }
-            if (!jamaatMode) SectionFooter(stringResource(R.string.jumuah_footer))
-        }
-
-        item(key = "ramadan-settings") {
-            SectionHeader(stringResource(R.string.ramadan))
-            GroupedCard {
-                Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.ramadan_mode), style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(10.dp))
-                    SegmentedControl(
-                        listOf(stringResource(R.string.auto), stringResource(R.string.on), stringResource(R.string.off)),
-                        cfg.ramadan.ordinal, { vm.updatePrayer(cfg.copy(ramadan = RamadanMode.entries[it])) },
-                    )
-                }
-                RowDivider(16.dp)
-                StepperRow(stringResource(R.string.taraweeh), cfg.taraweehMinutes, 0, 150, 15,
-                    format = { if (it == 0) ctx.getString(R.string.off) else TimeFormat.duration(ctx, it) },
-                    subtitle = stringResource(R.string.taraweeh_sub)) { vm.updatePrayer(cfg.copy(taraweehMinutes = it)) }
-                RowDivider(16.dp)
-                StepperRow(stringResource(R.string.hijri_adjust), cfg.hijriOffset, -2, 2, 1,
-                    format = { TimeFormat.digits(ctx, (if (it > 0) "+" else "") + it) },
-                    subtitle = TimeFormat.hijri(ctx, cfg.hijri(date))) { vm.updatePrayer(cfg.copy(hijriOffset = it)) }
-            }
-            SectionFooter(stringResource(R.string.ramadan_footer))
-        }
-
-        item(key = "calc") {
-            SectionHeader(stringResource(R.string.calculation))
-            GroupedCard {
-                ListRow(
-                    title = stringResource(R.string.calc_method),
-                    subtitle = methodName(ctx, cfg.effectiveMethod) + if (cfg.methodAuto) " · " + ctx.getString(R.string.auto_for_country) else "",
-                    leading = { IconTile(Icons.Rounded.Tune, Color(0xFF5B6B84)) },
-                    chevron = true, modifier = Modifier.testTag(SalahTags.METHOD), onClick = { methodDialog = true },
-                )
-                RowDivider(16.dp)
-                Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.asr_method), style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(10.dp))
-                    // Shows the Asr actually in use (Hanafi for Bangladesh). Picking the
-                    // country's own choice keeps it automatic, so moving countries still updates it.
-                    val countryAsr = AsrMethod.forCountry(cfg.place.country)
-                    SegmentedControl(
-                        listOf(stringResource(R.string.asr_hanafi), stringResource(R.string.asr_standard)),
-                        if (cfg.effectiveAsr == AsrMethod.HANAFI) 0 else 1,
-                        { i ->
-                            val pick = if (i == 0) AsrMethod.HANAFI else AsrMethod.STANDARD
-                            vm.updatePrayer(cfg.copy(asrAuto = pick == countryAsr, asr = pick))
+                        title = stringResource(R.string.salah_silence),
+                        subtitle = stringResource(if (cfg.enabled) R.string.salah_master_on else R.string.salah_intro),
+                        leading = { IconTile(Icons.Rounded.NotificationsActive, Emerald) },
+                        trailing = {
+                            AppSwitch(cfg.enabled, {
+                                vm.updatePrayer(cfg.copy(enabled = it))
+                                if (it && !vm.salahTipShown()) { vm.markSalahTip(); wizard = true }
+                            }, tag = SalahTags.MASTER)
                         },
-                        modifier = Modifier.testTag("salah-asr"),
+                    )
+                    RowDivider()
+                    ListRow(
+                        title = placeName(ctx, cfg.place),
+                        subtitle = listOf(
+                            WorldCities.countryName(cfg.place.country),
+                            if (cfg.place.id == City.GPS_ID) ctx.getString(R.string.from_your_location) else null,
+                        ).filterNot { it.isNullOrBlank() }.joinToString(" · "),
+                        leading = { IconTile(Icons.Rounded.Place, Brand.Azure) },
+                        chevron = true,
+                        modifier = Modifier.testTag(SalahTags.LOCATION),
+                        onClick = { placeDialog = true },
                     )
                 }
             }
-            SectionFooter(stringResource(R.string.calc_footer_v3))
+
+            item(key = "times") {
+                SectionHeader(stringResource(R.string.todays_times)) {
+                    if (jamaatMode && hasSeasons) Pill(seasonLabel(ctx, season, cfg).cap(), Emerald)
+                }
+                GroupedCard {
+                    today.times.entries.forEachIndexed { i, (p, t) ->
+                        if (i > 0) RowDivider(16.dp)
+                        val on = p in cfg.enabledPrayers
+                        val jumuah = p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY
+                        val (ws, we) = PrayerSilence.window(cfg, date, p, today)
+                        val j = if (jamaatMode) PrayerSilence.jamaatTime(cfg, date, p, today) else null
+                        val isNext = p == info.next.prayer && info.next.adhan.atZone(zone).toLocalDate() == date
+                        val range = TimeFormat.range(ctx, ws.toInstant(), we.toInstant(), zone)
+                        PrayerRow(
+                            name = FocusEngine.prayerLabel(ctx, p, jumuah),
+                            time = TimeFormat.time(ctx, j?.at?.toLocalTime() ?: t),
+                            quiet = when {
+                                j != null -> stringResource(R.string.adhan_x, TimeFormat.time(ctx, t)) + "\n" +
+                                    (if (on && cfg.enabled) stringResource(R.string.quiet_range, range) else stringResource(R.string.rings_normally))
+                                on && cfg.enabled -> stringResource(R.string.quiet_range, range)
+                                else -> stringResource(R.string.rings_normally)
+                            },
+                            highlight = isNext,
+                            checked = on,
+                            tag = "prayer-" + p.name.lowercase(),
+                        ) { v -> vm.updatePrayer(cfg.copy(enabledPrayers = if (v) cfg.enabledPrayers + p else cfg.enabledPrayers - p)) }
+                    }
+                }
+                SectionFooter(
+                    (if (jamaatMode) stringResource(R.string.times_are_jamaat) + " " else "") +
+                        stringResource(R.string.sunrise_x, TimeFormat.time(ctx, today.sunrise)) + " · " +
+                        stringResource(R.string.method_used_x, methodName(ctx, cfg.effectiveMethod))
+                )
+            }
+            if (!jamaatMode) item(key = "jamaat-nudge") {
+                Spacer(Modifier.height(8.dp))
+                GroupedCard {
+                    ListRow(
+                        title = stringResource(R.string.salah_nudge_title), subtitle = stringResource(R.string.salah_nudge_sub),
+                        leading = { IconTile(Icons.Rounded.Mosque, Emerald) }, chevron = true,
+                        onClick = { part = SalahPart.SETUP },
+                    )
+                }
+            }
+        } else {
+            // ---- Setup: the same three steps as the guided setup ----
+            item(key = "guided") {
+                GroupedCard(Modifier.padding(top = 4.dp)) {
+                    ListRow(
+                        title = stringResource(R.string.wizard_open), subtitle = stringResource(R.string.wizard_open_sub),
+                        leading = { IconTile(Icons.Rounded.AutoAwesome, Emerald) }, chevron = true,
+                        modifier = Modifier.testTag(SalahTags.WIZARD), onClick = { wizard = true },
+                    )
+                }
+            }
+            item(key = "step1") {
+                SectionHeader(stringResource(R.string.step_x, TimeFormat.number(ctx, 1), stringResource(R.string.wizard_place_title)))
+                GroupedCard {
+                    ListRow(
+                        title = placeName(ctx, cfg.place),
+                        subtitle = listOf(
+                            WorldCities.countryName(cfg.place.country),
+                            if (cfg.place.id == City.GPS_ID) ctx.getString(R.string.from_your_location) else null,
+                        ).filterNot { it.isNullOrBlank() }.joinToString(" · "),
+                        leading = { IconTile(Icons.Rounded.Place, Brand.Azure) },
+                        chevron = true,
+                        modifier = Modifier.testTag(SalahTags.LOCATION + "-setup"),
+                        onClick = { placeDialog = true },
+                    )
+                }
+            }
+            item(key = "step2") {
+                SectionHeader(stringResource(R.string.step_x, TimeFormat.number(ctx, 2), stringResource(R.string.wizard_times_title)))
+                GroupedCard {
+                    Column(Modifier.padding(16.dp)) {
+                        SegmentedControl(
+                            listOf(stringResource(R.string.timing_adhan), stringResource(R.string.timing_jamaat)),
+                            cfg.timing.ordinal,
+                            { vm.updatePrayer(cfg.copy(timing = PrayerTiming.entries[it])) },
+                            modifier = Modifier.testTag("salah-timing"),
+                        )
+                    }
+                    if (jamaatMode) {
+                        val set = cfg.set(season)
+                        Prayer.entries.forEach { p ->
+                            RowDivider(16.dp)
+                            val j = PrayerSilence.jamaatTime(cfg, date, p, today)
+                            ListRow(
+                                title = FocusEngine.prayerLabel(ctx, p, false),
+                                subtitle = if (j.adjusted && !j.friday) stringResource(R.string.jamaat_adjusted, TimeFormat.time(ctx, j.at.toLocalTime())) else null,
+                                trailing = { Text(ruleLabel(ctx, set.jamaat[p] ?: cfg.rule(p)), color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium) },
+                                chevron = true,
+                                modifier = Modifier.testTag("jamaat-" + p.name.lowercase()),
+                                onClick = { editing = p },
+                            )
+                        }
+                        RowDivider(16.dp)
+                        ListRow(
+                            title = stringResource(R.string.jumuah),
+                            trailing = { Text(TimeFormat.time(ctx, set.jumuahTime / 60, set.jumuahTime % 60), color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium) },
+                            chevron = true,
+                            modifier = Modifier.testTag("jamaat-jumuah"),
+                            onClick = { editingJumuah = true },
+                        )
+                    }
+                }
+                SectionFooter(
+                    if (!jamaatMode) stringResource(R.string.timing_adhan_footer)
+                    else if (hasSeasons) stringResource(R.string.season_editing_x, seasonLabel(ctx, season, cfg))
+                    else stringResource(R.string.jamaat_footer)
+                )
+                if (jamaatMode) {
+                    Spacer(Modifier.height(10.dp))
+                    GroupedCard {
+                        ListRow(
+                            title = stringResource(R.string.timetables_title),
+                            subtitle = if (hasSeasons) stringResource(R.string.timetables_on, seasonLabel(ctx, season, cfg)) else stringResource(R.string.timetables_sub),
+                            leading = { IconTile(Icons.Rounded.CalendarMonth, Color(0xFFE08A00)) }, chevron = true,
+                            modifier = Modifier.testTag(SalahTags.TIMETABLES), onClick = onOpenTimetables,
+                        )
+                        RowDivider()
+                        ListRow(
+                            title = stringResource(R.string.share_times_title), subtitle = stringResource(R.string.share_times_sub),
+                            leading = { IconTile(Icons.Rounded.QrCode2, Color(0xFF5B5BD6)) }, chevron = true,
+                            modifier = Modifier.testTag(SalahTags.SHARE), onClick = onOpenShare,
+                        )
+                    }
+                }
+            }
+            item(key = "step3") {
+                SectionHeader(stringResource(R.string.step_x, TimeFormat.number(ctx, 3), stringResource(R.string.wizard_length_title)))
+                GroupedCard {
+                    QuietLengthRows(cfg, ctx, onChange = vm::updatePrayer)
+                    RowDivider(16.dp)
+                    ListRow(
+                        title = stringResource(R.string.headsup_setting),
+                        subtitle = stringResource(R.string.headsup_setting_sub),
+                        trailing = { AppSwitch(cfg.headsUp, { vm.updatePrayer(cfg.copy(headsUp = it)) }) },
+                    )
+                    RowDivider(16.dp)
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.how_quiet), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(10.dp))
+                        SegmentedControl(FocusMode.entries.map { modeLabel(ctx, it, true) }, cfg.mode.ordinal, { vm.updatePrayer(cfg.copy(mode = FocusMode.entries[it])) })
+                    }
+                }
+                if (!jamaatMode) SectionFooter(stringResource(R.string.jumuah_footer))
+            }
+
+            item(key = "ramadan-settings") {
+                SectionHeader(stringResource(R.string.ramadan))
+                GroupedCard {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.ramadan_mode), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(10.dp))
+                        SegmentedControl(
+                            listOf(stringResource(R.string.auto), stringResource(R.string.on), stringResource(R.string.off)),
+                            cfg.ramadan.ordinal, { vm.updatePrayer(cfg.copy(ramadan = RamadanMode.entries[it])) },
+                        )
+                    }
+                    RowDivider(16.dp)
+                    StepperRow(stringResource(R.string.taraweeh), cfg.taraweehMinutes, 0, 150, 15,
+                        format = { if (it == 0) ctx.getString(R.string.off) else TimeFormat.duration(ctx, it) },
+                        subtitle = stringResource(R.string.taraweeh_sub)) { vm.updatePrayer(cfg.copy(taraweehMinutes = it)) }
+                }
+                SectionFooter(stringResource(R.string.ramadan_footer))
+            }
+
+            item(key = "more") {
+                SectionHeader(stringResource(R.string.calculation))
+                GroupedCard {
+                    ListRow(
+                        title = stringResource(R.string.salah_more), subtitle = stringResource(R.string.salah_more_sub),
+                        leading = { IconTile(Icons.Rounded.Tune, Color(0xFF5B6B84)) },
+                        trailing = {
+                            Icon(
+                                if (moreOpen) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null,
+                                tint = AppTheme.ext.textTertiary,
+                            )
+                        },
+                        modifier = Modifier.testTag(SalahTags.MORE), onClick = { moreOpen = !moreOpen },
+                    )
+                    if (moreOpen) {
+                        RowDivider(16.dp)
+                        ListRow(
+                            title = stringResource(R.string.calc_method),
+                            subtitle = methodName(ctx, cfg.effectiveMethod) + if (cfg.methodAuto) " · " + ctx.getString(R.string.auto_for_country) else "",
+                            chevron = true, modifier = Modifier.testTag(SalahTags.METHOD), onClick = { methodDialog = true },
+                        )
+                        RowDivider(16.dp)
+                        Column(Modifier.padding(16.dp)) {
+                            Text(stringResource(R.string.asr_method), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(10.dp))
+                            // Shows the Asr actually in use (Hanafi for Bangladesh). Picking the
+                            // country's own choice keeps it automatic, so moving countries still updates it.
+                            val countryAsr = AsrMethod.forCountry(cfg.place.country)
+                            SegmentedControl(
+                                listOf(stringResource(R.string.asr_hanafi), stringResource(R.string.asr_standard)),
+                                if (cfg.effectiveAsr == AsrMethod.HANAFI) 0 else 1,
+                                { i ->
+                                    val pick = if (i == 0) AsrMethod.HANAFI else AsrMethod.STANDARD
+                                    vm.updatePrayer(cfg.copy(asrAuto = pick == countryAsr, asr = pick))
+                                },
+                                modifier = Modifier.testTag("salah-asr"),
+                            )
+                        }
+                        RowDivider(16.dp)
+                        StepperRow(stringResource(R.string.hijri_adjust), cfg.hijriOffset, -2, 2, 1,
+                            format = { TimeFormat.digits(ctx, (if (it > 0) "+" else "") + it) },
+                            subtitle = TimeFormat.hijri(ctx, cfg.hijri(date))) { vm.updatePrayer(cfg.copy(hijriOffset = it)) }
+                    }
+                }
+                if (moreOpen) SectionFooter(stringResource(R.string.calc_footer_v3))
+            }
         }
     }
 
@@ -426,22 +485,24 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
         }
     }
     editing?.let { p ->
+        val set = cfg.set(season)
         JamaatDialog(
             title = FocusEngine.prayerLabel(ctx, p, false),
-            rule = cfg.rule(p),
+            rule = set.jamaat[p] ?: cfg.rule(p),
             adhan = today.times.getValue(p),
             allowAfterAdhan = true,
             onDismiss = { editing = null },
-        ) { r -> editing = null; vm.updatePrayer(cfg.copy(jamaat = cfg.jamaat + (p to r))) }
+        ) { r -> editing = null; vm.updatePrayer(cfg.withSet(season, set.copy(jamaat = set.jamaat + (p to r)))) }
     }
     if (editingJumuah) {
+        val set = cfg.set(season)
         JamaatDialog(
             title = stringResource(R.string.jumuah),
-            rule = JamaatRule(true, cfg.jumuahTime),
+            rule = JamaatRule(true, set.jumuahTime),
             adhan = today.times.getValue(Prayer.DHUHR),
             allowAfterAdhan = false,
             onDismiss = { editingJumuah = false },
-        ) { r -> editingJumuah = false; vm.updatePrayer(cfg.copy(jumuahTime = r.minutes)) }
+        ) { r -> editingJumuah = false; vm.updatePrayer(cfg.withSet(season, set.copy(jumuahTime = r.minutes))) }
     }
     if (methodDialog) {
         val auto = CalcMethod.forCountry(cfg.place.country)
@@ -456,7 +517,54 @@ fun SalahScreen(vm: MainViewModel, padding: PaddingValues) {
             vm.updatePrayer(if (i == 0) cfg.copy(methodAuto = true) else cfg.copy(methodAuto = false, method = CalcMethod.entries[i - 1]))
         }
     }
+    if (wizard) {
+        SalahWizard(vm, onClose = { wizard = false })
+    }
 }
+
+/** How long the phone stays quiet, for adhan or jamaat timing. Shared by Setup and the guided setup. */
+@Composable
+fun QuietLengthRows(cfg: PrayerConfig, ctx: Context, onChange: (PrayerConfig) -> Unit) {
+    if (cfg.timing == PrayerTiming.JAMAAT) {
+        StepperRow(stringResource(R.string.before_jamaat), cfg.beforeMinutes, 0, 45, 5, format = { TimeFormat.duration(ctx, it) }, tag = "before-jamaat") {
+            onChange(cfg.copy(beforeMinutes = it))
+        }
+        RowDivider(16.dp)
+        StepperRow(stringResource(R.string.after_jamaat), cfg.afterMinutes, 5, 60, 5, format = { TimeFormat.duration(ctx, it) }) {
+            onChange(cfg.copy(afterMinutes = it))
+        }
+        RowDivider(16.dp)
+        StepperRow(stringResource(R.string.jumuah_before), cfg.jumuahBeforeMinutes, 0, 90, 15, format = { TimeFormat.duration(ctx, it) },
+            subtitle = stringResource(R.string.jumuah_before_sub)) {
+            onChange(cfg.copy(jumuahBeforeMinutes = it))
+        }
+    } else {
+        StepperRow(
+            stringResource(R.string.start_label), cfg.delayMinutes, 0, 30, 5,
+            format = { if (it == 0) ctx.getString(R.string.at_adhan) else ctx.getString(R.string.x_after_adhan, TimeFormat.duration(ctx, it)) },
+        ) { onChange(cfg.copy(delayMinutes = it)) }
+        RowDivider(16.dp)
+        StepperRow(stringResource(R.string.stay_quiet_for), cfg.durationMinutes, 10, 90, 5, format = { TimeFormat.duration(ctx, it) }) {
+            onChange(cfg.copy(durationMinutes = it))
+        }
+        RowDivider(16.dp)
+        StepperRow(stringResource(R.string.jumuah_duration), cfg.jumuahMinutes, 30, 150, 15, format = { TimeFormat.duration(ctx, it) }) {
+            onChange(cfg.copy(jumuahMinutes = it))
+        }
+    }
+}
+
+/** First letter upper case, for labels that stand alone. */
+fun String.cap(): String = replaceFirstChar { it.titlecase() }
+
+/** "summer times", "Ramadan times", or "winter times" when a summer timetable exists. */
+fun seasonLabel(ctx: Context, s: com.emtiaj.dndscheduler.engine.Season, cfg: PrayerConfig): String = ctx.getString(
+    when (s) {
+        com.emtiaj.dndscheduler.engine.Season.SUMMER -> R.string.season_summer
+        com.emtiaj.dndscheduler.engine.Season.RAMADAN -> R.string.season_ramadan
+        com.emtiaj.dndscheduler.engine.Season.MAIN -> if (cfg.seasons.summer != null) R.string.season_winter else R.string.season_main
+    }
+)
 
 fun ruleLabel(ctx: Context, r: JamaatRule): String =
     if (r.fixed) TimeFormat.time(ctx, r.minutes / 60, r.minutes % 60)
@@ -465,7 +573,7 @@ fun ruleLabel(ctx: Context, r: JamaatRule): String =
 
 /** Pick a fixed jamaat time, or "N minutes after adhan" for prayers that move with the sun. */
 @Composable
-private fun JamaatDialog(title: String, rule: JamaatRule, adhan: java.time.LocalTime, allowAfterAdhan: Boolean, onDismiss: () -> Unit, onSave: (JamaatRule) -> Unit) {
+internal fun JamaatDialog(title: String, rule: JamaatRule, adhan: java.time.LocalTime, allowAfterAdhan: Boolean, onDismiss: () -> Unit, onSave: (JamaatRule) -> Unit) {
     val ctx = LocalContext.current
     var fixed by remember { mutableStateOf(rule.fixed || !allowAfterAdhan) }
     val start = if (rule.fixed) rule.minutes else (adhan.hour * 60 + adhan.minute + rule.minutes) % 1440
@@ -722,46 +830,6 @@ fun SalahPromo(onOpen: () -> Unit) {
             }
             Spacer(Modifier.width(8.dp))
             PillButton(stringResource(R.string.set_up), onOpen, color = Emerald)
-        }
-    }
-}
-
-/**
- * Shown when Salah Silence is turned on: calculated adhan times rarely match the local
- * mosque, so ask for the mosque's jamaat times. "Set times" switches to jamaat mode and
- * scrolls to the list; "Later" asks again next time it is turned on.
- */
-@Composable
-private fun SalahTimeTip(onSetTimes: () -> Unit, onLater: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onLater, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(
-            Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AppTheme.ext.card)
-                .testTag("salah-tip"),
-        ) {
-            Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0B3B2C), Color(0xFF0E5A41)))).padding(22.dp)) {
-                Column {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Emerald), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Mosque, null, tint = Color.White, modifier = Modifier.size(26.dp))
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.salah_tip_title), style = MaterialTheme.typography.headlineSmall, color = Color.White)
-                }
-            }
-            Column(Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
-                Text(stringResource(R.string.salah_tip_text), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.salah_tip_note), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
-            }
-            Box(
-                Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
-                    .background(Emerald).clickable(role = Role.Button, onClick = onSetTimes).testTag("salah-tip-set"),
-                contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.salah_tip_set), color = Color.White, style = MaterialTheme.typography.labelLarge) }
-            Box(
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(14.dp))
-                    .clickable(role = Role.Button, onClick = onLater).testTag("salah-tip-later"),
-                contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.later), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
         }
     }
 }

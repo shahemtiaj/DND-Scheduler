@@ -62,7 +62,6 @@ import com.emtiaj.dndscheduler.ui.onboarding.OnboardingScreen
 import com.emtiaj.dndscheduler.ui.settings.AboutScreen
 import com.emtiaj.dndscheduler.ui.salah.SalahScreen
 import com.emtiaj.dndscheduler.ui.settings.AutomationsScreen
-import com.emtiaj.dndscheduler.ui.settings.ImportantCallsScreen
 import com.emtiaj.dndscheduler.ui.today.TutorialOverlay
 import com.emtiaj.dndscheduler.ui.today.TutorialSteps
 import com.emtiaj.dndscheduler.ui.today.TutorialTargets
@@ -125,6 +124,11 @@ object Routes {
     const val PRIVACY = "privacy"
     const val AUTOMATIONS = "automations"
     const val CALLS = "calls"
+    const val RELIABILITY = "reliability"
+    const val LOG = "log"
+    const val MORE = "more"
+    const val TIMETABLES = "timetables"
+    const val SHARE_MOSQUE = "share-mosque"
 }
 
 object Tabs {
@@ -142,9 +146,11 @@ fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableSt
     LaunchedEffect(pendingRoute.value) {
         val r = pendingRoute.value ?: return@LaunchedEffect
         pendingRoute.value = null
-        if (r == Routes.PRAYER && nav.currentDestination?.route != Routes.ONBOARDING) {
-            nav.popBackStack(Routes.MAIN, inclusive = false)
-            tab.intValue = Tabs.SALAH
+        if (nav.currentDestination?.route == Routes.ONBOARDING) return@LaunchedEffect
+        when (r) {
+            Routes.PRAYER -> { nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.SALAH }
+            "today" -> { nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.TODAY }
+            Routes.RELIABILITY -> { nav.popBackStack(Routes.MAIN, inclusive = false); nav.navigate(Routes.RELIABILITY) }
         }
     }
     NavHost(
@@ -157,15 +163,27 @@ fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableSt
         popExitTransition = { slideOutHorizontally(tween(280)) { it / 3 } + fadeOut(tween(200)) },
     ) {
         composable(Routes.ONBOARDING) {
-            OnboardingScreen(vm) {
+            OnboardingScreen(vm) { prayer ->
                 vm.finishOnboarding()
+                if (prayer) { vm.markSalahTip(); vm.requestSalahWizard(); tab.intValue = Tabs.SALAH }
                 nav.navigate(Routes.MAIN) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
             }
         }
         composable(Routes.MAIN) { MainTabs(vm, nav, tab) }
         composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.AUTOMATIONS) { AutomationsScreen(vm, onBack = { nav.popBackStack() }) }
-        composable(Routes.CALLS) { ImportantCallsScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.CALLS) { com.emtiaj.dndscheduler.ui.settings.QuietModesScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.RELIABILITY) {
+            com.emtiaj.dndscheduler.ui.reliability.ReliabilityScreen(vm, onBack = { nav.popBackStack() }, onOpenLog = { nav.navigate(Routes.LOG) })
+        }
+        composable(Routes.TIMETABLES) { com.emtiaj.dndscheduler.ui.salah.MosqueTimetablesScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.SHARE_MOSQUE) { com.emtiaj.dndscheduler.ui.salah.ShareMosqueScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.LOG) { com.emtiaj.dndscheduler.ui.reliability.ReliabilityLogScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.MORE) {
+            com.emtiaj.dndscheduler.ui.settings.MoreSettingsScreen(vm, onBack = { nav.popBackStack() }, onReplayTutorial = {
+                vm.replayTutorial(); nav.popBackStack(Routes.MAIN, inclusive = false); pendingRoute.value = "today"
+            })
+        }
         composable(Routes.PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
     }
 }
@@ -227,10 +245,15 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                             vm, padding, snackbar,
                             onOpenPrayer = { tab = Tabs.SALAH },
                             onOpenAutomations = { nav.navigate(Routes.AUTOMATIONS) },
+                            onOpenReliability = { nav.navigate(Routes.RELIABILITY) },
                             targets = targets,
                             update = update,
                         )
-                        Tabs.SALAH -> SalahScreen(vm, padding)
+                        Tabs.SALAH -> SalahScreen(
+                            vm, padding,
+                            onOpenTimetables = { nav.navigate(Routes.TIMETABLES) },
+                            onOpenShare = { nav.navigate(Routes.SHARE_MOSQUE) },
+                        )
                         Tabs.INSIGHTS -> InsightsScreen(vm, padding)
                         else -> SettingsScreen(
                             vm, padding,
@@ -240,6 +263,8 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                             onOpenAutomations = { nav.navigate(Routes.AUTOMATIONS) },
                             onOpenCalls = { nav.navigate(Routes.CALLS) },
                             onReplayTutorial = { tutorialStep = 0; vm.replayTutorial(); tab = Tabs.TODAY },
+                            onOpenReliability = { nav.navigate(Routes.RELIABILITY) },
+                            onOpenMore = { nav.navigate(Routes.MORE) },
                         )
                     }
                 }

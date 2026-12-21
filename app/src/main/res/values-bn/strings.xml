@@ -225,7 +225,7 @@
 
     <!-- About -->
     <string name="dev_name">শাহ ইমতিয়াজ</string>
-    <string name="credits">ফন্ট: Inter (SIL Open Font License)।</string>
+    <string name="credits">ফন্ট: Inter, আর তানবিন ইসলাম সিয়ামের কালপুরুষ, OmicronLab (দুটোই SIL Open Font License)।</string>
 
     <!-- Privacy -->
     <string name="pp_h1">সংক্ষেপে</string>
