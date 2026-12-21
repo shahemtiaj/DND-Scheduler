@@ -222,4 +222,8 @@
     <string name="wnv4_7_title">Bangla that looks the same everywhere</string>
     <string name="wnv4_7_text">The Kalpurush font now comes with the app, so every phone shows the same letters.</string>
     <string name="rel_precise_footer">Some phones then show an alarm icon, and the next change appears as your next alarm on the lock screen. Turn this off if that bothers you; the app then uses ordinary exact alarms, which can be a little late in deep sleep.</string>
+
+    <!-- Privacy 4.0 -->
+    <string name="pp_h6">Mosque codes and the log</string>
+    <string name="pp_b6">The app has no internet access. Scanning a mosque QR code uses the scanner built into Google Play services, which only hands the scanned text back to the app. A shared mosque code holds jamaat times and the place name, nothing about you. The reliability log stays on your phone for 14 days and leaves it only if you tap “Send report”.</string>
 </resources>

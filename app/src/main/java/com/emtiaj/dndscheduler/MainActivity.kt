@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        pendingRoute.value = intent?.getStringExtra(EXTRA_ROUTE)
+        pendingRoute.value = routeFor(intent)
         lifecycle.addObserver(LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) vm.refresh() })
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
@@ -104,7 +104,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_ROUTE)?.let { pendingRoute.value = it }
+        routeFor(intent)?.let { pendingRoute.value = it }
+    }
+
+    /** A widget's screen, or "who can reach you" when opened from one of the app's DND modes. */
+    private fun routeFor(intent: Intent?): String? = when (intent?.action) {
+        android.app.NotificationManager.ACTION_AUTOMATIC_ZEN_RULE -> Routes.CALLS
+        else -> intent?.getStringExtra(EXTRA_ROUTE)
     }
 
     companion object {
@@ -150,7 +156,7 @@ fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableSt
         when (r) {
             Routes.PRAYER -> { nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.SALAH }
             "today" -> { nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.TODAY }
-            Routes.RELIABILITY -> { nav.popBackStack(Routes.MAIN, inclusive = false); nav.navigate(Routes.RELIABILITY) }
+            Routes.RELIABILITY, Routes.CALLS -> { nav.popBackStack(Routes.MAIN, inclusive = false); nav.navigate(r) }
         }
     }
     NavHost(

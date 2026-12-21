@@ -275,6 +275,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                         R.string.pp_h2 to R.string.pp_b2,
                         R.string.pp_h3 to R.string.pp_b3,
                         R.string.pp_h4 to R.string.pp_b4,
+                        R.string.pp_h6 to R.string.pp_b6,
                         R.string.pp_h5 to R.string.pp_b5,
                     ).forEach { (h, b) ->
                         Text(stringResource(h), style = MaterialTheme.typography.titleSmall)
