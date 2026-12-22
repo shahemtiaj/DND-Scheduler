@@ -276,6 +276,13 @@ fun FocusDial(
         else -> Color(0xFFC3CDE0)
     }
     val dotColor = if (onDark || AppTheme.ext.isDark) Color.White else Brand.Navy
+    // The arcs draw themselves in when the dial first shows, and the "now" dot breathes.
+    val motion = rememberMotion()
+    val reveal = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        reveal.animateTo(1f, androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    val pulse = rememberPulse(if (onDark) 1_600 else 2_400)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val sw = stroke.toPx()
@@ -296,7 +303,7 @@ fun FocusDial(
             val brush = Brush.sweepGradient(listOf(Brand.Cobalt, Brand.Azure, Brand.Cyan, Brand.Sky, Brand.Cobalt), c)
             arcs.forEach { a ->
                 val start = a.startFraction.coerceIn(0f, 1f) * 360f - 90f
-                val sweep = (a.endFraction.coerceIn(0f, 1f) - a.startFraction.coerceIn(0f, 1f)) * 360f
+                val sweep = (a.endFraction.coerceIn(0f, 1f) - a.startFraction.coerceIn(0f, 1f)) * 360f * reveal.value
                 if (sweep > 0.4f) {
                     if (a.color != null) drawArc(a.color, start, sweep, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
                     else drawArc(brush, start, sweep, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
@@ -304,6 +311,7 @@ fun FocusDial(
             }
             val na = Math.toRadians(nowFraction * 360.0 - 90)
             val p = Offset(c.x + r * cos(na).toFloat(), c.y + r * sin(na).toFloat())
+            if (pulse > 0f) drawCircle(Brand.Cyan.copy(alpha = 0.45f * (1f - pulse)), sw * (0.62f + 0.9f * pulse), p)
             drawCircle(Brand.Cyan, sw * 0.62f, p)
             drawCircle(dotColor, sw * 0.36f, p)
         }

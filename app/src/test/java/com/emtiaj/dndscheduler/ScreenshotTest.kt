@@ -47,6 +47,9 @@ import java.time.LocalTime
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = Application::class, qualifiers = "w393dp-h852dp-xxhdpi")
 class ScreenshotTest {
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun onlyWhenRecording() {
         // Image renders are for design review; skip them in normal test runs.
         Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")

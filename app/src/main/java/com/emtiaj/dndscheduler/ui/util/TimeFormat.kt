@@ -114,6 +114,17 @@ object TimeFormat {
         return duration(context, min)
     }
 
+    /** "Today", "Yesterday", or "Mon 14 Dec" in the app's language. */
+    fun dayLabel(context: Context, day: java.time.LocalDate, today: java.time.LocalDate = java.time.LocalDate.now()): String = when (day) {
+        today -> context.getString(R.string.day_today)
+        today.minusDays(1) -> context.getString(R.string.day_yesterday)
+        else -> {
+            val locale = context.resources.configuration.locales[0]
+            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
+            digits(context, day.format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale)))
+        }
+    }
+
     fun dayShort(context: Context, d: DayOfWeek): String =
         context.resources.getStringArray(R.array.days_short)[d.value - 1]
 

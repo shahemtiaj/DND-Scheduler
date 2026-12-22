@@ -12,6 +12,8 @@ class SafetyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         // keep about four months of history
         DndDatabase.get(applicationContext).usageDao()
             .deleteOlderThan(System.currentTimeMillis() - 120L * 24 * 3600 * 1000)
+        ReliabilityLog(applicationContext).purge()
+        com.emtiaj.dndscheduler.notify.WeeklySummary.maybePost(applicationContext)
         return Result.success()
     }
 }
