@@ -1,5 +1,7 @@
 package com.emtiaj.dndscheduler.ui.onboarding
 
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.ui.graphics.graphicsLayer
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -179,6 +181,8 @@ private fun WelcomePage() {
 @Composable
 private fun ChoosePage(prayer: Boolean, schedules: Boolean, onPrayer: (Boolean) -> Unit, onSchedules: (Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+        QuietOrbit(prayer, schedules, Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(18.dp))
         Text(stringResource(R.string.ob_choose_title), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(horizontal = 28.dp))
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.ob_choose_text), style = MaterialTheme.typography.bodyMedium, color = AppTheme.ext.textSecondary, modifier = Modifier.padding(horizontal = 28.dp))
@@ -195,13 +199,64 @@ private fun ChoosePage(prayer: Boolean, schedules: Boolean, onPrayer: (Boolean) 
     }
 }
 
+/**
+ * The night dial with what can go quiet circling around it. Picking a card below
+ * lights up its icon here, so the choice feels alive.
+ */
+@Composable
+private fun QuietOrbit(prayer: Boolean, schedules: Boolean, modifier: Modifier = Modifier) {
+    val motion = com.emtiaj.dndscheduler.ui.components.rememberMotion()
+    val turn = if (motion) {
+        val v by rememberInfiniteTransition(label = "orbit").animateFloat(
+            0f, 360f, infiniteRepeatable(tween(28_000, easing = LinearEasing), RepeatMode.Restart), label = "orbit-a",
+        )
+        v
+    } else 0f
+    val bob = com.emtiaj.dndscheduler.ui.components.rememberFloat(true)
+    val ring = AppTheme.ext.separator
+    val items = listOf(
+        Triple(Icons.Rounded.Mosque, Color(0xFF12A150), prayer),
+        Triple(Icons.Rounded.Schedule, Brand.Azure, schedules),
+        Triple(Icons.Rounded.Bedtime, Color(0xFF5B5BD6), schedules),
+        Triple(Icons.Rounded.Work, Color(0xFF0E9FA0), schedules),
+    )
+    Box(modifier.size(190.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(150.dp)) {
+            drawCircle(ring, style = androidx.compose.ui.graphics.drawscope.Stroke(
+                1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 10f)),
+            ))
+        }
+        Box(
+            Modifier.size(78.dp).graphicsLayer { translationY = bob * 3f * density }
+                .clip(CircleShape).background(Brand.heroGradientDark),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Bedtime, null, tint = Brand.Cyan, modifier = Modifier.size(34.dp))
+        }
+        items.forEachIndexed { i, (icon, color, on) ->
+            val a = Math.toRadians((turn + i * 90.0) - 90.0)
+            val lit by androidx.compose.animation.core.animateFloatAsState(
+                if (on) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 400f), label = "lit-$i",
+            )
+            Box(
+                Modifier.graphicsLayer {
+                    translationX = (75.dp.toPx() * kotlin.math.cos(a)).toFloat()
+                    translationY = (75.dp.toPx() * kotlin.math.sin(a)).toFloat()
+                    val k = 0.82f + 0.18f * lit
+                    scaleX = k; scaleY = k; alpha = 0.35f + 0.65f * lit
+                },
+            ) { IconTile(icon, color, size = 42.dp, corner = 13.dp) }
+        }
+    }
+}
+
 @Composable
 private fun ChoiceCard(icon: ImageVector, color: Color, title: Int, text: Int, selected: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     val i = remember { MutableInteractionSource() }
     Row(
         Modifier.padding(horizontal = 20.dp).fillMaxWidth().pressScale(i).clip(RoundedCornerShape(22.dp))
             .background(AppTheme.ext.card)
-            .then(if (selected) Modifier.border(2.dp, color, RoundedCornerShape(22.dp)) else Modifier)
+            .border(2.dp, animateColorAsState(if (selected) color else Color.Transparent, label = "choice-border").value, RoundedCornerShape(22.dp))
             .clickable(interactionSource = i, indication = null, role = androidx.compose.ui.semantics.Role.Checkbox) { onChange(!selected) }
             .testTag(tag).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -213,10 +268,17 @@ private fun ChoiceCard(icon: ImageVector, color: Color, title: Int, text: Int, s
             Text(stringResource(text), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
         }
         Spacer(Modifier.width(10.dp))
+        val pop by androidx.compose.animation.core.animateFloatAsState(
+            if (selected) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f), label = "check-pop",
+        )
         Box(
-            Modifier.size(26.dp).clip(CircleShape).background(if (selected) color else AppTheme.ext.separator),
+            Modifier.size(26.dp).clip(CircleShape)
+                .background(androidx.compose.ui.graphics.lerp(AppTheme.ext.separator, color, pop.coerceIn(0f, 1f))),
             contentAlignment = Alignment.Center,
-        ) { if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+        ) {
+            Icon(Icons.Rounded.Check, null, tint = Color.White,
+                modifier = Modifier.size(18.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop.coerceIn(0f, 1f) })
+        }
     }
 }
 
