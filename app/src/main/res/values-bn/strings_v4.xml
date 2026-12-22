@@ -255,4 +255,5 @@
     <string name="widget_salah_times_label">নামাজের সময়</string>
     <string name="widget_salah_times_desc">পাঁচ ওয়াক্তের সময় এক সারিতে</string>
     <string name="salah_today">আজকের নামাজ</string>
+    <string name="bedtime_sleep_for">%1$s ঘুম</string>
 </resources>

@@ -119,6 +119,61 @@ internal fun LiveCountdown(until: Instant, onAccent: Boolean, sizeSp: Float, mod
     androidx.glance.appwidget.AndroidRemoteViews(rv, modifier.height((sizeSp * 1.3f).dp))
 }
 
+/** A slow comet ring turning around an icon while the phone is quiet. */
+@Composable
+internal fun LiveRing(modifier: GlanceModifier) {
+    val ctx = LocalContext.current
+    androidx.glance.appwidget.AndroidRemoteViews(android.widget.RemoteViews(ctx.packageName, R.layout.w_live_ring), modifier)
+}
+
+enum class PingColor(val layout: Int) { CYAN(R.layout.w_live_ping_cyan), GREEN(R.layout.w_live_ping_green), LAVENDER(R.layout.w_live_ping_lav) }
+
+/** A dot that sends out a ring every second and a half: "this is happening now". */
+@Composable
+internal fun LivePing(color: PingColor, size: androidx.compose.ui.unit.Dp = 16.dp) {
+    val ctx = LocalContext.current
+    androidx.glance.appwidget.AndroidRemoteViews(android.widget.RemoteViews(ctx.packageName, color.layout), GlanceModifier.size(size))
+}
+
+/**
+ * Lines that take turns in the same spot, sliding up every few seconds (a ViewFlipper,
+ * which the launcher runs by itself). One line is shown as plain text.
+ */
+@Composable
+internal fun FlipText(
+    lines: List<String>,
+    color: Pair<Int, Int>,
+    sizeSp: Float,
+    bold: Boolean = false,
+    end: Boolean = false,
+    modifier: GlanceModifier = GlanceModifier,
+) {
+    val ctx = LocalContext.current
+    val list = lines.filter { it.isNotBlank() }.distinct()
+    val c = if (isNight(ctx)) color.second else color.first
+    val line = when {
+        end && bold -> R.layout.w_flip_line_end_bold
+        end -> R.layout.w_flip_line_end_normal
+        bold -> R.layout.w_flip_line_start_bold
+        else -> R.layout.w_flip_line_start_normal
+    }
+    val rv = android.widget.RemoteViews(ctx.packageName, R.layout.w_flipper)
+    list.ifEmpty { listOf("") }.forEach { t ->
+        val child = android.widget.RemoteViews(ctx.packageName, line).apply {
+            setTextViewText(R.id.w_flip_text, t)
+            setTextColor(R.id.w_flip_text, c)
+            setTextViewTextSize(R.id.w_flip_text, android.util.TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        }
+        rv.addView(R.id.w_flip, child)
+    }
+    androidx.glance.appwidget.AndroidRemoteViews(rv, modifier.height((sizeSp * 1.45f).dp))
+}
+
+internal val SecondaryArgb = 0xFF5B6478.toInt() to 0xFF96A0B8.toInt()
+internal val AccentArgb = 0xFF1D5BD6.toInt() to 0xFF8DB6FF.toInt()
+internal val GreenArgb = 0xFF0E9F6E.toInt() to 0xFF34D399.toInt()
+internal val OnAccentSoftArgb = 0xCCFFFFFF.toInt() to 0xCCFFFFFF.toInt()
+
 @Composable
 internal fun NoAccess() {
     val ctx = LocalContext.current
@@ -156,16 +211,26 @@ class QuickFocusWidget : LiveWidget() {
                 .padding(14.dp),
         ) {
             Row(GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>()), verticalAlignment = Alignment.CenterVertically) {
-                Image(ImageProvider(if (d.isOn) R.drawable.ic_w_moon_light else R.drawable.ic_w_moon), null, GlanceModifier.size(22.dp))
+                if (d.isOn) {
+                    Box(GlanceModifier.size(34.dp), contentAlignment = Alignment.Center) {
+                        LiveRing(GlanceModifier.fillMaxSize())
+                        Image(ImageProvider(R.drawable.ic_w_moon_light), null, GlanceModifier.size(18.dp))
+                    }
+                } else {
+                    Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(22.dp))
+                }
                 Spacer(GlanceModifier.width(8.dp))
                 Column(GlanceModifier.defaultWeight()) {
                     Text(if (d.isOn) d.title else ctx.getString(R.string.quick_focus),
                         style = TextStyle(color = if (d.isOn) TextOnAccent else TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                     if (until != null && !tall) {
                         LiveCountdown(until, onAccent = true, sizeSp = 16f)
+                    } else if (d.isOn) {
+                        Text(d.subtitle, style = TextStyle(color = ColorProvider(Color(0xCCFFFFFF), Color(0xCCFFFFFF)), fontSize = 12.sp), maxLines = 1)
                     } else {
-                        Text(if (d.isOn) d.subtitle else ctx.getString(R.string.widget_tap_to_quiet),
-                            style = TextStyle(color = if (d.isOn) ColorProvider(Color(0xCCFFFFFF), Color(0xCCFFFFFF)) else TextSecondary, fontSize = 12.sp), maxLines = 1)
+                        // Off: "tap a time" takes turns with what is coming next.
+                        FlipText(listOf(ctx.getString(R.string.widget_tap_to_quiet), if (d.upcoming.isNotEmpty()) "${d.title} · ${d.subtitle}" else ""),
+                            SecondaryArgb, 12f, modifier = GlanceModifier.fillMaxWidth())
                     }
                 }
             }
@@ -238,8 +303,11 @@ class StatusWidget : LiveWidget() {
                         DialBox(bmp, data, 96)
                         Spacer(GlanceModifier.width(14.dp))
                         Column(GlanceModifier.defaultWeight()) {
-                            Text(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.focus_off),
-                                style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (data.isOn) { LivePing(PingColor.CYAN, 14.dp); Spacer(GlanceModifier.width(4.dp)) }
+                                Text(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.focus_off),
+                                    style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+                            }
                             Text(data.title, style = TextStyle(color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                             Text(data.subtitle, style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 2)
                         }
@@ -291,6 +359,7 @@ class TodayWidget : LiveWidget() {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(ctx.getString(R.string.widget_up_next), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                         modifier = GlanceModifier.defaultWeight())
+                    if (data.isOn) { LivePing(PingColor.CYAN, 14.dp); Spacer(GlanceModifier.width(4.dp)) }
                     Text(if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
                         style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
                 }

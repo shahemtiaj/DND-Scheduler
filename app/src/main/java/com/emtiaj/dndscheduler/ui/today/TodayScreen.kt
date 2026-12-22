@@ -102,6 +102,12 @@ import com.emtiaj.dndscheduler.ui.components.FocusDial
 import com.emtiaj.dndscheduler.ui.components.Haptics
 import com.emtiaj.dndscheduler.ui.components.RollingText
 import com.emtiaj.dndscheduler.ui.components.aurora
+import com.emtiaj.dndscheduler.ui.components.starfield
+import com.emtiaj.dndscheduler.ui.components.rememberFloat
+import com.emtiaj.dndscheduler.ui.components.rememberMotion
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import com.emtiaj.dndscheduler.ui.components.enterOnce
 import com.emtiaj.dndscheduler.ui.components.rememberHapticView
 import com.emtiaj.dndscheduler.ui.components.rememberSecondsLeft
@@ -403,6 +409,8 @@ fun TodayScreen(
             } }
             items(schedules.size, key = { schedules[it].id }) { i ->
                 val s = schedules[i]
+                // Cards slide into their new place when one is added, removed or moved.
+                Box(Modifier.animateItem().enterOnce("sched-${s.id}", 6 + i)) {
                 ScheduleCard(
                     s = s,
                     t = status,
@@ -415,6 +423,7 @@ fun TodayScreen(
                     onDuplicate = { vm.duplicate(s, ctx.getString(R.string.copy_of, s.name)) },
                     onDelete = { deleteWithUndo(s) },
                 )
+                }
             }
             item(key = "hint") { Box(Modifier.enterOnce("home-hint", 6)) {
                 Text(
@@ -530,14 +539,34 @@ private fun HeroCard(
         else DialArc(st.coerceAtLeast(0f), e.coerceAtMost(1f), if (w.source == QuietSource.PRAYER) PrayerArc else null)
     }
     val nowFrac = (s.now.epochSecond - dayStart.epochSecond) / 86_400f
-    val fg = if (on) Color.White else MaterialTheme.colorScheme.onSurface
-    val fg2 = if (on) Color.White.copy(alpha = 0.78f) else ext.textSecondary
+    val fg by androidx.compose.animation.animateColorAsState(if (on) Color.White else MaterialTheme.colorScheme.onSurface, label = "hero-fg")
+    val fg2 by androidx.compose.animation.animateColorAsState(if (on) Color.White.copy(alpha = 0.78f) else ext.textSecondary, label = "hero-fg2")
 
+    // Going quiet: the night colour spreads out from the dial like ink, and back.
+    val motion = rememberMotion()
+    val reveal by androidx.compose.animation.core.animateFloatAsState(
+        if (on) 1f else 0f,
+        if (motion) androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing) else androidx.compose.animation.core.snap(),
+        label = "hero-reveal",
+    )
+    val heroOn = ext.heroOn
+    val heroOff = ext.heroOff
     Box(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).then(modifier).fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(if (on) ext.heroOn else ext.heroOff)
+            .drawBehind {
+                if (reveal < 1f) drawRect(heroOff)
+                if (reveal > 0f) {
+                    val c = androidx.compose.ui.geometry.Offset(78.dp.toPx(), 78.dp.toPx())
+                    val far = kotlin.math.hypot(size.width.toDouble(), size.height.toDouble()).toFloat()
+                    val path = androidx.compose.ui.graphics.Path().apply {
+                        addOval(androidx.compose.ui.geometry.Rect(c, far * reveal))
+                    }
+                    clipPath(path) { drawRect(heroOn) }
+                }
+            }
             .aurora(on, Brand.Cyan)
+            .starfield(on)
             .then(if (!on && !ext.isDark) Modifier.border(0.7.dp, ext.separator, RoundedCornerShape(28.dp)) else Modifier)
             .animateContentSize()
             .padding(18.dp)
@@ -546,7 +575,9 @@ private fun HeroCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FocusDial(arcs = arcs, nowFraction = nowFrac, size = 120.dp, stroke = 11.dp, onDark = on) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Rounded.Bedtime, null, tint = if (on) Brand.Cyan else MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                        val bob = rememberFloat(on)
+                        Icon(Icons.Rounded.Bedtime, null, tint = if (on) Brand.Cyan else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp).graphicsLayer { translationY = bob * 2.5f * density; rotationZ = bob * 8f })
                         // Under a day left: a clock that ticks every second.
                         val until = if (hasAccess) s.state?.until?.takeIf { it.isBefore(s.now.plusSeconds(86_400)) } else null
                         val seconds = rememberSecondsLeft(until)
@@ -782,13 +813,17 @@ private fun ScheduleCard(
         Box {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AppTheme.ext.card)
-                    .then(if (active) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(22.dp)) else Modifier)
+                    .then(if (active) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f + 0.45f * (1f - com.emtiaj.dndscheduler.ui.components.rememberPulse(2_400))), RoundedCornerShape(22.dp)) else Modifier)
                     .combinedClickable(onClick = onClick, onLongClick = { menu = true })
                     .testTag(TodayTags.SCHEDULE_PREFIX + s.id)
                     .padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconTile(scheduleIcon(s.icon), scheduleColor(s.color).copy(alpha = if (s.isEnabled && !dimmed) 1f else 0.45f), size = 42.dp, corner = 12.dp)
+                    // Switching a schedule on or off fades its colour instead of jumping.
+                    val tileAlpha by androidx.compose.animation.core.animateFloatAsState(if (s.isEnabled && !dimmed) 1f else 0.45f, label = "tile-alpha")
+                    val timeColor by androidx.compose.animation.animateColorAsState(
+                        if (s.isEnabled) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textSecondary, label = "time-color")
+                    IconTile(scheduleIcon(s.icon), scheduleColor(s.color).copy(alpha = tileAlpha), size = 42.dp, corner = 12.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -801,7 +836,7 @@ private fun ScheduleCard(
                         Text(
                             "${TimeFormat.time(ctx, s.startHour, s.startMinute)} - ${TimeFormat.time(ctx, s.endHour, s.endMinute)}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (s.isEnabled) MaterialTheme.colorScheme.onSurface else AppTheme.ext.textSecondary,
+                            color = timeColor,
                         )
                         Text(
                             TimeFormat.daysSummary(ctx, s.dayOfWeekSet) + " · " + modeLabel(ctx, s.focusMode),

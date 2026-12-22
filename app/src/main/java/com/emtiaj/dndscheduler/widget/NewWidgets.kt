@@ -162,8 +162,10 @@ class PrayerWidget : LiveWidget() {
                 Text(ctx.getString(if (cfg.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT) R.string.next_jamaat else R.string.widget_prayer_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
                     modifier = GlanceModifier.defaultWeight())
                 if (wide) {
-                    Text(TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())),
-                        style = TextStyle(color = TextSecondary, fontSize = 11.sp), maxLines = 1)
+                    FlipText(
+                        listOf(TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())), ramadanLine.orEmpty()),
+                        SecondaryArgb, 11f, end = true, modifier = GlanceModifier.width(150.dp),
+                    )
                 }
             }
             Spacer(GlanceModifier.height(6.dp))
@@ -206,6 +208,8 @@ class PrayerWidget : LiveWidget() {
             }
             if (quietNow && wide) {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    LivePing(PingColor.GREEN, 14.dp)
+                    Spacer(GlanceModifier.width(4.dp))
                     Text(statusLine, style = TextStyle(color = GreenText, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
                         modifier = GlanceModifier.defaultWeight())
                     Spacer(GlanceModifier.width(8.dp))
@@ -356,16 +360,19 @@ class ToggleWidget : LiveWidget() {
             val action = if (data.hasAccess) actionRunCallback<ToggleCallback>() else actionStartActivity<MainActivity>()
             Box(GlanceModifier.fillMaxSize().clickable(action), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        GlanceModifier.size(if (big) 64.dp else 48.dp)
-                            .background(ImageProvider(if (data.isOn) R.drawable.wbg_circle_on else R.drawable.wbg_circle_off)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            ImageProvider(if (data.isOn) R.drawable.ic_w_moon_light else R.drawable.ic_w_moon),
-                            ctx.getString(R.string.widget_toggle_label),
-                            GlanceModifier.size(if (big) 30.dp else 24.dp),
-                        )
+                    Box(GlanceModifier.size(if (big) 76.dp else 56.dp), contentAlignment = Alignment.Center) {
+                        if (data.isOn) LiveRing(GlanceModifier.fillMaxSize())
+                        Box(
+                            GlanceModifier.size(if (big) 60.dp else 44.dp)
+                                .background(ImageProvider(if (data.isOn) R.drawable.wbg_circle_on else R.drawable.wbg_circle_off)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                ImageProvider(if (data.isOn) R.drawable.ic_w_moon_light else R.drawable.ic_w_moon),
+                                ctx.getString(R.string.widget_toggle_label),
+                                GlanceModifier.size(if (big) 28.dp else 22.dp),
+                            )
+                        }
                     }
                     if (big) {
                         Spacer(GlanceModifier.height(4.dp))

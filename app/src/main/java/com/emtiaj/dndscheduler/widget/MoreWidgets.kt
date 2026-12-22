@@ -111,7 +111,8 @@ class BedtimeWidget : LiveWidget() {
                 .clickable(actionStartActivity<MainActivity>()),
         ) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Image(ImageProvider(R.drawable.ic_w_moon_light), null, GlanceModifier.size(18.dp))
+                if (b.sleeping) LivePing(PingColor.LAVENDER, 18.dp)
+                else Image(ImageProvider(R.drawable.ic_w_moon_light), null, GlanceModifier.size(18.dp))
                 Spacer(GlanceModifier.width(6.dp))
                 Text(
                     ctx.getString(if (b.sleeping) R.string.bedtime_sleeping else R.string.widget_bedtime_label),
@@ -119,9 +120,11 @@ class BedtimeWidget : LiveWidget() {
                     modifier = GlanceModifier.defaultWeight(),
                 )
                 if (wide) {
-                    Text(
-                        b.alarm?.let { ctx.getString(R.string.bedtime_alarm_at, TimeFormat.time(ctx, it)) } ?: ctx.getString(R.string.bedtime_no_alarm),
-                        style = TextStyle(color = WhiteSoft, fontSize = 11.sp), maxLines = 1,
+                    val sleepLen = if (b.start != null && b.end != null && !b.sleeping)
+                        ctx.getString(R.string.bedtime_sleep_for, TimeFormat.durationBetween(ctx, b.start, b.end)) else ""
+                    FlipText(
+                        listOf(b.alarm?.let { ctx.getString(R.string.bedtime_alarm_at, TimeFormat.time(ctx, it)) } ?: ctx.getString(R.string.bedtime_no_alarm), sleepLen),
+                        0xB3FFFFFF.toInt() to 0xB3FFFFFF.toInt(), 11f, end = true, modifier = GlanceModifier.width(140.dp),
                     )
                 }
             }
@@ -209,14 +212,22 @@ class SalahTimesWidget : LiveWidget() {
                     Spacer(GlanceModifier.width(6.dp))
                     Text(ctx.getString(R.string.salah_today), style = TextStyle(color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                         maxLines = 1, modifier = GlanceModifier.defaultWeight())
-                    Text(
-                        when {
-                            !cfg.enabled -> ctx.getString(R.string.state_off_short)
-                            quietNow -> ctx.getString(R.string.widget_prayer_quiet_now)
-                            else -> ctx.getString(R.string.widget_prayer_in, TimeFormat.durationBetween(ctx, now, n.at))
-                        },
-                        style = TextStyle(color = if (quietNow) Green else Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
-                    )
+                    if (quietNow) {
+                        LivePing(PingColor.GREEN, 14.dp)
+                        Spacer(GlanceModifier.width(4.dp))
+                        Text(ctx.getString(R.string.widget_prayer_quiet_now),
+                            style = TextStyle(color = Green, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                    } else {
+                        val name = FocusEngine.prayerLabel(ctx, n.prayer, n.isJumuah)
+                        FlipText(
+                            listOf(
+                                "$name " + ctx.getString(R.string.widget_prayer_in, TimeFormat.durationBetween(ctx, now, n.at)),
+                                if (cfg.enabled && n.quietFrom != null) ctx.getString(R.string.widget_prayer_quiet_at, TimeFormat.time(ctx, n.local(n.quietFrom))) else "",
+                                TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())),
+                            ),
+                            AccentArgb, 12f, bold = true, end = true, modifier = GlanceModifier.width(170.dp),
+                        )
+                    }
                 }
                 Spacer(GlanceModifier.height(8.dp))
             }
@@ -224,7 +235,8 @@ class SalahTimesWidget : LiveWidget() {
                 n.all.forEachIndexed { i, (p, t) ->
                     if (i > 0) Spacer(GlanceModifier.width(4.dp))
                     val isNext = i == n.nextIndex
-                    val isQuiet = quietNow && i == n.nextIndex - 1
+                    // The prayer being kept quiet is the one before "next" (Isha, once next is tomorrow's Fajr).
+                    val isQuiet = quietNow && i == (if (n.nextIndex == 0) n.all.lastIndex else n.nextIndex - 1)
                     Column(
                         GlanceModifier.defaultWeight().padding(vertical = 6.dp).then(
                             when {

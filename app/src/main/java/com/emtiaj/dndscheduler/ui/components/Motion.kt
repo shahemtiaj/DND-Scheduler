@@ -142,6 +142,57 @@ fun RollingText(text: String, style: TextStyle, color: Color, modifier: Modifier
     }
 }
 
+/** 0→1 once when something first shows (charts growing, rings filling); 1 straight away without motion. */
+@Composable
+fun rememberGrow(durationMs: Int = 900, delayMs: Long = 120): Float {
+    val motion = rememberMotion()
+    val p = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (motion) { delay(delayMs); p.animateTo(1f, tween(durationMs, easing = FastOutSlowInEasing)) }
+    }
+    return p.value
+}
+
+/** Item [i] of [n]'s share of a staggered [grow]: each starts a little after the one before. */
+fun stagger(grow: Float, i: Int, n: Int, overlap: Float = 3f): Float =
+    ((grow * (n + overlap) - i) / overlap).coerceIn(0f, 1f)
+
+/**
+ * A few stars that twinkle on the night-blue card while the phone is quiet.
+ * Positions are fixed, so it looks like the same sky every time.
+ */
+fun Modifier.starfield(active: Boolean): Modifier = composed {
+    if (!active || !rememberMotion()) return@composed this
+    val t by rememberInfiniteTransition(label = "stars").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(6_000, easing = LinearEasing)), label = "stars-t",
+    )
+    drawBehind {
+        Stars.forEach { (x, y, r, phase) ->
+            val tw = (sin((t + phase) * 2 * Math.PI).toFloat() + 1f) / 2f
+            drawCircle(Color.White.copy(alpha = 0.15f + 0.55f * tw), r * density * (0.7f + 0.3f * tw), Offset(size.width * x, size.height * y))
+        }
+    }
+}
+
+private val Stars = listOf(
+    floatArrayOf(0.48f, 0.12f, 1.2f, 0.0f), floatArrayOf(0.63f, 0.08f, 0.9f, 0.3f), floatArrayOf(0.82f, 0.16f, 1.4f, 0.6f),
+    floatArrayOf(0.93f, 0.34f, 0.8f, 0.15f), floatArrayOf(0.72f, 0.28f, 1.0f, 0.8f), floatArrayOf(0.56f, 0.40f, 0.7f, 0.45f),
+    floatArrayOf(0.88f, 0.58f, 1.1f, 0.9f), floatArrayOf(0.97f, 0.12f, 0.9f, 0.7f), floatArrayOf(0.40f, 0.05f, 0.8f, 0.25f),
+    floatArrayOf(0.77f, 0.50f, 0.6f, 0.55f),
+).map { Quad(it[0], it[1], it[2], it[3]) }
+
+private data class Quad(val x: Float, val y: Float, val r: Float, val phase: Float)
+
+/** The moon drifts up and down a little, like it is floating. */
+@Composable
+fun rememberFloat(active: Boolean): Float {
+    if (!active || !rememberMotion()) return 0f
+    val v by rememberInfiniteTransition(label = "float").animateFloat(
+        -1f, 1f, infiniteRepeatable(tween(2_800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "float-v",
+    )
+    return v
+}
+
 /** A light tick under the finger when something starts or stops. */
 object Haptics {
     fun confirm(view: View) {

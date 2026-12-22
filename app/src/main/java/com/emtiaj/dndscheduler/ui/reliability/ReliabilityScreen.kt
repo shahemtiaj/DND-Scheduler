@@ -1,5 +1,6 @@
 package com.emtiaj.dndscheduler.ui.reliability
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -345,16 +346,19 @@ fun dayStates(
 @Composable
 private fun DayStrip(days: List<DayState>) {
     val ext = AppTheme.ext
+    val g = com.emtiaj.dndscheduler.ui.components.rememberGrow(1_000, 250)
     Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp).testTag("rel-days")) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            days.forEach { d ->
+            days.forEachIndexed { i, d ->
+                // The days pop in one by one, oldest first.
+                val k = com.emtiaj.dndscheduler.ui.components.stagger(g, i, days.size)
                 val c = when (d) {
                     DayState.ON_TIME -> ext.success
                     DayState.LATE -> ext.warning
                     DayState.FAILED -> ext.danger
                     DayState.EMPTY -> ext.separator
                 }
-                Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(c))
+                Box(Modifier.size(14.dp).graphicsLayer { scaleX = k; scaleY = k; alpha = k }.clip(RoundedCornerShape(4.dp)).background(c))
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -369,15 +373,17 @@ private fun DayStrip(days: List<DayState>) {
 fun ScoreRing(score: Int, color: Color, size: Dp) {
     val ctx = LocalContext.current
     val track = AppTheme.ext.separator
+    val g = com.emtiaj.dndscheduler.ui.components.rememberGrow(1_100)
+    val shown = (score * g).toInt()
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val stroke = size.toPx() * 0.11f
             val inset = stroke / 2
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
             drawArc(track, -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-            drawArc(color, -90f, 360f * score / 100f, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(color, -90f, 360f * score / 100f * g, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
         }
-        Text(TimeFormat.digits(ctx, "$score%"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(TimeFormat.digits(ctx, "$shown%"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
 

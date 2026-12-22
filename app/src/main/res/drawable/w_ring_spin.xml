@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A comet-tail ring that turns slowly around the moon while the phone is quiet.
+     Driven by an indeterminate ProgressBar, which widgets are allowed to animate. -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="0" android:toDegrees="360"
+    android:pivotX="50%" android:pivotY="50%">
+    <shape android:shape="ring" android:innerRadiusRatio="2.35" android:thicknessRatio="14" android:useLevel="false">
+        <gradient android:type="sweep" android:startColor="#0022C5F0" android:centerColor="#5522C5F0" android:endColor="#FF7FE3FF" />
+    </shape>
+</rotate>

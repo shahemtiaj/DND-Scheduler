@@ -88,7 +88,16 @@ class MainActivity : ComponentActivity() {
     private val sharedText = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
+        // Leaving the splash: the moon grows a little and fades into the app.
+        if (com.emtiaj.dndscheduler.ui.components.Motion.enabled(this)) {
+            splash.setOnExitAnimationListener { p ->
+                val icon = p.iconView
+                p.view.animate().alpha(0f).setDuration(380).setStartDelay(60).withEndAction { p.remove() }.start()
+                icon.animate().scaleX(1.35f).scaleY(1.35f).alpha(0f).setDuration(380)
+                    .setInterpolator(android.view.animation.AccelerateInterpolator()).start()
+            }
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingRoute.value = routeFor(intent)
