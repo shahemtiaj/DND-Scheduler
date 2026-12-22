@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.1.0 (versionCode 6)
+
+- Every Bangla line rewritten in everyday Bangla, based on how Bangladeshi news sites, Islamic pages and users write about phones. Prayer names follow the Islamic Foundation: জোহর and ইশা (were যোহর and এশা).
+- The reliability log shows prayer names in the app's current language, including older entries.
+- Ramadan: the next-prayer widget counts down to Sehri's end and to Iftar.
+- New home card when silence started or ended late at least twice in a week, naming the fix for that phone brand.
+- Reliability screen: a 14-day strip of on-time, late and failed days.
+- Home: when nothing is silent, the hero names the next quiet time.
+- Developer page: story up to 4.1, what's coming next, thanks to testers, and "Report a problem" that attaches the reliability log.
+- Google Play's own review card, once, after two good weeks; Play's full-screen update when an update has waited 14 days.
+- Newer androidx.fragment (Play flagged 1.1.0 as outdated); removed deprecated status/navigation bar colours.
+
 ## 4.0.0 (versionCode 5)
 
 The release is about one thing first: prayer silence that starts and ends on time on every phone. 3.0 could start a few minutes late, sometimes not start at all, and sometimes never switch off. The causes were found in the code and each one is fixed.

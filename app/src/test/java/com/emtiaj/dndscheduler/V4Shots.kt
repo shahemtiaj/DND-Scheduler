@@ -179,6 +179,14 @@ class V4Shots {
     @Test @Config(qualifiers = "+bn") fun settingsLowerBangla() = shoot("45_settings_lower_bn") { settings(); swipe(2) }
     @Test @Config(qualifiers = "+bn") fun quickSheetBangla() = shoot("46_quick_sheet_bn", before = { com.emtiaj.dndscheduler.engine.FocusActions.endNow(ctx) }) { scrollTo("quick-more"); click("quick-more") }
     @Test @Config(qualifiers = "+bn") fun logBangla() = shoot("47_log_bn") { settings(); click("open-reliability"); scrollTo("see-log"); click("see-log") }
+    @Test @Config(qualifiers = "+bn") fun aboutLowerBangla() = shoot("48_about_lower_bn") { settings(); scrollTo("open-about"); click("open-about"); swipe(2) }
+    @Test @Config(qualifiers = "+bn") fun salahSetupLowerBangla() = shoot("49_salah_setup_lower_bn") { salah(); setup(); swipe(2) }
+    @Test @Config(qualifiers = "+bn") fun reliabilityLowerBangla() = shoot("55_reliability_lower_bn") { settings(); click("open-reliability"); swipe(2) }
+    @Test @Config(qualifiers = "+bn") fun moreBangla() = shoot("56_more_bn") { settings(); scrollTo("open-more"); click("open-more") }
+    @Test @Config(qualifiers = "+bn") fun whoCanReachBangla() = shoot("57_who_can_reach_bn", before = {
+        ZenModes.override = { FakeZen() }
+        prefs.setPeople(com.emtiaj.dndscheduler.data.PeopleRules(custom = true))
+    }) { settings(); scrollTo("open-calls"); click("open-calls") }
     @Test fun more() = shoot("40_more") { settings(); scrollTo("open-more"); click("open-more") }
 
     // ---- First run and What's new ----

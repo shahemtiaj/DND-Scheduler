@@ -373,7 +373,7 @@ class TodayButtonsTest {
     @Test fun whats_new_shows_once_for_updating_users() {
         prefs.setSeenVersion(0)
         launch()
-        seeText("What’s new in 4.0")
+        seeText("What’s new in 4.1")
         compose.onNodeWithTag("whats-new-ok").performClick()
         waitFor("seen saved") { prefs.current.seenVersion == MainViewModel.WHATS_NEW_VERSION }
     }
