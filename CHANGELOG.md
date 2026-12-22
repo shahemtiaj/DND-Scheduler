@@ -1,6 +1,9 @@
 # Changelog
 
 ## 4.1.0 (versionCode 6)
+- Widgets come alive: a slow comet ring turns around the moon while quiet (Quick Focus, One-tap), a dot sends out pings for "quiet now" (Status, Up next, Prayer, Salah times, Bedtime), and info lines take turns sliding up (next prayer / quiet from / Hijri date, alarm / hours of sleep, "tap a time" / what is next). All run by the launcher, with no extra updates.
+- App: going quiet spreads the night colour out from the dial like ink, stars twinkle on the card, the moon floats; stats count up, the week chart and reliability days grow in, the score ring fills; schedule cards slide into place and fade when switched; the splash screen's moon grows and fades into the app.
+- Onboarding: "What should go quiet?" now has a slowly circling picture whose icons light up as you choose.
 - Widgets: every widget reloads its data right after a tap. Before, Android kept the old widget session alive for about a minute, so Start/End looked like they did nothing.
 - Widgets: live countdown that ticks every second (a Chronometer, so no extra updates or battery).
 - New widgets: Bedtime (time to bed, Sleep now, wake time) and Salah times (all five in one row).
