@@ -1,6 +1,11 @@
 # Changelog
 
 ## 4.1.0 (versionCode 6)
+- Fixed: crash on opening the app on some phones (Xiaomi HyperOS): the splash-screen library fails when a custom exit animation is set and the system gives no icon view. The app now fades in by itself instead.
+- Fixed: widget buttons did nothing on phones that block background broadcasts to a sleeping app (Xiaomi, Oppo, Vivo with Autostart off). Every widget button now opens an invisible screen that does the job and closes at once, and shows a short confirmation. Covered by tests that tap the real rendered buttons.
+- Widgets redesigned ("Night Glass"): rich gradients per family (cobalt for focus, emerald with a mosque skyline for Salah, indigo with stars for Bedtime), two soft lights that drift in circles behind them (faster while quiet), glass shine, glass orb with a turning ring, big numbers, pill buttons.
+- Home: when nothing is running, the top card has one-tap lengths (30m / 1h / 2h / More), so going quiet takes one tap from the top.
+- Floating glass tab bar with a sliding highlight.
 - Widgets come alive: a slow comet ring turns around the moon while quiet (Quick Focus, One-tap), a dot sends out pings for "quiet now" (Status, Up next, Prayer, Salah times, Bedtime), and info lines take turns sliding up (next prayer / quiet from / Hijri date, alarm / hours of sleep, "tap a time" / what is next). All run by the launcher, with no extra updates.
 - App: going quiet spreads the night colour out from the dial like ink, stars twinkle on the card, the moon floats; stats count up, the week chart and reliability days grow in, the score ring fills; schedule cards slide into place and fade when switched; the splash screen's moon grows and fades into the app.
 - Onboarding: "What should go quiet?" now has a slowly circling picture whose icons light up as you choose.
