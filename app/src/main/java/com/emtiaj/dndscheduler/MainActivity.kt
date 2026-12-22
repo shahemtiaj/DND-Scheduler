@@ -1,5 +1,23 @@
 package com.emtiaj.dndscheduler
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.graphicsLayer
 import android.content.Intent
 import android.os.Bundle
@@ -256,43 +274,17 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
             containerColor = AppTheme.ext.groupedBackground,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                Column(Modifier.fillMaxWidth()) {
-                    HorizontalDivider(thickness = 0.5.dp, color = AppTheme.ext.separator)
-                    NavigationBar(containerColor = AppTheme.ext.card, tonalElevation = 0.dp) {
-                        val items = listOf(
-                            Triple(R.string.tab_today, Icons.Rounded.Bedtime, Tabs.TODAY),
-                            Triple(R.string.tab_salah, Icons.Rounded.Mosque, Tabs.SALAH),
-                            Triple(R.string.tab_insights, Icons.Rounded.Insights, Tabs.INSIGHTS),
-                            Triple(R.string.tab_settings, Icons.Rounded.Settings, Tabs.SETTINGS),
-                        )
-                        items.forEach { (label, icon, i) ->
-                            NavigationBarItem(
-                                selected = tab == i,
-                                onClick = { tab = i },
-                                icon = {
-                                    // The picked tab's icon gives a small springy hop.
-                                    val hop by androidx.compose.animation.core.animateFloatAsState(
-                                        if (tab == i) 1f else 0f,
-                                        androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f), label = "tab-hop",
-                                    )
-                                    Icon(icon, null, Modifier.graphicsLayer {
-                                        val k = 1f + 0.12f * hop * (1f - hop) * 4f
-                                        scaleX = k; scaleY = k; translationY = -2f * density * hop
-                                    })
-                                },
-                                label = { Text(stringResource(label), style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.testTag("tab-$i").then(if (i == Tabs.SALAH) Modifier.tutorialTarget(targets, "salah-tab") else Modifier),
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                    unselectedIconColor = AppTheme.ext.textTertiary,
-                                    unselectedTextColor = AppTheme.ext.textSecondary,
-                                ),
-                            )
-                        }
-                    }
-                }
+                FloatingTabBar(
+                    tab = tab,
+                    onTab = { tab = it },
+                    items = listOf(
+                        Triple(R.string.tab_today, Icons.Rounded.Bedtime, Tabs.TODAY),
+                        Triple(R.string.tab_salah, Icons.Rounded.Mosque, Tabs.SALAH),
+                        Triple(R.string.tab_insights, Icons.Rounded.Insights, Tabs.INSIGHTS),
+                        Triple(R.string.tab_settings, Icons.Rounded.Settings, Tabs.SETTINGS),
+                    ),
+                    itemModifier = { i -> if (i == Tabs.SALAH) Modifier.tutorialTarget(targets, "salah-tab") else Modifier },
+                )
             },
         ) { padding ->
             Box(Modifier.fillMaxSize()) {
@@ -348,3 +340,75 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
         }
     }
 }
+
+/**
+ * The tab bar: a floating glass pill (in the spirit of iOS 26 and Material 3 Expressive)
+ * with a highlight that springs from tab to tab, and icons that hop when picked.
+ */
+@androidx.compose.runtime.Composable
+private fun FloatingTabBar(
+    tab: Int,
+    onTab: (Int) -> Unit,
+    items: List<Triple<Int, androidx.compose.ui.graphics.vector.ImageVector, Int>>,
+    itemModifier: (Int) -> Modifier,
+) {
+    val ext = AppTheme.ext
+    val haptic = com.emtiaj.dndscheduler.ui.components.rememberHapticView()
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 10.dp),
+    ) {
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier.fillMaxWidth().height(64.dp)
+                .shadow(18.dp, shape, ambientColor = Color(0x331D5BD6), spotColor = Color(0x401D5BD6))
+                .clip(shape)
+                .background(ext.card)
+                .border(0.6.dp, ext.separator, shape)
+                .padding(5.dp),
+        ) {
+            val w = maxWidth / items.size
+            val index = items.indexOfFirst { it.third == tab }.coerceAtLeast(0)
+            val x by androidx.compose.animation.core.animateDpAsState(
+                w * index, androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 420f), label = "tab-pill",
+            )
+            // The sliding highlight behind the picked tab.
+            androidx.compose.foundation.layout.Box(
+                Modifier.offset(x = x).width(w).fillMaxHeight()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = if (ext.isDark) 0.22f else 0.11f)),
+            )
+            Row(Modifier.fillMaxSize()) {
+                items.forEach { (label, icon, i) ->
+                    val selected = tab == i
+                    val tint by androidx.compose.animation.animateColorAsState(
+                        if (selected) MaterialTheme.colorScheme.primary else ext.textSecondary, label = "tab-tint",
+                    )
+                    val hop by androidx.compose.animation.core.animateFloatAsState(
+                        if (selected) 1f else 0f,
+                        androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f), label = "tab-hop",
+                    )
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight()
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+                            .clickable(
+                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                indication = null, role = androidx.compose.ui.semantics.Role.Tab,
+                            ) { if (!selected) com.emtiaj.dndscheduler.ui.components.Haptics.tick(haptic); onTab(i) }
+                            .semantics { this.selected = selected }
+                            .testTag("tab-$i").then(itemModifier(i)),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp).graphicsLayer {
+                            val k = 1f + 0.14f * hop * (1f - hop) * 4f
+                            scaleX = k; scaleY = k; translationY = -1.5f * density * hop
+                        })
+                        Text(stringResource(label), style = MaterialTheme.typography.labelSmall,
+                            color = tint, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+

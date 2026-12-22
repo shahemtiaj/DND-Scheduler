@@ -84,16 +84,16 @@ fun Modifier.enterOnce(key: String, order: Int): Modifier = composed {
 }
 
 /** A slow light moving behind a card while the phone is quiet: the card feels awake. */
-fun Modifier.aurora(active: Boolean, tint: Color): Modifier = composed {
+fun Modifier.aurora(active: Boolean, tint: Color, strength: Float = 0.32f): Modifier = composed {
     if (!active || !rememberMotion()) return@composed this
     val t by rememberInfiniteTransition(label = "aurora").animateFloat(
         0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "aurora-t",
     )
     drawBehind {
         val c = Offset(size.width * (0.62f + 0.28f * cos(t)), size.height * (0.45f + 0.35f * sin(t * 2)))
-        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.32f), Color.Transparent), c, size.minDimension * 0.9f), size.minDimension * 0.9f, c)
+        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = strength), Color.Transparent), c, size.minDimension * 0.9f), size.minDimension * 0.9f, c)
         val c2 = Offset(size.width * (0.25f + 0.2f * sin(t)), size.height * (0.8f + 0.15f * cos(t)))
-        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.18f), Color.Transparent), c2, size.minDimension * 0.7f), size.minDimension * 0.7f, c2)
+        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = strength * 0.56f), Color.Transparent), c2, size.minDimension * 0.7f), size.minDimension * 0.7f, c2)
     }
 }
 

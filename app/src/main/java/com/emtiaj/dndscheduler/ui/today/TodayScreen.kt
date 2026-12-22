@@ -287,6 +287,9 @@ fun TodayScreen(
                 onResume = { vm.resumeAfterPause(); say(ctx.getString(R.string.snack_resumed)) },
                 onExtend = { extend(15) },
                 onPlusTen = ::plusTen,
+                quickMinutes = settings.tileMinutes,
+                onQuick = { m -> startQuick(m) },
+                onMore = { showQuickSheet = true },
             )
         } }
         settings.timer?.let { t ->
@@ -324,7 +327,12 @@ fun TodayScreen(
         }
 
         // ---- Quick start ----
-        item(key = "quick-h") { Box(Modifier.enterOnce("home-quick-h", 2)) { SectionHeader(stringResource(if (status.isQuick) R.string.add_time else R.string.quick_start)) } }
+        // The top card has the one-tap lengths only when nothing is running and access is given.
+        // Otherwise (a schedule or prayer running, DND from elsewhere, no access) Quick Focus stays here.
+        val heroHasQuick = perms.dnd && status.state == null && !status.systemDndOn
+        if (!heroHasQuick) item(key = "quick-h") {
+            Box(Modifier.enterOnce("home-quick-h", 2)) { SectionHeader(stringResource(if (status.isQuick) R.string.add_time else R.string.quick_start)) }
+        }
         item(key = "quick") { Box(Modifier.enterOnce("home-quick", 2)) {
             val target = Modifier.tutorialTarget(targets, "quick")
             Box {
@@ -340,7 +348,7 @@ fun TodayScreen(
                             QuickTile(stringResource(R.string.action_end), Icons.Rounded.NotificationsOff, Modifier.weight(1f), accent = true, tag = TodayTags.QUICK_END) { turnOff() }
                         }
                     }
-                } else {
+                } else if (!heroHasQuick) {
                     QuickFocusCard(
                         minutes = settings.tileMinutes,
                         modifier = target,
@@ -348,6 +356,7 @@ fun TodayScreen(
                         onMore = { showQuickSheet = true },
                     )
                 }
+                // Off with access: the one-tap lengths live on the card at the top.
             }
         } }
 
@@ -525,6 +534,9 @@ private fun HeroCard(
     onResume: () -> Unit,
     onExtend: () -> Unit,
     onPlusTen: () -> Unit = {},
+    quickMinutes: Int = 60,
+    onQuick: (Int?) -> Unit = {},
+    onMore: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     // "On" follows what the phone is really doing, plus what the app is about to do.
@@ -565,7 +577,8 @@ private fun HeroCard(
                     clipPath(path) { drawRect(heroOn) }
                 }
             }
-            .aurora(on, Brand.Cyan)
+            // A light keeps drifting behind the card: bright cyan while quiet, a soft blue glow when not.
+            .aurora(true, if (on) Brand.Cyan else Brand.Azure, if (on) 0.32f else if (ext.isDark) 0.20f else 0.10f)
             .starfield(on)
             .then(if (!on && !ext.isDark) Modifier.border(0.7.dp, ext.separator, RoundedCornerShape(28.dp)) else Modifier)
             .animateContentSize()
@@ -663,6 +676,17 @@ private fun HeroCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     buttons.forEach { (text, tag, click) -> HeroButton(text, on, Modifier.weight(1f), tag, click) }
                 }
+            } else if (hasAccess && !on) {
+                // Off: going quiet is one tap, right here. The usual length is the filled one.
+                val lengths = (listOf(30, 60, 120) + quickMinutes).distinct().sorted().let { if (it.size > 3) it.filter { m -> m == quickMinutes || m != 120 }.take(3) else it }
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.testTag("hero-quick"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    lengths.forEach { m ->
+                        HeroChip(TimeFormat.duration(ctx, m), primary = m == quickMinutes, Modifier.weight(1f),
+                            tag = if (m == quickMinutes) TodayTags.QUICK_START else TodayTags.QUICK_PREFIX + "hero-" + m) { onQuick(m) }
+                    }
+                    HeroChip(stringResource(R.string.quick_options), primary = false, Modifier.weight(1.15f), tag = TodayTags.QUICK_MORE, icon = Icons.Rounded.Tune, onClick = onMore)
+                }
             }
         }
     }
@@ -675,6 +699,24 @@ private fun sourceIcon(w: QuietWindow): ImageVector = when (w.source) {
     QuietSource.CHARGING -> Icons.Rounded.Bolt
     QuietSource.TIMER -> Icons.Rounded.Timer
     else -> scheduleIcon(w.icon)
+}
+
+@Composable
+private fun HeroChip(text: String, primary: Boolean, modifier: Modifier, tag: String, icon: ImageVector? = null, onClick: () -> Unit) {
+    val i = remember { MutableInteractionSource() }
+    val haptic = rememberHapticView()
+    val ext = AppTheme.ext
+    Row(
+        modifier.pressScale(i).height(46.dp).clip(RoundedCornerShape(23.dp))
+            .background(if (primary) ext.accentFill else MaterialTheme.colorScheme.primary.copy(alpha = if (ext.isDark) 0.16f else 0.08f))
+            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = { Haptics.confirm(haptic); onClick() })
+            .testTag(tag),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)) }
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+            color = if (primary) Color.White else MaterialTheme.colorScheme.primary)
+    }
 }
 
 @Composable

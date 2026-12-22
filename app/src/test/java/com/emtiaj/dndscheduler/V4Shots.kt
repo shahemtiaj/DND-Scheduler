@@ -129,6 +129,16 @@ class V4Shots {
 
     // ---- Home ----
     @Test fun home() = shoot("01_home")
+    /** Nothing running: the one-tap lengths on the top card. */
+    private val quietOff: suspend () -> Unit = {
+        val dao = DndDatabase.get(ctx).dndDao()
+        dao.getAll().filter { it.name == "Office" }.forEach { dao.setEnabled(it.id, false) }
+        prefs.setPrayer(PrayerConfig(enabled = false))
+        com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "test")
+    }
+    @Test fun homeOff() = shoot("58_home_off", before = quietOff)
+    @Test @Config(qualifiers = "+night") fun homeOffDark() = shoot("59_home_off_dark", before = quietOff)
+    @Test @Config(qualifiers = "+bn") fun homeOffBangla() = shoot("60_home_off_bn", before = quietOff)
     @Test @Config(qualifiers = "+night") fun homeDark() = shoot("02_home_dark")
     @Test @Config(qualifiers = "+bn") fun homeBangla() = shoot("03_home_bn")
     @Test fun homeLower() = shoot("04_home_lower") { swipe(1) }
