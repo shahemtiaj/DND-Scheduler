@@ -20,7 +20,8 @@ The release is about one thing first: prayer silence that starts and ends on tim
 
 ### New
 - **Summer and Ramadan mosque timetables**: save each once; the app switches on the dates you set (Bangladesh summer defaults included).
-- **Share mosque times by QR code or message**: others scan with Google's code scanner (no camera permission) or paste the message.
+- **Share mosque times by QR code or message**: others read the QR with their phone's own camera and share the text to the app, or paste the message. No scanner library, no camera permission, no internet.
+- **Update popup**: when Google Play has a newer version, a popup offers it (once per version, then at most every 3 days; "Later" always works). Play downloads it in the background and the popup offers a restart when it's ready.
 - **+10 minutes** for a running prayer or schedule, from the home card, the notification and the widgets.
 - **Who can reach you**: calls, messages, repeat callers, priority conversations, alarms and media for the app's modes only; the phone's own DND settings stay as they are.
 - **Calm screen** (Android 15+): grey screen, dim wallpaper and dark theme while the app keeps you quiet, for prayer, sleep or focus.

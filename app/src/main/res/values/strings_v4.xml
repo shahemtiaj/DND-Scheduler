@@ -136,7 +136,7 @@
     <string name="wizard_step_of">Step %1$d of %2$d</string>
     <string name="wizard_today_fajr">Fajr adhan today %1$s</string>
     <string name="wizard_have_code">Got a code from your mosque?</string>
-    <string name="wizard_have_code_sub">Scan it and all the times fill in</string>
+    <string name="wizard_have_code_sub">Open it and all the times fill in</string>
     <string name="wizard_length_example">Today: %1$s</string>
     <string name="wizard_done">Turn on Salah Silence</string>
     <string name="season_editing_x">These are the %1$s. The others are in Mosque timetables.</string>
@@ -160,21 +160,21 @@
     <string name="timetable_ramadan_sub">Used for the whole month of Ramadan</string>
     <string name="timetable_edit">Times</string>
     <string name="timetable_in_use">Today the app uses %1$s.</string>
-    <string name="share_intro">Show this code to people who pray at the same mosque. They scan it in DND Scheduler and get the same times.</string>
+    <string name="share_intro">Show this code to people who pray at the same mosque. They point their phone camera at it, share the text to DND Scheduler and get the same times.</string>
     <string name="share_qr_desc">QR code with your mosque’s times</string>
     <string name="share_needs_jamaat">You’re using adhan times. Switch to jamaat times in Setup to share your mosque’s timetable.</string>
     <string name="share_send">Send</string>
     <string name="share_as_message">Share as a message</string>
     <string name="share_as_message_sub">WhatsApp, Messenger or SMS. The times are easy to read too.</string>
     <string name="share_get">Get times from someone</string>
-    <string name="share_scan">Scan a QR code</string>
-    <string name="share_scan_sub">Uses Google’s scanner, no camera permission needed</string>
+    <string name="share_scan">Read a QR code</string>
+    <string name="share_scan_sub">With your phone’s camera, then share it to this app</string>
     <string name="share_paste">Paste a code</string>
     <string name="share_paste_sub">From a message someone sent you</string>
     <string name="share_paste_hint">Paste the whole message. The app finds the code in it.</string>
     <string name="share_check">Check</string>
     <string name="share_not_a_code">That doesn’t contain mosque times from DND Scheduler.</string>
-    <string name="share_scan_failed">The scanner couldn’t start. Paste the code instead.</string>
+    <string name="share_scan_failed">Couldn’t read that. Paste the code instead.</string>
     <string name="share_found_title">Use these mosque times?</string>
     <string name="share_has_ramadan">Includes Ramadan times</string>
     <string name="share_use_place">Also use %1$s for prayer times</string>
@@ -214,7 +214,7 @@
     <string name="wnv4_3_title">Summer and Ramadan timetables</string>
     <string name="wnv4_3_text">Save your mosque’s seasonal times once. The app switches by itself.</string>
     <string name="wnv4_4_title">Share mosque times by QR</string>
-    <string name="wnv4_4_text">Others at your mosque scan one code instead of typing every time.</string>
+    <string name="wnv4_4_text">Others at your mosque take your times from one code instead of typing them.</string>
     <string name="wnv4_5_title">+10 minutes</string>
     <string name="wnv4_5_text">Long khutbah or a late jamaat? Add ten minutes from the notification.</string>
     <string name="wnv4_6_title">Choose who can reach you</string>
@@ -225,5 +225,18 @@
 
     <!-- Privacy 4.0 -->
     <string name="pp_h6">Mosque codes and the log</string>
-    <string name="pp_b6">The app has no internet access. Scanning a mosque QR code uses the scanner built into Google Play services, which only hands the scanned text back to the app. A shared mosque code holds jamaat times and the place name, nothing about you. The reliability log stays on your phone for 14 days and leaves it only if you tap “Send report”.</string>
+    <string name="pp_b6">The app has no internet access. A mosque QR code is read by your phone’s own camera, and you choose to share the text to the app. A shared mosque code holds jamaat times and the place name, nothing about you. The reliability log stays on your phone for 14 days and leaves it only if you tap “Send report”.</string>
+    <string name="update_popup_title">A new version is ready</string>
+    <string name="update_popup_text">This update makes Salah and schedule silence more reliable. It downloads from Google Play in the background, so you can keep using the app.</string>
+    <string name="update_popup_now">Update</string>
+    <string name="update_popup_later">Later</string>
+    <string name="update_popup_ready_title">Update downloaded</string>
+    <string name="update_popup_ready_text">Restart the app to finish. It takes a few seconds and your settings stay as they are.</string>
+    <string name="update_popup_restart">Restart now</string>
+    <string name="share_read_title">Read a QR code</string>
+    <string name="share_read_step1">1. Open your phone’s camera (or Google Lens) and point it at the code.</string>
+    <string name="share_read_step2">2. Tap the text that appears, then Share and pick DND Scheduler.</string>
+    <string name="share_read_step3">No Share button? Copy the text and come back to paste it.</string>
+    <string name="share_read_paste">Paste a code</string>
+    <string name="share_received_none">That text has no mosque code in it.</string>
 </resources>

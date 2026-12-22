@@ -83,12 +83,15 @@ class MainActivity : ComponentActivity() {
 
     /** Screen asked for by a widget ("prayer"), consumed once by the navigation. */
     private val pendingRoute = mutableStateOf<String?>(null)
+    /** Text shared into the app (a mosque code read with the phone's camera, or a message). */
+    private val sharedText = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingRoute.value = routeFor(intent)
+        sharedText.value = sharedTextOf(intent)
         lifecycle.addObserver(LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) vm.refresh() })
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
@@ -96,7 +99,7 @@ class MainActivity : ComponentActivity() {
                 // The Haptics switch in Settings turns every vibration in the app off.
                 val system = LocalHapticFeedback.current
                 CompositionLocalProvider(LocalHapticFeedback provides if (settings.haptics) system else NoHaptics) {
-                    AppRoot(vm, startOnboarding = !settings.onboardingDone, pendingRoute = pendingRoute)
+                    AppRoot(vm, startOnboarding = !settings.onboardingDone, pendingRoute = pendingRoute, sharedText = sharedText)
                 }
             }
         }
@@ -105,7 +108,13 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         routeFor(intent)?.let { pendingRoute.value = it }
+        sharedTextOf(intent)?.let { sharedText.value = it }
     }
+
+    private fun sharedTextOf(intent: Intent?): String? =
+        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true)
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+        else null
 
     /** A widget's screen, or "who can reach you" when opened from one of the app's DND modes. */
     private fun routeFor(intent: Intent?): String? = when (intent?.action) {
@@ -145,7 +154,12 @@ object Tabs {
 }
 
 @Composable
-fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableState<String?> = remember { mutableStateOf(null) }) {
+fun AppRoot(
+    vm: MainViewModel,
+    startOnboarding: Boolean,
+    pendingRoute: MutableState<String?> = remember { mutableStateOf(null) },
+    sharedText: MutableState<String?> = remember { mutableStateOf(null) },
+) {
     val nav = rememberNavController()
     val start = remember { if (startOnboarding) Routes.ONBOARDING else Routes.MAIN }
     val tab = rememberSaveable { mutableIntStateOf(Tabs.TODAY) }
@@ -192,6 +206,24 @@ fun AppRoot(vm: MainViewModel, startOnboarding: Boolean, pendingRoute: MutableSt
         }
         composable(Routes.PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
     }
+    // A mosque code shared into the app: show the same preview as Paste a code.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val importer = com.emtiaj.dndscheduler.ui.salah.rememberMosqueImporter(vm)
+    LaunchedEffect(sharedText.value, nav.currentBackStackEntry) {
+        val text = sharedText.value ?: return@LaunchedEffect
+        if (nav.currentDestination?.route == Routes.ONBOARDING || nav.currentDestination == null) return@LaunchedEffect
+        sharedText.value = null
+        if (com.emtiaj.dndscheduler.engine.MosqueCode.decode(text) == null) {
+            android.widget.Toast.makeText(ctx, R.string.share_received_none, android.widget.Toast.LENGTH_LONG).show()
+        } else {
+            nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.SALAH
+            importer.open(text)
+        }
+    }
+    LaunchedEffect(importer.message) {
+        importer.message?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_SHORT).show() }
+    }
+    importer.Dialogs()
 }
 
 @Composable
@@ -282,6 +314,11 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                 vm.markPermissionAsk()
             }
         }
+        // A newer version on Google Play: a polite popup (never while setup or the tour is showing).
+        com.emtiaj.dndscheduler.ui.update.UpdatePopup(
+            update,
+            allowed = settings.onboardingDone && settings.seenVersion >= MainViewModel.WHATS_NEW_VERSION && !showPermissions && !showTutorial,
+        )
         if (showTutorial) {
             TutorialOverlay(
                 step = tutorialStep,

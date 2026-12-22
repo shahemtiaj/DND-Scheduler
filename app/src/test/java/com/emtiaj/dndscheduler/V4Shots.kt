@@ -172,6 +172,13 @@ class V4Shots {
         prefs.setPeople(com.emtiaj.dndscheduler.data.PeopleRules(custom = true))
         prefs.setCalm(com.emtiaj.dndscheduler.data.CalmScreen(grayscale = true))
     }) { settings(); scrollTo("open-calls"); click("open-calls"); swipe(3) }
+    @Test fun about() = shoot("41_about") { settings(); scrollTo("open-about"); click("open-about") }
+    @Test fun aboutLower() = shoot("42_about_lower") { settings(); scrollTo("open-about"); click("open-about"); swipe(2) }
+    @Test @Config(qualifiers = "+bn") fun aboutBangla() = shoot("43_about_bn") { settings(); scrollTo("open-about"); click("open-about") }
+    @Test @Config(qualifiers = "+bn") fun homeLowerBangla() = shoot("44_home_lower_bn") { swipe(1) }
+    @Test @Config(qualifiers = "+bn") fun settingsLowerBangla() = shoot("45_settings_lower_bn") { settings(); swipe(2) }
+    @Test @Config(qualifiers = "+bn") fun quickSheetBangla() = shoot("46_quick_sheet_bn", before = { com.emtiaj.dndscheduler.engine.FocusActions.endNow(ctx) }) { scrollTo("quick-more"); click("quick-more") }
+    @Test @Config(qualifiers = "+bn") fun logBangla() = shoot("47_log_bn") { settings(); click("open-reliability"); scrollTo("see-log"); click("see-log") }
     @Test fun more() = shoot("40_more") { settings(); scrollTo("open-more"); click("open-more") }
 
     // ---- First run and What's new ----

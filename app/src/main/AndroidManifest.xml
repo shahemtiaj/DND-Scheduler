@@ -47,6 +47,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- A mosque code shared from the camera app, Google Lens or a chat. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <!-- Opened from the phone's settings when you tap one of the app's DND modes. -->
             <intent-filter>
                 <action android:name="android.app.action.AUTOMATIC_ZEN_RULE" />

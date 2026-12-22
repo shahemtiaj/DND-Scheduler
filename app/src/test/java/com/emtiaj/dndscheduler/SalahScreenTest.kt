@@ -206,6 +206,33 @@ class SalahScreenTest {
             prefs.current.prayer.jamaat[Prayer.ISHA] == com.emtiaj.dndscheduler.engine.JamaatRule(true, 20 * 60) && prefs.current.prayer.cityId == "dhaka"
         }
     }
+
+    @Test fun reading_a_qr_explains_the_camera_and_offers_paste() {
+        prefs.setPrayer(PrayerConfig(enabled = true, cityId = "sylhet", timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT))
+        open()
+        setup()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("salah-share"))
+        compose.onNodeWithTag("salah-share").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("mosque-scan"))
+        compose.onNodeWithTag("mosque-scan").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.waitForIdle()
+        compose.onNodeWithTag("mosque-read-help").assertExists()
+        compose.onNodeWithTag("mosque-read-paste").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("mosque-paste-field").assertExists()
+    }
+
+    @Test fun a_code_shared_into_the_app_opens_the_preview() {
+        prefs.setPrayer(PrayerConfig(enabled = true, cityId = "sylhet", timing = com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT))
+        val code = com.emtiaj.dndscheduler.engine.MosqueCode.encode(
+            PrayerConfig(cityId = "sylhet", jamaat = com.emtiaj.dndscheduler.engine.JamaatRule.BANGLADESH + (Prayer.ISHA to com.emtiaj.dndscheduler.engine.JamaatRule(true, 21 * 60)))
+        )
+        val vm = MainViewModel(ctx as Application)
+        val shared = androidx.compose.runtime.mutableStateOf<String?>("Mosque times: $code")
+        compose.setContent { DNDSchedulerTheme { AppRoot(vm, startOnboarding = false, sharedText = shared) } }
+        compose.waitForIdle()
+        waitFor("preview open") { compose.onAllNodes(hasTestTag("mosque-use")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("mosque-use").performClick()
+        waitFor("times used") { prefs.current.prayer.jamaat[Prayer.ISHA] == com.emtiaj.dndscheduler.engine.JamaatRule(true, 21 * 60) }
+    }
 }
 
 private fun androidx.compose.ui.test.SemanticsNodeInteractionCollection.onFirst() = this[0]

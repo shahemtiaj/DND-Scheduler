@@ -110,7 +110,6 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.play.app.update.ktx)
     implementation(libs.zxing.core)
-    implementation(libs.play.code.scanner)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

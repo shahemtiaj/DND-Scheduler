@@ -533,10 +533,12 @@ fun qrBitmap(text: String, size: Int): Bitmap? = runCatching {
     Bitmap.createBitmap(px, m.width, m.height, Bitmap.Config.ARGB_8888)
 }.getOrNull()
 
-/** Scan or paste a mosque code, preview it, and use it. */
+/** Read (with the phone's camera), paste or receive a mosque code, preview it, and use it. */
 class MosqueImporter(
     val scan: () -> Unit,
     val paste: () -> Unit,
+    /** Text shared into the app from another app. */
+    val open: (String) -> Unit,
     val message: String?,
     private val dialogs: @Composable () -> Unit,
 ) {
@@ -556,22 +558,43 @@ fun rememberMosqueImporter(vm: MainViewModel): MosqueImporter {
         if (s == null) message = ctx.getString(R.string.share_not_a_code) else { message = null; shared = s }
     }
 
-    val scan: () -> Unit = {
-        message = null
-        try {
-            val options = com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
-                .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE)
-                .build()
-            com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(ctx, options).startScan()
-                .addOnSuccessListener { b -> found(b.rawValue) }
-                .addOnFailureListener { message = ctx.getString(R.string.share_scan_failed) }
-        } catch (e: Exception) {
-            message = ctx.getString(R.string.share_scan_failed)
-        }
-    }
+    var howTo by remember { mutableStateOf(false) }
+    // Reading the QR is left to the phone's own camera, so the app needs no scanner,
+    // no camera permission and nothing that talks to the internet.
+    val scan: () -> Unit = { message = null; howTo = true }
     val dialogs: @Composable () -> Unit = {
+        if (howTo) {
+            AlertDialog(
+                onDismissRequest = { howTo = false },
+                containerColor = AppTheme.ext.card,
+                modifier = Modifier.testTag("mosque-read-help"),
+                icon = { Icon(Icons.Rounded.QrCodeScanner, null, tint = Color(0xFF5B5BD6)) },
+                title = { Text(stringResource(R.string.share_read_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.share_read_step1), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.share_read_step2), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.share_read_step3), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { howTo = false; pasting = true }, modifier = Modifier.testTag("mosque-read-paste")) {
+                        Text(stringResource(R.string.share_read_paste))
+                    }
+                },
+                dismissButton = { TextButton(onClick = { howTo = false }) { Text(stringResource(R.string.cancel)) } },
+            )
+        }
         if (pasting) {
-            var text by remember { mutableStateOf("") }
+            // Fill the box from the clipboard when it already holds a mosque code.
+            var text by remember {
+                mutableStateOf(
+                    runCatching {
+                        val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()
+                    }.getOrNull()?.takeIf { MosqueCode.decode(it) != null } ?: ""
+                )
+            }
             // A plain Dialog: AlertDialog measures its content twice, and a text field inside
             // that can keep the layout busy forever on some screen sizes.
             Dialog(onDismissRequest = { pasting = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -641,6 +664,6 @@ fun rememberMosqueImporter(vm: MainViewModel): MosqueImporter {
             )
         }
     }
-    return MosqueImporter(scan = scan, paste = { message = null; pasting = true }, message = message, dialogs = dialogs)
+    return MosqueImporter(scan = scan, paste = { message = null; pasting = true }, open = { found(it) }, message = message, dialogs = dialogs)
 }
 
