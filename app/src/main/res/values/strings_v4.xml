@@ -253,4 +253,6 @@
     <string name="wn41_4_text">The history now shows every prayer in the app’s current language, even older entries.</string>
     <string name="wn41_5_title">A new developer page</string>
     <string name="wn41_5_text">The full story up to 4.1, what is coming next, and a one-tap way to report a problem.</string>
+    <string name="rel_days_ago">14 days ago</string>
+    <string name="next_quiet_at_in">Quiet at %1$s · in %2$s</string>
 </resources>

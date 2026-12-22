@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,6 +113,7 @@ fun ReliabilityScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Un
                 score = score,
                 stepsLeft = health.count { !it.ok },
                 onTime = onTime, total = total,
+                days = dayStates(log),
                 onClick = onOpenLog,
             )
         }
@@ -285,7 +287,7 @@ private fun ManualRow(
 }
 
 @Composable
-private fun ScoreCard(score: Int, stepsLeft: Int, onTime: Int, total: Int, onClick: () -> Unit) {
+private fun ScoreCard(score: Int, stepsLeft: Int, onTime: Int, total: Int, days: List<DayState>, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val ext = AppTheme.ext
     val color = when {
@@ -313,6 +315,52 @@ private fun ScoreCard(score: Int, stepsLeft: Int, onTime: Int, total: Int, onCli
                     style = MaterialTheme.typography.bodySmall, color = ext.textSecondary,
                 )
             }
+        }
+        if (total > 0) DayStrip(days)
+    }
+}
+
+/** How one day of the last 14 went: nothing happened, all on time, something late, or a change failed. */
+enum class DayState { EMPTY, ON_TIME, LATE, FAILED }
+
+/** Oldest first, today last. */
+fun dayStates(
+    log: List<com.emtiaj.dndscheduler.model.ReliabilityEvent>,
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    today: java.time.LocalDate = java.time.LocalDate.now(zone),
+): List<DayState> {
+    val byDay = log.groupBy { java.time.Instant.ofEpochMilli(it.ranAt).atZone(zone).toLocalDate() }
+    return (13 downTo 0).map { back ->
+        val events = byDay[today.minusDays(back.toLong())].orEmpty()
+        val timed = events.filter { it.type in com.emtiaj.dndscheduler.model.ReliabilityEvent.TIMED }
+        when {
+            events.any { it.type in com.emtiaj.dndscheduler.model.ReliabilityEvent.PROBLEMS } -> DayState.FAILED
+            timed.any { it.isProblem } -> DayState.LATE
+            timed.isNotEmpty() -> DayState.ON_TIME
+            else -> DayState.EMPTY
+        }
+    }
+}
+
+@Composable
+private fun DayStrip(days: List<DayState>) {
+    val ext = AppTheme.ext
+    Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp).testTag("rel-days")) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            days.forEach { d ->
+                val c = when (d) {
+                    DayState.ON_TIME -> ext.success
+                    DayState.LATE -> ext.warning
+                    DayState.FAILED -> ext.danger
+                    DayState.EMPTY -> ext.separator
+                }
+                Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(c))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.rel_days_ago), style = MaterialTheme.typography.labelSmall, color = ext.textSecondary, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.day_today), style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
         }
     }
 }

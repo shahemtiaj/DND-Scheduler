@@ -554,6 +554,7 @@ private fun HeroCard(
                         s.state != null -> stringResource(R.string.state_quiet_now)
                         s.systemDndOn -> stringResource(R.string.state_dnd_other)
                         s.isPaused -> stringResource(R.string.state_paused)
+                        s.next != null -> stringResource(R.string.next_up)
                         else -> stringResource(R.string.focus_off)
                     }
                     Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = if (on) Brand.Cyan else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -566,7 +567,7 @@ private fun HeroCard(
                         st != null -> st.primary.label
                         s.systemDndOn -> stringResource(R.string.dnd_on_title)
                         s.isPaused && s.pausedLabel != null -> stringResource(R.string.x_paused, s.pausedLabel)
-                        s.next != null -> stringResource(R.string.next_up)
+                        s.next != null -> s.next.label
                         else -> stringResource(R.string.all_clear)
                     }
                     Text(title, style = MaterialTheme.typography.headlineSmall, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -582,7 +583,7 @@ private fun HeroCard(
                         s.systemDndOn -> ctx.getString(R.string.dnd_on_outside)
                         s.isPaused && s.pausedUntil != null -> ctx.getString(R.string.paused_until_x, TimeFormat.time(ctx, s.pausedUntil))
                         next != null -> ctx.getString(
-                            R.string.next_x_at_y_in_z, next.label, TimeFormat.time(ctx, next.start),
+                            R.string.next_quiet_at_in, TimeFormat.time(ctx, next.start),
                             TimeFormat.durationBetween(ctx, s.now, next.start),
                         )
                         else -> ctx.getString(R.string.nothing_planned_long)

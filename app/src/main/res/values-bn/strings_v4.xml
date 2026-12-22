@@ -242,4 +242,6 @@
     <string name="wn41_4_text">হিস্টোরিতে এখন সব নামাজের নাম অ্যাপের ভাষাতেই দেখাবে, আগের লেখাগুলোও।</string>
     <string name="wn41_5_title">নতুন ডেভেলপার পেজ</string>
     <string name="wn41_5_text">৪.১ পর্যন্ত পুরো গল্প, সামনে কী আসছে, আর এক চাপে সমস্যা জানানোর অপশন।</string>
+    <string name="rel_days_ago">১৪ দিন আগে</string>
+    <string name="next_quiet_at_in">%1$s-এ সাইলেন্ট · %2$s পর</string>
 </resources>
