@@ -28,6 +28,25 @@ class ReliabilityLog(private val context: Context) {
         const val KEEP_DAYS = 14
 
         /** Short plain-words name for an event type. */
+        /**
+         * Prayer names are logged in the language the app had at that moment. Show them in today's
+         * language instead, so a Bangla log never mixes in "Isha" (old spellings are updated too).
+         */
+        fun displayLabel(ctx: Context, label: String): String {
+            if (label.isBlank()) return label
+            val ids = listOf(
+                R.string.prayer_fajr, R.string.prayer_dhuhr, R.string.prayer_asr,
+                R.string.prayer_maghrib, R.string.prayer_isha, R.string.prayer_jumuah, R.string.taraweeh,
+            )
+            mapOf("যোহর" to 1, "এশা" to 4)[label]?.let { return ctx.getString(ids[it]) }
+            for (loc in listOf(java.util.Locale.ENGLISH, java.util.Locale.forLanguageTag("bn"))) {
+                val conf = android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(loc) }
+                val res = ctx.createConfigurationContext(conf).resources
+                ids.forEach { id -> if (res.getString(id) == label) return ctx.getString(id) }
+            }
+            return label
+        }
+
         fun typeLabel(context: Context, type: Int): String = context.getString(
             when (type) {
                 ReliabilityEvent.STARTED -> R.string.log_started

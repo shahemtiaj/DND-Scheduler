@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="state_dnd_other">DND চালু আছে</string>
+    <string name="state_dnd_other">ডিএনডি চালু আছে</string>
     <string name="dnd_on_title">ডু নট ডিস্টার্ব চালু আছে</string>
     <string name="dnd_on_outside">অন্য কোথাও থেকে চালু করা হয়েছে</string>
     <string name="action_turn_off">বন্ধ করুন</string>
@@ -12,7 +12,7 @@
     <string name="needs_access_hero">ঠিক সময়ে ফোন সাইলেন্ট করতে এটা লাগবে।</string>
     <string name="starts_at_x">%1$s-এ শুরু</string>
 
-    <string name="access_dialog_text">এই পারমিশন না দিলে Android অ্যাপটাকে DND চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>
+    <string name="access_dialog_text">এই পারমিশন না দিলে অ্যান্ড্রয়েড অ্যাপটাকে ডিএনডি চালু-বন্ধ করতে দেবে না, তাই চাপ দিলেও কিছু হবে না। পরের স্ক্রিনে “DND Scheduler” খুঁজে চালু করে দিন।</string>
 
     <string name="snack_quiet_for">%1$s সাইলেন্ট · %2$s পর্যন্ত</string>
     <string name="snack_quiet_until_off">আপনি বন্ধ না করা পর্যন্ত সাইলেন্ট</string>
@@ -43,7 +43,7 @@
     <string name="wn4_title">অটোমেশন</string>
     <string name="wn4_text">রাতে চার্জে দিলেই ঘুম মোড, ক্যালেন্ডারের মিটিংয়ে সাইলেন্ট, আর ঘুমানোর আগে ছোট্ট একটা রিমাইন্ডার।</string>
     <string name="wn5_title">৪টা নতুন উইজেট আর ব্যাকআপ</string>
-    <string name="wn5_text">পরের নামাজ, সপ্তাহের শিডিউল, এক চাপে DND আর ফোকাসের হিসাব। সাথে শিডিউলের ব্যাকআপ আর রিস্টোর।</string>
+    <string name="wn5_text">পরের নামাজ, সপ্তাহের শিডিউল, এক চাপে ডিএনডি আর ফোকাসের হিসাব। সাথে শিডিউলের ব্যাকআপ আর রিস্টোর।</string>
     <string name="got_it">বুঝেছি</string>
 
     <string name="widget_prayer_label">পরের নামাজ</string>
@@ -51,10 +51,10 @@
     <string name="widget_prayer_in">আর %1$s</string>
     <string name="widget_prayer_quiet_at">%1$s থেকে সাইলেন্ট</string>
     <string name="widget_prayer_quiet_now">এখন নামাজের জন্য সাইলেন্ট</string>
-    <string name="widget_prayer_off">নামাজে সাইলেন্ট বন্ধ · চালু করতে চাপুন</string>
+    <string name="widget_prayer_off">নামাজে সাইলেন্ট বন্ধ · চালু করতে চাপ দিন</string>
     <string name="widget_week_label">সপ্তাহের শিডিউল</string>
     <string name="widget_week_desc">সামনের ৭ দিনের সাইলেন্ট সময়</string>
-    <string name="widget_toggle_label">এক চাপে DND</string>
+    <string name="widget_toggle_label">এক চাপে ডিএনডি</string>
     <string name="widget_toggle_desc">চাপলে সাইলেন্ট, আবার চাপলে বন্ধ</string>
     <string name="widget_stats_label">ফোকাসের হিসাব</string>
     <string name="widget_stats_desc">আজ কতক্ষণ সাইলেন্ট ছিল আর টানা কত দিন</string>

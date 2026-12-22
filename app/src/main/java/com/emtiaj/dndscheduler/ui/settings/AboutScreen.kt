@@ -40,6 +40,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -69,7 +72,7 @@ fun AboutScreen(onBack: () -> Unit) {
             SectionHeader(stringResource(R.string.note_title))
             GroupedCard {
                 Column(Modifier.padding(18.dp)) {
-                    Text(stringResource(R.string.dev_note), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.dev_note_v4), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
                     Text(stringResource(R.string.dev_signoff), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 }
@@ -80,6 +83,26 @@ fun AboutScreen(onBack: () -> Unit) {
             GroupedCard { StoryTimeline() }
         }
         item {
+            SectionHeader(stringResource(R.string.next_title))
+            GroupedCard {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf(R.string.next_1, R.string.next_2, R.string.next_3).forEach { id ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)))
+                            Spacer(Modifier.width(12.dp))
+                            Text(stringResource(id), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            SectionHeader(stringResource(R.string.thanks_title))
+            GroupedCard {
+                Text(stringResource(R.string.thanks_text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(18.dp))
+            }
+        }
+        item {
             SectionHeader(stringResource(R.string.say_hello))
             GroupedCard {
                 ListRow(stringResource(R.string.rate_app), subtitle = stringResource(R.string.rate_app_sub),
@@ -88,6 +111,20 @@ fun AboutScreen(onBack: () -> Unit) {
                 ListRow(stringResource(R.string.send_feedback), subtitle = stringResource(R.string.feedback_sub),
                     leading = { IconTile(Icons.Rounded.Mail, Color(0xFF2F6BFF)) }, chevron = true,
                     onClick = { SystemIntents.email(ctx, "shahemtiajahmed@gmail.com", "DND Scheduler " + BuildConfig.VERSION_NAME) })
+                RowDivider()
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                ListRow(stringResource(R.string.report_problem), subtitle = stringResource(R.string.report_problem_sub),
+                    leading = { IconTile(Icons.Rounded.BugReport, Color(0xFFE5484D)) }, chevron = true,
+                    onClick = {
+                        scope.launch {
+                            val text = com.emtiaj.dndscheduler.engine.ReliabilityLog.report(
+                                ctx, com.emtiaj.dndscheduler.engine.ReliabilityLog(ctx).recent(),
+                                com.emtiaj.dndscheduler.engine.Health.check(ctx),
+                            )
+                            SystemIntents.emailWithBody(ctx, "shahemtiajahmed@gmail.com", "DND Scheduler " + BuildConfig.VERSION_NAME + " problem", text)
+                        }
+                    },
+                    modifier = Modifier.testTag("report-problem"))
                 RowDivider()
                 ListRow(stringResource(R.string.more_apps), subtitle = stringResource(R.string.more_apps_sub),
                     leading = { IconTile(Icons.Rounded.Apps, Color(0xFF8E4EC6)) }, chevron = true,
@@ -229,7 +266,7 @@ private fun SocialButton(icon: androidx.compose.ui.graphics.painter.Painter, lab
     ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
 }
 
-/** v1 to v3, as a small vertical timeline. */
+/** Every version so far, as a small vertical timeline; the newest is marked as this one. */
 @Composable
 private fun StoryTimeline() {
     val ctx = LocalContext.current
@@ -237,6 +274,8 @@ private fun StoryTimeline() {
         Triple("1.0", R.string.story_v1_title, R.string.story_v1_text),
         Triple("2.0", R.string.story_v2_title, R.string.story_v2_text),
         Triple("3.0", R.string.story_v3_title, R.string.story_v3_text),
+        Triple("4.0", R.string.story_v4_title, R.string.story_v4_text),
+        Triple("4.1", R.string.story_v41_title, R.string.story_v41_text),
     )
     Column(Modifier.padding(vertical = 8.dp)) {
         steps.forEachIndexed { i, (v, title, text) ->

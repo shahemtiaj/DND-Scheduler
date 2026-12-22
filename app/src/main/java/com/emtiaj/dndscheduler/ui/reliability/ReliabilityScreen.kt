@@ -360,7 +360,7 @@ fun EventRow(e: ReliabilityEvent) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                listOf(e.label, ReliabilityLog.typeLabel(ctx, e.type)).filter { it.isNotBlank() }.joinToString(" · "),
+                listOf(ReliabilityLog.displayLabel(ctx, e.label), ReliabilityLog.typeLabel(ctx, e.type)).filter { it.isNotBlank() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(TimeFormat.digits(ctx, timing), style = MaterialTheme.typography.bodySmall, color = if (late || e.isProblem) ext.danger else ext.textSecondary)
