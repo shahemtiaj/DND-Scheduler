@@ -244,4 +244,15 @@
     <string name="wn41_5_text">৪.১ পর্যন্ত পুরো গল্প, সামনে কী আসছে, আর এক চাপে সমস্যা জানানোর অপশন।</string>
     <string name="rel_days_ago">১৪ দিন আগে</string>
     <string name="next_quiet_at_in">%1$s-এ সাইলেন্ট · %2$s পর</string>
+    <string name="widget_bedtime_label">ঘুমের সময়</string>
+    <string name="widget_bedtime_desc">ঘুমাতে আর কতক্ষণ বাকি, আর এক ট্যাপে ঘুমের সাইলেন্ট</string>
+    <string name="bedtime_sleeping">ঘুমাচ্ছেন</string>
+    <string name="bedtime_sleep_now">ঘুমাতে যাচ্ছি</string>
+    <string name="bedtime_wake_at">%1$s-এ উঠবেন</string>
+    <string name="bedtime_alarm_at">অ্যালার্ম %1$s</string>
+    <string name="bedtime_no_alarm">অ্যালার্ম দেওয়া নেই</string>
+    <string name="bedtime_none">ঘুমের সময় এখনো সেট করা নেই · সেট করতে ট্যাপ করুন</string>
+    <string name="widget_salah_times_label">নামাজের সময়</string>
+    <string name="widget_salah_times_desc">পাঁচ ওয়াক্তের সময় এক সারিতে</string>
+    <string name="salah_today">আজকের নামাজ</string>
 </resources>

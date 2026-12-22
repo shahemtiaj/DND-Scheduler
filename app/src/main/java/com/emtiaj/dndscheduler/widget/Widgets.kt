@@ -3,6 +3,11 @@ package com.emtiaj.dndscheduler.widget
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -51,6 +56,32 @@ interface WidgetContent {
     suspend fun content(context: Context): @Composable () -> Unit
 }
 
+/**
+ * Base for every widget. Android keeps a widget's session alive for a while after
+ * a tap, and while it is alive updateAll() only recomposes: data loaded once in
+ * provideGlance would stay stale, so the buttons looked like they did nothing.
+ * Here the content is reloaded whenever [WidgetBus] is bumped.
+ */
+abstract class LiveWidget : GlanceAppWidget(), WidgetContent {
+    final override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val first = content(context)
+        val startVersion = WidgetBus.version.value
+        provideContent {
+            val v by WidgetBus.version.collectAsState()
+            val ui by produceState<@Composable () -> Unit>(first, v) {
+                if (v != startVersion) value = content(context)
+            }
+            ui()
+        }
+    }
+}
+
+/** Bumped after every change, so live widget sessions reload their data. */
+object WidgetBus {
+    val version = MutableStateFlow(0L)
+    fun bump() = version.update { it + 1 }
+}
+
 // ---------- shared look ----------
 internal val TextPrimary = ColorProvider(day = Color(0xFF0E1526), night = Color(0xFFEEF2FA))
 internal val TextSecondary = ColorProvider(day = Color(0xFF5B6478), night = Color(0xFF96A0B8))
@@ -71,6 +102,23 @@ internal fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
     }
 }
 
+/**
+ * A countdown that ticks every second on the home screen. It is a Chronometer, so the
+ * launcher runs it by itself and the widget costs no extra updates or battery.
+ */
+@Composable
+internal fun LiveCountdown(until: Instant, onAccent: Boolean, sizeSp: Float, modifier: GlanceModifier = GlanceModifier) {
+    val ctx = LocalContext.current
+    val left = (until.toEpochMilli() - System.currentTimeMillis()).coerceAtLeast(0)
+    val rv = android.widget.RemoteViews(ctx.packageName, if (onAccent) R.layout.w_countdown_on else R.layout.w_countdown).apply {
+        setChronometer(R.id.w_chrono, android.os.SystemClock.elapsedRealtime() + left, null, true)
+        setChronometerCountDown(R.id.w_chrono, true)
+        setTextViewTextSize(R.id.w_chrono, android.util.TypedValue.COMPLEX_UNIT_SP, sizeSp)
+    }
+    // A fixed height: on its own the remote view would fill all the space it is given.
+    androidx.glance.appwidget.AndroidRemoteViews(rv, modifier.height((sizeSp * 1.3f).dp))
+}
+
 @Composable
 internal fun NoAccess() {
     val ctx = LocalContext.current
@@ -87,13 +135,9 @@ internal fun NoAccess() {
 }
 
 // ---------- Quick Focus widget (class name kept from v1.0's Temporary DND widget) ----------
-class QuickFocusWidget : GlanceAppWidget(), WidgetContent {
+class QuickFocusWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(130.dp, 110.dp), DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
@@ -105,6 +149,7 @@ class QuickFocusWidget : GlanceAppWidget(), WidgetContent {
         val ctx = LocalContext.current
         val wide = LocalSize.current.width >= 240.dp
         val tall = LocalSize.current.height >= 170.dp
+        val until = if (d.isOn) d.status.state?.until?.takeIf { it.isBefore(d.status.now.plusSeconds(24 * 3600)) } else null
         Column(
             modifier = GlanceModifier.fillMaxSize()
                 .background(ImageProvider(if (d.isOn) R.drawable.wbg_active else R.drawable.wbg_card))
@@ -116,11 +161,21 @@ class QuickFocusWidget : GlanceAppWidget(), WidgetContent {
                 Column(GlanceModifier.defaultWeight()) {
                     Text(if (d.isOn) d.title else ctx.getString(R.string.quick_focus),
                         style = TextStyle(color = if (d.isOn) TextOnAccent else TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                    Text(if (d.isOn) d.subtitle else ctx.getString(R.string.widget_tap_to_quiet),
-                        style = TextStyle(color = if (d.isOn) ColorProvider(Color(0xCCFFFFFF), Color(0xCCFFFFFF)) else TextSecondary, fontSize = 12.sp), maxLines = 1)
+                    if (until != null && !tall) {
+                        LiveCountdown(until, onAccent = true, sizeSp = 16f)
+                    } else {
+                        Text(if (d.isOn) d.subtitle else ctx.getString(R.string.widget_tap_to_quiet),
+                            style = TextStyle(color = if (d.isOn) ColorProvider(Color(0xCCFFFFFF), Color(0xCCFFFFFF)) else TextSecondary, fontSize = 12.sp), maxLines = 1)
+                    }
                 }
             }
             Spacer(GlanceModifier.defaultWeight())
+            if (until != null && tall) {
+                Box(GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    LiveCountdown(until, onAccent = true, sizeSp = 36f)
+                }
+                Spacer(GlanceModifier.defaultWeight())
+            }
             if (d.isOn) {
                 Row(GlanceModifier.fillMaxWidth()) {
                     if (d.isQuick && wide) {
@@ -161,13 +216,9 @@ class TemporaryDndWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 // ---------- Status widget with the 24h dial ----------
-class StatusWidget : GlanceAppWidget(), WidgetContent {
+class StatusWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 120.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
@@ -223,13 +274,9 @@ class StatusWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 // ---------- Today / Up next widget ----------
-class TodayWidget : GlanceAppWidget(), WidgetContent {
+class TodayWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)

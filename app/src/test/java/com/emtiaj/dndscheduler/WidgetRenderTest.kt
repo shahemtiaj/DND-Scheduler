@@ -23,6 +23,8 @@ import com.emtiaj.dndscheduler.model.DndSchedule
 import com.emtiaj.dndscheduler.model.DndUsage
 import com.emtiaj.dndscheduler.model.FocusMode
 import com.emtiaj.dndscheduler.widget.PrayerWidget
+import com.emtiaj.dndscheduler.widget.BedtimeWidget
+import com.emtiaj.dndscheduler.widget.SalahTimesWidget
 import com.emtiaj.dndscheduler.widget.QuickFocusWidget
 import com.emtiaj.dndscheduler.widget.StatsWidget
 import com.emtiaj.dndscheduler.widget.StatusWidget
@@ -120,6 +122,10 @@ class WidgetRenderTest {
         render(QuickFocusWidget(), wide, "quick_wide$suffix", night)
         render(StatusWidget(), wide, "status_wide$suffix", night)
         render(TodayWidget(), large, "today_large$suffix", night)
+        render(BedtimeWidget(), small, "bedtime_small$suffix", night)
+        render(BedtimeWidget(), wide, "bedtime_wide$suffix", night)
+        render(SalahTimesWidget(), DpSize(320.dp, 76.dp), "salah_row$suffix", night)
+        render(SalahTimesWidget(), DpSize(320.dp, 130.dp), "salah_tall$suffix", night)
     }
 
     @Test fun light() = all("", false)
@@ -131,6 +137,8 @@ class WidgetRenderTest {
         render(WeekWidget(), DpSize(300.dp, 230.dp), "widget_preview_week", preview = true)
         render(ToggleWidget(), DpSize(110.dp, 110.dp), "widget_preview_toggle", preview = true)
         render(StatsWidget(), DpSize(160.dp, 160.dp), "widget_preview_stats", preview = true)
+        render(BedtimeWidget(), DpSize(160.dp, 160.dp), "widget_preview_bedtime", preview = true)
+        render(SalahTimesWidget(), DpSize(320.dp, 76.dp), "widget_preview_salah_times", preview = true)
     }
 
     @Test fun quickOn() {
@@ -138,5 +146,12 @@ class WidgetRenderTest {
         render(ToggleWidget(), DpSize(110.dp, 110.dp), "toggle_on", false)
         render(QuickFocusWidget(), wide, "quick_on", false)
         render(StatusWidget(), wide, "status_on", false)
+        render(QuickFocusWidget(), small, "quick_on_small", false)
+        render(QuickFocusWidget(), large, "quick_on_large", false)
+    }
+
+    @Test fun sleeping() {
+        runBlocking { FocusActions.startQuick(ctx, 7 * 60) }
+        render(BedtimeWidget(), wide, "bedtime_on_wide", false)
     }
 }

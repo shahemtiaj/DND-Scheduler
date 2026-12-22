@@ -115,13 +115,9 @@ data class NextPrayer(
     }
 }
 
-class PrayerWidget : GlanceAppWidget(), WidgetContent {
+class PrayerWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 110.dp), DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val cfg = Prefs.get(context).current.prayer
@@ -269,13 +265,9 @@ object WeekBarRenderer {
     }
 }
 
-class WeekWidget : GlanceAppWidget(), WidgetContent {
+class WeekWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp), DpSize(250.dp, 250.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
@@ -351,13 +343,9 @@ class WeekWidgetReceiver : GlanceAppWidgetReceiver() {
 // 3. One-tap DND (1×1)
 // =====================================================================
 
-class ToggleWidget : GlanceAppWidget(), WidgetContent {
+class ToggleWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(50.dp, 50.dp), DpSize(100.dp, 100.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
@@ -430,13 +418,9 @@ data class FocusStats(val todayMin: Int, val weekMin: Int, val streak: Int) {
     }
 }
 
-class StatsWidget : GlanceAppWidget(), WidgetContent {
+class StatsWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 110.dp), DpSize(250.dp, 110.dp)))
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val c = content(context)
-        provideContent { c() }
-    }
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val stats = FocusStats.load(context)

@@ -76,19 +76,24 @@ object WidgetSync {
     private val all: List<() -> GlanceAppWidget> = listOf(
         { QuickFocusWidget() }, { StatusWidget() }, { TodayWidget() },
         { PrayerWidget() }, { WeekWidget() }, { ToggleWidget() }, { StatsWidget() },
+        { BedtimeWidget() }, { SalahTimesWidget() },
     )
 
     suspend fun updateAll(context: Context) {
+        WidgetBus.bump()
         all.forEach { make -> runCatching { make().updateAll(context) } }
         WidgetTicker.schedule(context)
     }
 
     /** Only the widgets whose text depends on the clock (countdowns, stats). */
     suspend fun updateTimeBased(context: Context) {
+        WidgetBus.bump()
         runCatching { PrayerWidget().updateAll(context) }
         runCatching { StatsWidget().updateAll(context) }
         runCatching { StatusWidget().updateAll(context) }
         runCatching { WeekWidget().updateAll(context) }
+        runCatching { BedtimeWidget().updateAll(context) }
+        runCatching { SalahTimesWidget().updateAll(context) }
         WidgetTicker.schedule(context)
     }
 }

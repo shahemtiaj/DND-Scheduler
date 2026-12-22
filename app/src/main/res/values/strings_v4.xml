@@ -255,4 +255,15 @@
     <string name="wn41_5_text">The full story up to 4.1, what is coming next, and a one-tap way to report a problem.</string>
     <string name="rel_days_ago">14 days ago</string>
     <string name="next_quiet_at_in">Quiet at %1$s · in %2$s</string>
+    <string name="widget_bedtime_label">Bedtime</string>
+    <string name="widget_bedtime_desc">Time left until bed, and a Sleep now button</string>
+    <string name="bedtime_sleeping">Sleeping</string>
+    <string name="bedtime_sleep_now">Sleep now</string>
+    <string name="bedtime_wake_at">Wake at %1$s</string>
+    <string name="bedtime_alarm_at">Alarm %1$s</string>
+    <string name="bedtime_no_alarm">No alarm set</string>
+    <string name="bedtime_none">No bedtime yet · tap to add one</string>
+    <string name="widget_salah_times_label">Salah times</string>
+    <string name="widget_salah_times_desc">All five prayer times in one row</string>
+    <string name="salah_today">Today’s Salah</string>
 </resources>
