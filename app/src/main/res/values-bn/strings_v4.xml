@@ -228,4 +228,18 @@
     <string name="share_read_step3">শেয়ার বাটন নেই? লেখাটা কপি করে এখানে এসে পেস্ট করুন।</string>
     <string name="share_read_paste">কোড পেস্ট করুন</string>
     <string name="share_received_none">এই লেখায় মসজিদের কোনো কোড নেই।</string>
+    <string name="att_late_title">এই সপ্তাহে সাইলেন্ট দেরিতে হয়েছে</string>
+    <string name="att_late_text_brand">%1$s ফোন ব্যাটারি বাঁচাতে অ্যাপ আটকে রাখে। আর একটা সেটিং ঠিক করলেই আবার ঠিক সময়ে চলবে।</string>
+    <string name="att_late_text">ফোন একাধিকবার অ্যাপটাকে আটকে রেখেছে। সেটআপের ধাপগুলো দেখে নিন, আবার ঠিক সময়ে চলবে।</string>
+    <string name="att_late_action">কী ঠিক করতে হবে দেখুন</string>
+    <string name="wn41_1_title">আমরা যেভাবে কথা বলি, সেভাবেই বাংলা</string>
+    <string name="wn41_1_text">প্রতিটা স্ক্রিন রোজকার বাংলায় নতুন করে লেখা। নামাজের নামও এখন ইসলামিক ফাউন্ডেশনের মতো: জোহর, ইশা।</string>
+    <string name="wn41_2_title">হোম স্ক্রিনে সেহরি আর ইফতার</string>
+    <string name="wn41_2_text">রমজানে পরের নামাজের উইজেটে সেহরি শেষ হতে আর ইফতার হতে কত বাকি, দেখা যাবে।</string>
+    <string name="wn41_3_title">সাইলেন্ট দেরিতে হলে জানাবে</string>
+    <string name="wn41_3_text">এক সপ্তাহে দুবার সাইলেন্ট দেরিতে চালু বা বন্ধ হলে অ্যাপ জানাবে কেন হলো, আর ফোনে কী ঠিক করতে হবে।</string>
+    <string name="wn41_4_title">নামাজের নাম আপনার ভাষায়</string>
+    <string name="wn41_4_text">হিস্টোরিতে এখন সব নামাজের নাম অ্যাপের ভাষাতেই দেখাবে, আগের লেখাগুলোও।</string>
+    <string name="wn41_5_title">নতুন ডেভেলপার পেজ</string>
+    <string name="wn41_5_text">৪.১ পর্যন্ত পুরো গল্প, সামনে কী আসছে, আর এক চাপে সমস্যা জানানোর অপশন।</string>
 </resources>

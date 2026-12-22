@@ -138,6 +138,19 @@ class PrayerWidget : GlanceAppWidget(), WidgetContent {
         val wide = LocalSize.current.width >= 240.dp
         val tall = LocalSize.current.height >= 170.dp
         val name = FocusEngine.prayerLabel(ctx, n.prayer, n.isJumuah)
+        // Through Ramadan the widget also counts down to Sehri's end or Iftar.
+        val ramadanLine = run {
+            val date = now.atZone(n.zone).toLocalDate()
+            if (!cfg.isRamadan(date)) return@run null
+            val t = com.emtiaj.dndscheduler.engine.PrayerSilence.times(cfg, date)
+            val sehri = java.time.ZonedDateTime.of(date, t.sehriEnd, n.zone).toInstant()
+            val iftar = java.time.ZonedDateTime.of(date, t.iftar, n.zone).toInstant()
+            when {
+                now.isBefore(sehri) -> ctx.getString(R.string.sehri_ends_in, TimeFormat.durationBetween(ctx, now, sehri))
+                now.isBefore(iftar) -> ctx.getString(R.string.iftar_in, TimeFormat.durationBetween(ctx, now, iftar))
+                else -> null
+            }
+        }
         val statusLine = when {
             !cfg.enabled -> ctx.getString(R.string.widget_prayer_off)
             quietNow -> ctx.getString(R.string.widget_prayer_quiet_now)
@@ -175,6 +188,10 @@ class PrayerWidget : GlanceAppWidget(), WidgetContent {
                     style = TextStyle(color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
             }
             Spacer(GlanceModifier.defaultWeight())
+            if (ramadanLine != null) {
+                Text(ramadanLine, style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                Spacer(GlanceModifier.height(4.dp))
+            }
             if (tall && wide) {
                 Row(GlanceModifier.fillMaxWidth()) {
                     n.all.forEachIndexed { i, (p, t) ->

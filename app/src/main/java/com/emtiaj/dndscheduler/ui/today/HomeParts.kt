@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -53,15 +54,31 @@ import com.emtiaj.dndscheduler.ui.util.OemSettings
 import com.emtiaj.dndscheduler.ui.util.TimeFormat
 
 /** The one thing on the home screen that needs fixing, most serious first. */
-enum class Attention { EXACT, MODE_OFF, BACKGROUND, SETUP }
+enum class Attention { EXACT, MODE_OFF, BACKGROUND, LATE, SETUP }
 
-fun attentionFor(perms: Permissions, health: List<HealthItem>, setupDismissedAt: Long, now: Long = System.currentTimeMillis()): Attention? {
+/**
+ * Silence that started or ended more than a minute late at least twice in the last 7 days,
+ * after the card was last put away. The card then names what to fix on this phone.
+ */
+fun lateCount(log: List<com.emtiaj.dndscheduler.model.ReliabilityEvent>, dismissedAt: Long, now: Long = System.currentTimeMillis()): Int {
+    val since = maxOf(now - 7 * 86_400_000L, dismissedAt)
+    return log.count {
+        it.ranAt >= since && it.type in com.emtiaj.dndscheduler.model.ReliabilityEvent.TIMED &&
+            it.delaySeconds > com.emtiaj.dndscheduler.model.ReliabilityEvent.LATE_SECONDS
+    }
+}
+
+fun attentionFor(
+    perms: Permissions, health: List<HealthItem>, setupDismissedAt: Long, now: Long = System.currentTimeMillis(),
+    lateTimes: Int = 0,
+): Attention? {
     if (!perms.dnd) return null // the status card asks for access itself
     fun bad(id: String) = health.any { it.id == id && !it.ok }
     return when {
         bad(HealthItem.EXACT_ALARMS) -> Attention.EXACT
         bad(HealthItem.MODES) -> Attention.MODE_OFF
         bad(HealthItem.BACKGROUND) -> Attention.BACKGROUND
+        lateTimes >= 2 -> Attention.LATE
         OemSettings.brand() != OemSettings.Brand.OTHER &&
             (bad(HealthItem.BATTERY) || bad(HealthItem.AUTOSTART) || bad(HealthItem.RECENTS_LOCK)) &&
             now - setupDismissedAt > 14 * 86_400_000L -> Attention.SETUP
@@ -72,12 +89,15 @@ fun attentionFor(perms: Permissions, health: List<HealthItem>, setupDismissedAt:
 @Composable
 fun AttentionCard(kind: Attention, modeLabel: String, onFix: () -> Unit, onLater: () -> Unit) {
     val ext = AppTheme.ext
-    val serious = kind != Attention.SETUP
+    val serious = kind != Attention.SETUP && kind != Attention.LATE
     val tint = if (serious) ext.danger else MaterialTheme.colorScheme.primary
     val (icon, title, text, action) = when (kind) {
         Attention.EXACT -> Quad(Icons.Rounded.Alarm, stringResource(R.string.att_exact_title), stringResource(R.string.att_exact_text), stringResource(R.string.allow))
         Attention.MODE_OFF -> Quad(Icons.Rounded.WarningAmber, stringResource(R.string.att_mode_title, modeLabel), stringResource(R.string.att_mode_text), stringResource(R.string.open_settings))
         Attention.BACKGROUND -> Quad(Icons.Rounded.BatteryAlert, stringResource(R.string.att_bg_title), stringResource(R.string.att_bg_text), stringResource(R.string.fix))
+        Attention.LATE -> Quad(Icons.Rounded.Schedule, stringResource(R.string.att_late_title),
+            if (OemSettings.brand() != OemSettings.Brand.OTHER) stringResource(R.string.att_late_text_brand, brandName()) else stringResource(R.string.att_late_text),
+            stringResource(R.string.att_late_action))
         Attention.SETUP -> Quad(Icons.Rounded.HealthAndSafety, stringResource(R.string.att_setup_title), stringResource(R.string.att_setup_text, brandName()), stringResource(R.string.att_setup_action))
     }
     GroupedCard(Modifier.padding(top = 8.dp).testTag("attention-${kind.name.lowercase()}")) {

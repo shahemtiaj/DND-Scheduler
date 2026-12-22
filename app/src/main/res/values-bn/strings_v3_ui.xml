@@ -179,7 +179,7 @@
     <string name="more_apps_sub">গুগল প্লে-তে</string>
     <string name="version_footer_v3">ভার্সন %1$s (বিল্ড %2$d)</string>
 
-    <string name="whats_new_sub">নামাজের সাইলেন্ট নতুন করে বানানো, যাতে প্রতিবার ঠিক সময়ে চালু আর বন্ধ হয়।</string>
+    <string name="whats_new_sub">পুরো অ্যাপ এখন সহজ, রোজকার বাংলায়, আর রমজানের জন্যও তৈরি।</string>
     <string name="wn6_title">প্রতিটা বাটন ঠিকঠাক কাজ করে</string>
     <string name="wn6_text">এখনই সাইলেন্ট, বন্ধ করুন আর মেইন সুইচ আর আটকে যায় না। ডিএনডি সত্যিই চালু কি না, হোম স্ক্রিনেই দেখা যায়।</string>
     <string name="focus_timer_short">টাইমার</string>
@@ -189,7 +189,7 @@
     <string name="story_v4_title">প্রতিবার ঠিক সময়ে</string>
     <string name="story_v4_text">নিজের ডু নট ডিস্টার্ব মোড, অ্যালার্মের মতো টাইমিং, অ্যাপ ঠিকঠাক চলছে কি না তার চেক, আর গরম-রমজানের মসজিদের সময়সূচি।</string>
     <string name="story_v41_title">এই ভার্সন</string>
-    <string name="story_v41_text">প্রতিটা স্ক্রিনে সহজ বাংলা, রমজান মোড, ছবি থেকে মসজিদের সময়সূচি, আর নতুন ডিজাইন।</string>
+    <string name="story_v41_text">প্রতিটা স্ক্রিনে সহজ বাংলা, উইজেটে সেহরি-ইফতার, সাইলেন্ট দেরিতে হলে সতর্কতা, আর নতুন ডেভেলপার পেজ।</string>
     <string name="next_title">সামনে যা আসছে</string>
     <string name="next_1">গাড়ি চালানোর সময় সাইলেন্ট</string>
     <string name="next_2">QR কোডে পুরো সেটআপ পরিবারের সাথে শেয়ার</string>

@@ -265,6 +265,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         /** Bump when there is something new to show in the "What's new" sheet. */
-        const val WHATS_NEW_VERSION = 4
+        const val WHATS_NEW_VERSION = 5
     }
 }

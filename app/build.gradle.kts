@@ -111,6 +111,7 @@ dependencies {
     implementation(libs.play.app.update.ktx)
     // Newer Fragment than the 1.1.0 the Play libraries pull in (Play Console flagged it as outdated).
     implementation(libs.androidx.fragment.ktx)
+    implementation(libs.play.review.ktx)
     implementation(libs.zxing.core)
 
     testImplementation(libs.junit)

@@ -24,6 +24,9 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 
+/** Days an update may wait before Play's full-screen update is offered instead of the small card. */
+const val IMMEDIATE_AFTER_DAYS = 14
+
 /** What the home screen needs to show about a pending Play update. */
 data class UpdateUi(
     val available: Boolean,
@@ -112,8 +115,12 @@ fun rememberAppUpdate(): UpdateUi? {
             if (downloaded) {
                 runCatching { manager.completeUpdate() }
             } else {
+                // An update that has waited two weeks gets Play's full-screen flow, which
+                // installs right away. The person can still back out of it.
+                val type = if ((i.clientVersionStalenessDays() ?: 0) >= IMMEDIATE_AFTER_DAYS &&
+                    i.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) AppUpdateType.IMMEDIATE else AppUpdateType.FLEXIBLE
                 runCatching {
-                    manager.startUpdateFlowForResult(i, launcher, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build())
+                    manager.startUpdateFlowForResult(i, launcher, AppUpdateOptions.newBuilder(type).build())
                 }
             }
         },

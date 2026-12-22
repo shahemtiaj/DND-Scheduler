@@ -172,6 +172,9 @@ fun TodayScreen(
     var showVacation by remember { mutableStateOf(false) }
     var showQuickSheet by remember { mutableStateOf(false) }
     val health by vm.health.collectAsStateWithLifecycle()
+    val relLog by vm.reliabilityLog.collectAsStateWithLifecycle()
+    com.emtiaj.dndscheduler.ui.update.ReviewPromptEffect(relLog)
+    var lateDismissed by remember { mutableStateOf(com.emtiaj.dndscheduler.data.Prefs.get(ctx).lateNudgeDismissed) }
     var setupDismissed by remember { mutableStateOf(com.emtiaj.dndscheduler.data.Prefs.get(ctx).setupNudgeDismissed) }
 
     LaunchedEffect(Unit) { vm.purgeDeleted() }
@@ -277,7 +280,7 @@ fun TodayScreen(
             if (t.endsAt.isAfter(status.now)) item(key = "timer") { TimerCard(t, status.now) { vm.stopTimer(); say(ctx.getString(R.string.snack_timer_stopped)) } }
         }
 
-        attentionFor(perms, health, setupDismissed)?.let { kind ->
+        attentionFor(perms, health, setupDismissed, lateTimes = lateCount(relLog, lateDismissed))?.let { kind ->
             item(key = "attention") {
                 AttentionCard(
                     kind = kind,
@@ -290,13 +293,18 @@ fun TodayScreen(
                                 vm.clearModeWarning()
                             }
                             Attention.BACKGROUND -> com.emtiaj.dndscheduler.ui.util.OemSettings.open(ctx, com.emtiaj.dndscheduler.ui.util.OemSettings.batteryIntents(ctx))
-                            Attention.SETUP -> onOpenReliability()
+                            Attention.SETUP, Attention.LATE -> onOpenReliability()
                         }
                     },
                     onLater = {
                         val now = System.currentTimeMillis()
-                        com.emtiaj.dndscheduler.data.Prefs.get(ctx).setupNudgeDismissed = now
-                        setupDismissed = now
+                        if (kind == Attention.LATE) {
+                            com.emtiaj.dndscheduler.data.Prefs.get(ctx).lateNudgeDismissed = now
+                            lateDismissed = now
+                        } else {
+                            com.emtiaj.dndscheduler.data.Prefs.get(ctx).setupNudgeDismissed = now
+                            setupDismissed = now
+                        }
                     },
                 )
             }
@@ -911,13 +919,11 @@ private fun AccessDialog(onDismiss: () -> Unit, onAllow: () -> Unit) {
 private fun WhatsNewDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val items = listOf(
-        Triple(Icons.Rounded.Mosque, R.string.wnv4_1_title, R.string.wnv4_1_text),
-        Triple(Icons.Rounded.HealthAndSafety, R.string.wnv4_2_title, R.string.wnv4_2_text),
-        Triple(Icons.Rounded.CalendarMonth, R.string.wnv4_3_title, R.string.wnv4_3_text),
-        Triple(Icons.Rounded.QrCode2, R.string.wnv4_4_title, R.string.wnv4_4_text),
-        Triple(Icons.Rounded.Timer, R.string.wnv4_5_title, R.string.wnv4_5_text),
-        Triple(Icons.Rounded.People, R.string.wnv4_6_title, R.string.wnv4_6_text),
-        Triple(Icons.Rounded.TextFields, R.string.wnv4_7_title, R.string.wnv4_7_text),
+        Triple(Icons.Rounded.TextFields, R.string.wn41_1_title, R.string.wn41_1_text),
+        Triple(Icons.Rounded.Mosque, R.string.wn41_2_title, R.string.wn41_2_text),
+        Triple(Icons.Rounded.HealthAndSafety, R.string.wn41_3_title, R.string.wn41_3_text),
+        Triple(Icons.Rounded.CalendarMonth, R.string.wn41_4_title, R.string.wn41_4_text),
+        Triple(Icons.Rounded.People, R.string.wn41_5_title, R.string.wn41_5_text),
     )
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Column(

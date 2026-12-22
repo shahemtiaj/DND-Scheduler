@@ -485,6 +485,10 @@ class Prefs private constructor(context: Context) {
     var setupNudgeDismissed: Long
         get() = sp.getLong(K_SETUP_NUDGE, 0)
         set(v) = sp.edit { putLong(K_SETUP_NUDGE, v) }
+    /** When the "silence ran late" card was last dismissed (epoch ms). */
+    var lateNudgeDismissed: Long
+        get() = sp.getLong(K_LATE_NUDGE, 0)
+        set(v) = sp.edit { putLong(K_LATE_NUDGE, v) }
     /** Last Friday summary sent (epoch day). */
     var lastWeeklyDay: Long
         get() = sp.getLong(K_WEEKLY_DAY, 0)
@@ -592,6 +596,7 @@ class Prefs private constructor(context: Context) {
         private const val K_VERIFY_AT = "v4_verify_at"
         private const val K_EXTENSIONS = "v4_extensions"
         private const val K_WEEKLY_DAY = "v4_weekly_day"
+        private const val K_LATE_NUDGE = "late_nudge_dismissed"
         private const val K_SETUP_NUDGE = "v4_setup_nudge"
         private const val K_LEFTOVERS = "v4_leftovers_cleaned"
         private const val K_SS_SUMMER = "v4_season_summer"
@@ -606,7 +611,7 @@ class Prefs private constructor(context: Context) {
             K_TM_START, K_TM_RUN_WORK, K_TM_RUN_BREAK, K_TM_RUN_ROUNDS, K_TM_RUN_MODE, K_V3_MIGRATED,
             K_ONBOARDING, K_TUTORIAL, K_SEEN_VERSION,
             K_ACTIVE_RULE, K_NEXT_CHANGE, K_MODES_BROKEN, K_MODE_DISABLED, K_EXTERNAL_NOTE, K_VERIFY_AT,
-            K_EXTENSIONS, K_WEEKLY_DAY, K_SETUP_NUDGE, K_LEFTOVERS, K_AUTOSTART_DONE, K_RECENTS_DONE,
+            K_EXTENSIONS, K_WEEKLY_DAY, K_SETUP_NUDGE, K_LATE_NUDGE, K_LEFTOVERS, K_AUTOSTART_DONE, K_RECENTS_DONE,
         )
 
         @Volatile private var instance: Prefs? = null
