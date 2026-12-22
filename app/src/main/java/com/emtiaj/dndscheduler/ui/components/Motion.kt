@@ -193,16 +193,14 @@ fun rememberFloat(active: Boolean): Float {
     return v
 }
 
-/** A light tick under the finger when something starts or stops. */
+/** A light tick under the finger when something starts or stops. Follows the app's Haptics switch. */
 object Haptics {
-    fun confirm(view: View) {
-        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
-    }
+    fun confirm(h: androidx.compose.ui.hapticfeedback.HapticFeedback) =
+        h.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
 
-    fun tick(view: View) {
-        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 27) HapticFeedbackConstants.KEYBOARD_PRESS else HapticFeedbackConstants.VIRTUAL_KEY)
-    }
+    fun tick(h: androidx.compose.ui.hapticfeedback.HapticFeedback) =
+        h.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick)
 }
 
 @Composable
-fun rememberHapticView(): View = LocalView.current
+fun rememberHapticView(): androidx.compose.ui.hapticfeedback.HapticFeedback = androidx.compose.ui.platform.LocalHapticFeedback.current

@@ -97,6 +97,15 @@
                 android:value="true" />
         </service>
 
+        <!-- Widget buttons: an invisible screen that runs the action and closes (see WidgetActions). -->
+        <activity
+            android:name=".widget.WidgetActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Quick Focus widget. Class name kept from v1.0 so placed widgets keep working. -->
         <receiver
             android:name=".widget.TemporaryDndWidgetReceiver"

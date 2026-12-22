@@ -26,6 +26,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -153,70 +154,65 @@ class PrayerWidget : LiveWidget() {
             n.quietFrom != null -> ctx.getString(R.string.widget_prayer_quiet_at, TimeFormat.time(ctx, n.local(n.quietFrom)))
             else -> ""
         }
-        Column(
-            GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp).clickable(openPrayer()),
-        ) {
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Image(ImageProvider(R.drawable.ic_w_mosque), null, GlanceModifier.size(18.dp))
-                Spacer(GlanceModifier.width(6.dp))
-                Text(ctx.getString(if (cfg.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT) R.string.next_jamaat else R.string.widget_prayer_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
-                    modifier = GlanceModifier.defaultWeight())
-                if (wide) {
-                    FlipText(
-                        listOf(TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())), ramadanLine.orEmpty()),
-                        SecondaryArgb, 11f, end = true, modifier = GlanceModifier.width(150.dp),
-                    )
+        Frame(WidgetFamily.SALAH, live = quietNow, skyline = true, padding = 14.dp, modifier = GlanceModifier.clickable(openPrayer())) {
+            Column(GlanceModifier.fillMaxSize()) {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Image(ImageProvider(R.drawable.ic_w_mosque_light), null, GlanceModifier.size(16.dp))
+                    Spacer(GlanceModifier.width(6.dp))
+                    Overline(ctx.getString(if (cfg.timing == com.emtiaj.dndscheduler.engine.PrayerTiming.JAMAAT) R.string.next_jamaat else R.string.widget_prayer_label),
+                        modifier = GlanceModifier.defaultWeight())
+                    if (wide) {
+                        FlipText(listOf(TimeFormat.hijri(ctx, cfg.hijri(now.atZone(n.zone).toLocalDate())), ramadanLine.orEmpty()),
+                            WhiteSoftArgb, 11f, end = true, modifier = GlanceModifier.width(150.dp))
+                    }
                 }
-            }
-            Spacer(GlanceModifier.height(6.dp))
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                Column(GlanceModifier.defaultWeight()) {
-                    Text(name, style = TextStyle(color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                    Text(TimeFormat.time(ctx, n.local(n.at)), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1)
-                }
-                if (wide) {
-                    Text(
-                        ctx.getString(R.string.widget_prayer_in, TimeFormat.durationBetween(ctx, now, n.at)),
-                        style = TextStyle(color = Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1,
-                    )
-                }
-            }
-            if (!wide) {
-                Text(ctx.getString(R.string.widget_prayer_in, TimeFormat.durationBetween(ctx, now, n.at)),
-                    style = TextStyle(color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            }
-            Spacer(GlanceModifier.defaultWeight())
-            if (ramadanLine != null) {
-                Text(ramadanLine, style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
                 Spacer(GlanceModifier.height(4.dp))
-            }
-            if (tall && wide) {
-                Row(GlanceModifier.fillMaxWidth()) {
-                    n.all.forEachIndexed { i, (p, t) ->
-                        val isNext = i == n.nextIndex
-                        Column(
-                            GlanceModifier.defaultWeight().padding(vertical = 6.dp)
-                                .then(if (isNext) GlanceModifier.background(ImageProvider(R.drawable.wbg_tile)) else GlanceModifier),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(FocusEngine.prayerLabel(ctx, p, false), style = TextStyle(color = if (isNext) Accent else TextSecondary, fontSize = 11.sp, textAlign = TextAlign.Center), maxLines = 1)
-                            Text(TimeFormat.compactTime(ctx, t), style = TextStyle(color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center), maxLines = 1)
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Column(GlanceModifier.defaultWeight()) {
+                        Text(name, style = TextStyle(color = White, fontSize = if (wide) 26.sp else 22.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                        Text(TimeFormat.time(ctx, n.local(n.at)), style = TextStyle(color = WhiteSoft, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                    }
+                    if (wide) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(TimeFormat.durationBetween(ctx, now, n.at), style = TextStyle(color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                            Text(ctx.getString(R.string.left_label), style = TextStyle(color = WhiteSoft, fontSize = 11.sp), maxLines = 1)
                         }
                     }
                 }
-                Spacer(GlanceModifier.height(8.dp))
-            }
-            if (quietNow && wide) {
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    LivePing(PingColor.GREEN, 14.dp)
-                    Spacer(GlanceModifier.width(4.dp))
-                    Text(statusLine, style = TextStyle(color = GreenText, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
-                        modifier = GlanceModifier.defaultWeight())
-                    Spacer(GlanceModifier.width(8.dp))
-                    Chip(ctx.getString(R.string.action_plus_10), false, GlanceModifier.clickable(actionRunCallback<PlusTenCallback>()))
+                if (!wide) {
+                    Text(ctx.getString(R.string.widget_prayer_in, TimeFormat.durationBetween(ctx, now, n.at)),
+                        style = TextStyle(color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                 }
-            } else if (statusLine.isNotEmpty()) {
-                Text(statusLine, style = TextStyle(color = if (cfg.enabled) GreenText else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 2)
+                Spacer(GlanceModifier.defaultWeight())
+                if (tall && wide) {
+                    Row(GlanceModifier.fillMaxWidth()) {
+                        n.all.forEachIndexed { i, (p, t) ->
+                            if (i > 0) Spacer(GlanceModifier.width(4.dp))
+                            val isNext = i == n.nextIndex
+                            Column(
+                                GlanceModifier.defaultWeight().cornerRadius(14.dp).background(ImageProvider(if (isNext) R.drawable.wbg_tile_white else R.drawable.wbg_tile_glass))
+                                    .padding(vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text(FocusEngine.prayerLabel(ctx, p, false), style = TextStyle(color = if (isNext) DeepGreen else WhiteSoft, fontSize = 11.sp, textAlign = TextAlign.Center), maxLines = 1)
+                                Text(TimeFormat.compactTime(ctx, t), style = TextStyle(color = if (isNext) DeepGreen else White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), maxLines = 1)
+                            }
+                        }
+                    }
+                    Spacer(GlanceModifier.height(8.dp))
+                }
+                if (quietNow && wide) {
+                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        LivePing(PingColor.GREEN, 14.dp)
+                        Spacer(GlanceModifier.width(4.dp))
+                        Text(statusLine, style = TextStyle(color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+                            modifier = GlanceModifier.defaultWeight())
+                        Spacer(GlanceModifier.width(8.dp))
+                        Pill(ctx.getString(R.string.action_plus_10), false, GlanceModifier.width(84.dp).clickable(WidgetActions.action(ctx, WidgetActions.PLUS_TEN)), height = 34.dp, textSize = 12.sp)
+                    }
+                } else if (statusLine.isNotEmpty()) {
+                    Text(statusLine, style = TextStyle(color = if (cfg.enabled) Mint else WhiteSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 2)
+                }
             }
         }
     }
@@ -244,9 +240,9 @@ object WeekBarRenderer {
             c.drawLine(x, heightPx * 0.3f, x, heightPx * 0.7f, tick)
         }
         val blue = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, widthPx.toFloat(), 0f, 0xFF0047AB.toInt(), 0xFF22C5F0.toInt(), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, widthPx.toFloat(), 0f, 0xFFFFFFFF.toInt(), 0xFF8FE6FF.toInt(), Shader.TileMode.CLAMP)
         }
-        val green = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF34D399.toInt() }
+        val green = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF6EE7B7.toInt() }
         val day = 86_400L
         for (w in windows) {
             val s = (w.start.epochSecond - dayStart.epochSecond).coerceIn(0, day)
@@ -261,7 +257,7 @@ object WeekBarRenderer {
         if (n in 0..day) {
             val x = widthPx * n / day.toFloat()
             val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
-            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF22C5F0.toInt() }
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF7CF6B.toInt() }
             c.drawCircle(x.coerceIn(r, widthPx - r), r, r * 0.95f, ring)
             c.drawCircle(x.coerceIn(r, widthPx - r), r, r * 0.55f, dot)
         }
@@ -297,40 +293,37 @@ class WeekWidget : LiveWidget() {
                 LocalSize.current.height >= 170.dp -> 5
                 else -> 3
             }
-            Column(
-                GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(horizontal = 14.dp, vertical = 12.dp)
-                    .clickable(actionStartActivity<MainActivity>()),
-            ) {
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(ctx.getString(R.string.widget_week_label), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        modifier = GlanceModifier.defaultWeight(), maxLines = 1)
-                    Text(
-                        if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
-                        style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium),
-                    )
-                }
-                Spacer(GlanceModifier.height(6.dp))
-                if (!anything) {
-                    Text(ctx.getString(if (data.masterEnabled) R.string.widget_no_schedules else R.string.schedules_paused),
-                        style = TextStyle(color = TextSecondary, fontSize = 13.sp))
-                }
-                // hour legend above the bars
-                Row(GlanceModifier.fillMaxWidth()) {
-                    Spacer(GlanceModifier.width(44.dp))
-                    listOf(0, 6, 12, 18).forEach { hr ->
-                        Text(TimeFormat.hourLabel(ctx, hr), style = TextStyle(color = TextSecondary, fontSize = 9.sp),
+            Frame(WidgetFamily.FOCUS, live = data.isOn, padding = 14.dp, modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())) {
+                Column(GlanceModifier.fillMaxSize()) {
+                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(ctx.getString(R.string.widget_week_label), style = TextStyle(color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold),
                             modifier = GlanceModifier.defaultWeight(), maxLines = 1)
+                        if (data.isOn) { LivePing(PingColor.CYAN, 14.dp); Spacer(GlanceModifier.width(4.dp)) }
+                        Overline(if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short), if (data.isOn) Cyan else WhiteSoft)
                     }
-                }
-                days.take(rows).forEachIndexed { i, (d, _, bmp) ->
-                    Row(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            if (i == 0) ctx.getString(R.string.day_today) else TimeFormat.dayShort(ctx, d.dayOfWeek),
-                            style = TextStyle(color = if (i == 0) Accent else TextPrimary, fontSize = 12.sp, fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Medium),
-                            modifier = GlanceModifier.width(44.dp), maxLines = 1,
-                        )
-                        Box(GlanceModifier.defaultWeight().height(10.dp).background(ImageProvider(R.drawable.wbg_track))) {
-                            Image(ImageProvider(bmp), null, GlanceModifier.fillMaxWidth().height(10.dp), contentScale = ContentScale.FillBounds)
+                    Spacer(GlanceModifier.height(6.dp))
+                    if (!anything) {
+                        Text(ctx.getString(if (data.masterEnabled) R.string.widget_no_schedules else R.string.schedules_paused),
+                            style = TextStyle(color = WhiteSoft, fontSize = 13.sp))
+                    }
+                    // hour legend above the bars
+                    Row(GlanceModifier.fillMaxWidth()) {
+                        Spacer(GlanceModifier.width(44.dp))
+                        listOf(0, 6, 12, 18).forEach { hr ->
+                            Text(TimeFormat.hourLabel(ctx, hr), style = TextStyle(color = WhiteFaint, fontSize = 9.sp),
+                                modifier = GlanceModifier.defaultWeight(), maxLines = 1)
+                        }
+                    }
+                    days.take(rows).forEachIndexed { i, (d, _, bmp) ->
+                        Row(GlanceModifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (i == 0) ctx.getString(R.string.day_today) else TimeFormat.dayShort(ctx, d.dayOfWeek),
+                                style = TextStyle(color = if (i == 0) Cyan else White, fontSize = 12.sp, fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Medium),
+                                modifier = GlanceModifier.width(44.dp), maxLines = 1,
+                            )
+                            Box(GlanceModifier.defaultWeight().height(10.dp).cornerRadius(5.dp).background(ImageProvider(R.drawable.wbg_glass_bar))) {
+                                Image(ImageProvider(bmp), null, GlanceModifier.fillMaxWidth().height(10.dp), contentScale = ContentScale.FillBounds)
+                            }
                         }
                     }
                 }
@@ -357,23 +350,10 @@ class ToggleWidget : LiveWidget() {
         return {
             val ctx = LocalContext.current
             val big = LocalSize.current.height >= 90.dp && LocalSize.current.width >= 90.dp
-            val action = if (data.hasAccess) actionRunCallback<ToggleCallback>() else actionStartActivity<MainActivity>()
-            Box(GlanceModifier.fillMaxSize().clickable(action), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(GlanceModifier.size(if (big) 76.dp else 56.dp), contentAlignment = Alignment.Center) {
-                        if (data.isOn) LiveRing(GlanceModifier.fillMaxSize())
-                        Box(
-                            GlanceModifier.size(if (big) 60.dp else 44.dp)
-                                .background(ImageProvider(if (data.isOn) R.drawable.wbg_circle_on else R.drawable.wbg_circle_off)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Image(
-                                ImageProvider(if (data.isOn) R.drawable.ic_w_moon_light else R.drawable.ic_w_moon),
-                                ctx.getString(R.string.widget_toggle_label),
-                                GlanceModifier.size(if (big) 28.dp else 22.dp),
-                            )
-                        }
-                    }
+            val action = if (data.hasAccess) WidgetActions.action(ctx, WidgetActions.TOGGLE) else actionStartActivity<MainActivity>()
+            Frame(WidgetFamily.FOCUS, live = data.isOn, stars = data.isOn && big, padding = if (big) 10.dp else 4.dp, modifier = GlanceModifier.clickable(action)) {
+                Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
+                    Orb(if (big) 60.dp else 46.dp, live = data.isOn, icon = if (data.isOn) R.drawable.ic_w_moon_light else R.drawable.ic_w_moon_white)
                     if (big) {
                         Spacer(GlanceModifier.height(4.dp))
                         Text(
@@ -382,7 +362,7 @@ class ToggleWidget : LiveWidget() {
                                 data.isOn -> data.status.state?.until?.let { TimeFormat.time(ctx, it) } ?: ctx.getString(R.string.focus_on)
                                 else -> TimeFormat.duration(ctx, minutes)
                             },
-                            style = TextStyle(color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
+                            style = TextStyle(color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
                             maxLines = 1,
                         )
                     }
@@ -435,32 +415,31 @@ class StatsWidget : LiveWidget() {
             val ctx = LocalContext.current
             val wide = LocalSize.current.width >= 240.dp
             val streakText = TimeFormat.digits(ctx, ctx.resources.getQuantityString(R.plurals.days_count, stats.streak, stats.streak))
-            Column(
-                GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp)
-                    .clickable(actionStartActivity<MainActivity>()),
-            ) {
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(16.dp))
-                    Spacer(GlanceModifier.width(6.dp))
-                    Text(ctx.getString(R.string.widget_stats_label), style = TextStyle(color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
-                }
-                Spacer(GlanceModifier.defaultWeight())
-                if (wide) {
-                    Row(GlanceModifier.fillMaxWidth()) {
-                        StatCell(ctx.getString(R.string.widget_stats_today), TimeFormat.duration(ctx, stats.todayMin), GlanceModifier.defaultWeight())
-                        StatCell(ctx.getString(R.string.this_week), TimeFormat.duration(ctx, stats.weekMin), GlanceModifier.defaultWeight())
-                        StatCell(ctx.getString(R.string.stat_streak), streakText, GlanceModifier.defaultWeight(), flame = true)
-                    }
-                } else {
-                    Text(TimeFormat.duration(ctx, stats.todayMin), style = TextStyle(color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                    Text(ctx.getString(R.string.widget_stats_today), style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 1)
-                    Spacer(GlanceModifier.height(8.dp))
+            Frame(WidgetFamily.FOCUS, live = false, padding = 14.dp, modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())) {
+                Column(GlanceModifier.fillMaxSize()) {
                     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Image(ImageProvider(R.drawable.ic_w_flame), null, GlanceModifier.size(14.dp))
-                        Spacer(GlanceModifier.width(4.dp))
-                        Text(streakText, style = TextStyle(color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1,
-                            modifier = GlanceModifier.defaultWeight())
-                        Text(TimeFormat.duration(ctx, stats.weekMin), style = TextStyle(color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+                        Image(ImageProvider(R.drawable.ic_w_moon_light), null, GlanceModifier.size(16.dp))
+                        Spacer(GlanceModifier.width(6.dp))
+                        Overline(ctx.getString(R.string.widget_stats_label))
+                    }
+                    Spacer(GlanceModifier.defaultWeight())
+                    if (wide) {
+                        Row(GlanceModifier.fillMaxWidth()) {
+                            StatCell(ctx.getString(R.string.widget_stats_today), TimeFormat.duration(ctx, stats.todayMin), GlanceModifier.defaultWeight())
+                            StatCell(ctx.getString(R.string.this_week), TimeFormat.duration(ctx, stats.weekMin), GlanceModifier.defaultWeight())
+                            StatCell(ctx.getString(R.string.stat_streak), streakText, GlanceModifier.defaultWeight(), flame = true)
+                        }
+                    } else {
+                        Text(TimeFormat.duration(ctx, stats.todayMin), style = TextStyle(color = White, fontSize = 28.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                        Text(ctx.getString(R.string.widget_stats_today), style = TextStyle(color = WhiteSoft, fontSize = 12.sp), maxLines = 1)
+                        Spacer(GlanceModifier.height(8.dp))
+                        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Image(ImageProvider(R.drawable.ic_w_flame), null, GlanceModifier.size(14.dp))
+                            Spacer(GlanceModifier.width(4.dp))
+                            Text(streakText, style = TextStyle(color = White, fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+                                modifier = GlanceModifier.defaultWeight())
+                            Text(TimeFormat.duration(ctx, stats.weekMin), style = TextStyle(color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                        }
                     }
                 }
             }
@@ -472,9 +451,9 @@ class StatsWidget : LiveWidget() {
         Column(modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (flame) { Image(ImageProvider(R.drawable.ic_w_flame), null, GlanceModifier.size(16.dp)); Spacer(GlanceModifier.width(3.dp)) }
-                Text(value, style = TextStyle(color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                Text(value, style = TextStyle(color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold), maxLines = 1)
             }
-            Text(label, style = TextStyle(color = TextSecondary, fontSize = 11.sp), maxLines = 1)
+            Text(label, style = TextStyle(color = WhiteSoft, fontSize = 11.sp), maxLines = 1)
         }
     }
 }

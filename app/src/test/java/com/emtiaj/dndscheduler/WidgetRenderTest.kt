@@ -99,7 +99,13 @@ class WidgetRenderTest {
         val pad = if (preview) 0 else (16 * density).toInt()
         val bmp = Bitmap.createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        if (!preview) c.drawColor(if (night) Color.parseColor("#05070F") else Color.parseColor("#C9D3E6"))
+        if (!preview) {
+            val p = android.graphics.Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(),
+                    Color.parseColor(if (night) "#1A1030" else "#C9A8F0"), Color.parseColor(if (night) "#2A1858" else "#8E7BE8"), android.graphics.Shader.TileMode.CLAMP)
+            }
+            c.drawRect(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(), p)
+        }
         c.translate(pad.toFloat(), pad.toFloat())
         parent.draw(c)
         val dir = File(if (preview) "build/outputs/widget_previews" else "build/outputs/widgets").apply { mkdirs() }

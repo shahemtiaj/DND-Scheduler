@@ -267,4 +267,9 @@
     <string name="widget_salah_times_desc">All five prayer times in one row</string>
     <string name="salah_today">Today’s Salah</string>
     <string name="bedtime_sleep_for">%1$s of sleep</string>
+    <string name="widget_done_quiet_for">Quiet for %1$s</string>
+    <string name="widget_done_quiet_on">Phone is quiet</string>
+    <string name="widget_done_until_alarm">Quiet until your alarm</string>
+    <string name="widget_done_added">%1$s added</string>
+    <string name="widget_done_off">Silence is off</string>
 </resources>

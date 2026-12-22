@@ -29,6 +29,8 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.text.TextAlign
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -82,25 +84,18 @@ object WidgetBus {
     fun bump() = version.update { it + 1 }
 }
 
-// ---------- shared look ----------
-internal val TextPrimary = ColorProvider(day = Color(0xFF0E1526), night = Color(0xFFEEF2FA))
-internal val TextSecondary = ColorProvider(day = Color(0xFF5B6478), night = Color(0xFF96A0B8))
-internal val TextOnAccent = ColorProvider(day = Color.White, night = Color.White)
-internal val Accent = ColorProvider(day = Color(0xFF1D5BD6), night = Color(0xFF8DB6FF))
+// ---------- shared look (see WidgetDesign.kt) ----------
+// Every widget sits on a rich, dark gradient now, so text is light in both phone themes.
+internal val TextPrimary = White
+internal val TextSecondary = WhiteSoft
+internal val TextOnAccent = Navy
+internal val Accent = Cyan
 
 internal fun isNight(context: Context) =
     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 @Composable
-internal fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
-    Box(
-        modifier = modifier.height(40.dp)
-            .background(ImageProvider(if (primary) R.drawable.wbg_primary else R.drawable.wbg_chip)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = TextStyle(color = if (primary) TextOnAccent else TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1)
-    }
-}
+internal fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) = Pill(label, primary, modifier)
 
 /**
  * A countdown that ticks every second on the home screen. It is a Chronometer, so the
@@ -110,7 +105,7 @@ internal fun Chip(label: String, primary: Boolean, modifier: GlanceModifier) {
 internal fun LiveCountdown(until: Instant, onAccent: Boolean, sizeSp: Float, modifier: GlanceModifier = GlanceModifier) {
     val ctx = LocalContext.current
     val left = (until.toEpochMilli() - System.currentTimeMillis()).coerceAtLeast(0)
-    val rv = android.widget.RemoteViews(ctx.packageName, if (onAccent) R.layout.w_countdown_on else R.layout.w_countdown).apply {
+    val rv = android.widget.RemoteViews(ctx.packageName, R.layout.w_countdown_on).apply {
         setChronometer(R.id.w_chrono, android.os.SystemClock.elapsedRealtime() + left, null, true)
         setChronometerCountDown(R.id.w_chrono, true)
         setTextViewTextSize(R.id.w_chrono, android.util.TypedValue.COMPLEX_UNIT_SP, sizeSp)
@@ -142,7 +137,7 @@ internal fun LivePing(color: PingColor, size: androidx.compose.ui.unit.Dp = 16.d
 @Composable
 internal fun FlipText(
     lines: List<String>,
-    color: Pair<Int, Int>,
+    color: Int,
     sizeSp: Float,
     bold: Boolean = false,
     end: Boolean = false,
@@ -150,7 +145,6 @@ internal fun FlipText(
 ) {
     val ctx = LocalContext.current
     val list = lines.filter { it.isNotBlank() }.distinct()
-    val c = if (isNight(ctx)) color.second else color.first
     val line = when {
         end && bold -> R.layout.w_flip_line_end_bold
         end -> R.layout.w_flip_line_end_normal
@@ -161,7 +155,7 @@ internal fun FlipText(
     list.ifEmpty { listOf("") }.forEach { t ->
         val child = android.widget.RemoteViews(ctx.packageName, line).apply {
             setTextViewText(R.id.w_flip_text, t)
-            setTextColor(R.id.w_flip_text, c)
+            setTextColor(R.id.w_flip_text, color)
             setTextViewTextSize(R.id.w_flip_text, android.util.TypedValue.COMPLEX_UNIT_SP, sizeSp)
         }
         rv.addView(R.id.w_flip, child)
@@ -169,30 +163,21 @@ internal fun FlipText(
     androidx.glance.appwidget.AndroidRemoteViews(rv, modifier.height((sizeSp * 1.45f).dp))
 }
 
-internal val SecondaryArgb = 0xFF5B6478.toInt() to 0xFF96A0B8.toInt()
-internal val AccentArgb = 0xFF1D5BD6.toInt() to 0xFF8DB6FF.toInt()
-internal val GreenArgb = 0xFF0E9F6E.toInt() to 0xFF34D399.toInt()
-internal val OnAccentSoftArgb = 0xCCFFFFFF.toInt() to 0xCCFFFFFF.toInt()
-
 @Composable
 internal fun NoAccess() {
     val ctx = LocalContext.current
-    Column(
-        modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp)
-            .clickable(actionStartActivity<MainActivity>()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(28.dp))
-        Spacer(GlanceModifier.height(6.dp))
-        Text(ctx.getString(R.string.widget_needs_access), style = TextStyle(color = TextSecondary, fontSize = 12.sp))
+    Frame(WidgetFamily.FOCUS, live = false, modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())) {
+        Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
+            Orb(44.dp, live = false)
+            Spacer(GlanceModifier.height(8.dp))
+            Text(ctx.getString(R.string.widget_needs_access), style = TextStyle(color = WhiteSoft, fontSize = 12.sp, textAlign = TextAlign.Center))
+        }
     }
 }
 
 // ---------- Quick Focus widget (class name kept from v1.0's Temporary DND widget) ----------
 class QuickFocusWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(130.dp, 110.dp), DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
-
 
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
@@ -205,71 +190,59 @@ class QuickFocusWidget : LiveWidget() {
         val wide = LocalSize.current.width >= 240.dp
         val tall = LocalSize.current.height >= 170.dp
         val until = if (d.isOn) d.status.state?.until?.takeIf { it.isBefore(d.status.now.plusSeconds(24 * 3600)) } else null
-        Column(
-            modifier = GlanceModifier.fillMaxSize()
-                .background(ImageProvider(if (d.isOn) R.drawable.wbg_active else R.drawable.wbg_card))
-                .padding(14.dp),
-        ) {
-            Row(GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>()), verticalAlignment = Alignment.CenterVertically) {
-                if (d.isOn) {
-                    Box(GlanceModifier.size(34.dp), contentAlignment = Alignment.Center) {
-                        LiveRing(GlanceModifier.fillMaxSize())
-                        Image(ImageProvider(R.drawable.ic_w_moon_light), null, GlanceModifier.size(18.dp))
+        Frame(WidgetFamily.FOCUS, live = d.isOn, stars = d.isOn) {
+            Column(GlanceModifier.fillMaxSize()) {
+                Row(GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>()), verticalAlignment = Alignment.CenterVertically) {
+                    Orb(if (wide) 42.dp else 36.dp, live = d.isOn)
+                    Spacer(GlanceModifier.width(10.dp))
+                    Column(GlanceModifier.defaultWeight()) {
+                        Text(if (d.isOn) d.title else ctx.getString(R.string.quick_focus),
+                            style = TextStyle(color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                        when {
+                            until != null && !tall -> LiveCountdown(until, onAccent = true, sizeSp = 17f)
+                            d.isOn -> Text(d.subtitle, style = TextStyle(color = WhiteSoft, fontSize = 12.sp), maxLines = 1)
+                            // Off: "tap a time" takes turns with what is coming next.
+                            else -> FlipText(listOf(ctx.getString(R.string.widget_tap_to_quiet), if (d.upcoming.isNotEmpty()) "${d.title} · ${d.subtitle}" else ""),
+                                WhiteSoftArgb, 12f, modifier = GlanceModifier.fillMaxWidth())
+                        }
                     }
-                } else {
-                    Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(22.dp))
-                }
-                Spacer(GlanceModifier.width(8.dp))
-                Column(GlanceModifier.defaultWeight()) {
-                    Text(if (d.isOn) d.title else ctx.getString(R.string.quick_focus),
-                        style = TextStyle(color = if (d.isOn) TextOnAccent else TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                    if (until != null && !tall) {
-                        LiveCountdown(until, onAccent = true, sizeSp = 16f)
-                    } else if (d.isOn) {
-                        Text(d.subtitle, style = TextStyle(color = ColorProvider(Color(0xCCFFFFFF), Color(0xCCFFFFFF)), fontSize = 12.sp), maxLines = 1)
-                    } else {
-                        // Off: "tap a time" takes turns with what is coming next.
-                        FlipText(listOf(ctx.getString(R.string.widget_tap_to_quiet), if (d.upcoming.isNotEmpty()) "${d.title} · ${d.subtitle}" else ""),
-                            SecondaryArgb, 12f, modifier = GlanceModifier.fillMaxWidth())
-                    }
-                }
-            }
-            Spacer(GlanceModifier.defaultWeight())
-            if (until != null && tall) {
-                Box(GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    LiveCountdown(until, onAccent = true, sizeSp = 36f)
                 }
                 Spacer(GlanceModifier.defaultWeight())
-            }
-            if (d.isOn) {
-                Row(GlanceModifier.fillMaxWidth()) {
-                    if (d.isQuick && wide) {
-                        Chip(ctx.getString(R.string.action_plus_15), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<ExtendCallback>()))
-                        Spacer(GlanceModifier.width(8.dp))
-                    } else if (!d.isQuick && d.status.state?.until != null && d.status.state.primary.source != com.emtiaj.dndscheduler.engine.QuietSource.TIMER) {
-                        // A prayer or schedule: ten more minutes for this one only.
-                        Chip(ctx.getString(R.string.action_plus_10), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<PlusTenCallback>()))
-                        Spacer(GlanceModifier.width(8.dp))
+                if (until != null && tall) {
+                    Column(GlanceModifier.fillMaxWidth()) {
+                        LiveCountdown(until, onAccent = true, sizeSp = 46f)
+                        Text(ctx.getString(R.string.left_label), style = TextStyle(color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                     }
-                    Chip(ctx.getString(R.string.action_end), false, GlanceModifier.defaultWeight().clickable(actionRunCallback<EndCallback>()))
+                    Spacer(GlanceModifier.defaultWeight())
                 }
-            } else {
-                val opts = if (wide) listOf(30, 60, 120, -1) else listOf(30, 60)
-                Row(GlanceModifier.fillMaxWidth()) {
-                    opts.forEachIndexed { i, m ->
-                        if (i > 0) Spacer(GlanceModifier.width(8.dp))
-                        Chip(
-                            label = if (m < 0) "∞" else TimeFormat.duration(ctx, m),
-                            primary = i == 0,
-                            modifier = GlanceModifier.defaultWeight().clickable(
-                                actionRunCallback<StartQuickCallback>(actionParametersOf(MinutesKey to m))
-                            ),
-                        )
+                if (d.isOn) {
+                    Row(GlanceModifier.fillMaxWidth()) {
+                        if (d.isQuick && d.status.state?.until != null && wide) {
+                            Pill(ctx.getString(R.string.action_plus_15), false, GlanceModifier.defaultWeight().clickable(WidgetActions.action(ctx, WidgetActions.EXTEND)))
+                            Spacer(GlanceModifier.width(8.dp))
+                        } else if (!d.isQuick && d.status.state?.until != null && d.status.state.primary.source != com.emtiaj.dndscheduler.engine.QuietSource.TIMER) {
+                            // A prayer or schedule: ten more minutes for this one only.
+                            Pill(ctx.getString(R.string.action_plus_10), false, GlanceModifier.defaultWeight().clickable(WidgetActions.action(ctx, WidgetActions.PLUS_TEN)))
+                            Spacer(GlanceModifier.width(8.dp))
+                        }
+                        Pill(ctx.getString(R.string.action_end), true, GlanceModifier.defaultWeight().clickable(WidgetActions.action(ctx, WidgetActions.END)))
                     }
-                }
-                if (tall) {
-                    Spacer(GlanceModifier.height(8.dp))
-                    Chip(ctx.getString(R.string.until_next_alarm), false, GlanceModifier.fillMaxWidth().clickable(actionRunCallback<UntilAlarmCallback>()))
+                } else {
+                    val opts = if (wide) listOf(30, 60, 120, -1) else listOf(30, 60)
+                    Row(GlanceModifier.fillMaxWidth()) {
+                        opts.forEachIndexed { i, m ->
+                            if (i > 0) Spacer(GlanceModifier.width(8.dp))
+                            Pill(
+                                label = if (m < 0) "∞" else TimeFormat.duration(ctx, m),
+                                primary = i == 0,
+                                modifier = GlanceModifier.defaultWeight().clickable(WidgetActions.action(ctx, WidgetActions.START, m.coerceAtLeast(0))),
+                            )
+                        }
+                    }
+                    if (tall) {
+                        Spacer(GlanceModifier.height(8.dp))
+                        Pill(ctx.getString(R.string.until_next_alarm), false, GlanceModifier.fillMaxWidth().clickable(WidgetActions.action(ctx, WidgetActions.UNTIL_ALARM)))
+                    }
                 }
             }
         }
@@ -284,39 +257,34 @@ class TemporaryDndWidgetReceiver : GlanceAppWidgetReceiver() {
 class StatusWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 120.dp)))
 
-
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
         val density = context.resources.displayMetrics.density
-        val bmp = DialRenderer.render(data.todayWindows, Instant.now(), (96 * density).toInt(), isNight(context), data.isOn)
+        val bmp = DialRenderer.render(data.todayWindows, Instant.now(), (100 * density).toInt(), true, data.isOn, onGlass = true)
         return content@{
             if (!data.hasAccess) { NoAccess(); return@content }
             val ctx = LocalContext.current
             val wide = LocalSize.current.width >= 240.dp
-            Box(
-                modifier = GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(12.dp)
-                    .clickable(actionStartActivity<MainActivity>()),
-                contentAlignment = Alignment.Center,
-            ) {
+            Frame(WidgetFamily.FOCUS, live = data.isOn, stars = data.isOn, padding = 14.dp,
+                modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())) {
                 if (wide) {
                     Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                        DialBox(bmp, data, 96)
-                        Spacer(GlanceModifier.width(14.dp))
+                        DialBox(bmp, data, 100)
+                        Spacer(GlanceModifier.width(16.dp))
                         Column(GlanceModifier.defaultWeight()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (data.isOn) { LivePing(PingColor.CYAN, 14.dp); Spacer(GlanceModifier.width(4.dp)) }
-                                Text(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.focus_off),
-                                    style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+                                Overline(if (data.isOn) ctx.getString(R.string.state_quiet_now) else ctx.getString(R.string.focus_off), if (data.isOn) Cyan else WhiteSoft)
                             }
-                            Text(data.title, style = TextStyle(color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                            Text(data.subtitle, style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 2)
+                            Text(data.title, style = TextStyle(color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                            Text(data.subtitle, style = TextStyle(color = WhiteSoft, fontSize = 12.sp), maxLines = 2)
                         }
                     }
                 } else {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        DialBox(bmp, data, 78)
+                    Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
+                        DialBox(bmp, data, 80)
                         Spacer(GlanceModifier.height(4.dp))
-                        Text(data.subtitle, style = TextStyle(color = TextSecondary, fontSize = 11.sp), maxLines = 1)
+                        Text(data.subtitle, style = TextStyle(color = WhiteSoft, fontSize = 11.sp, textAlign = TextAlign.Center), maxLines = 1)
                     }
                 }
             }
@@ -329,9 +297,9 @@ class StatusWidget : LiveWidget() {
         Box(GlanceModifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
             Image(ImageProvider(bmp), null, GlanceModifier.fillMaxSize())
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(ImageProvider(R.drawable.ic_w_moon), null, GlanceModifier.size(if (sizeDp > 85) 20.dp else 16.dp))
+                Image(ImageProvider(R.drawable.ic_w_moon_light), null, GlanceModifier.size(if (sizeDp > 85) 20.dp else 16.dp))
                 Text(if (d.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
-                    style = TextStyle(color = TextPrimary, fontSize = if (sizeDp > 85) 13.sp else 11.sp, fontWeight = FontWeight.Bold))
+                    style = TextStyle(color = White, fontSize = if (sizeDp > 85) 13.sp else 11.sp, fontWeight = FontWeight.Bold))
             }
         }
     }
@@ -345,38 +313,48 @@ class StatusWidgetReceiver : GlanceAppWidgetReceiver() {
 class TodayWidget : LiveWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 180.dp)))
 
-
     override suspend fun content(context: Context): @Composable () -> Unit {
         val data = WidgetData.load(context)
         return content@{
             if (!data.hasAccess) { NoAccess(); return@content }
             val ctx = LocalContext.current
             val tall = LocalSize.current.height >= 170.dp
-            Column(
-                GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.wbg_card)).padding(14.dp)
-                    .clickable(actionStartActivity<MainActivity>()),
-            ) {
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(ctx.getString(R.string.widget_up_next), style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        modifier = GlanceModifier.defaultWeight())
-                    if (data.isOn) { LivePing(PingColor.CYAN, 14.dp); Spacer(GlanceModifier.width(4.dp)) }
-                    Text(if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short),
-                        style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
-                }
-                Spacer(GlanceModifier.height(8.dp))
-                val items = data.upcoming.take(if (tall) 4 else 2)
-                if (items.isEmpty() || !data.masterEnabled) {
-                    Text(ctx.getString(if (data.masterEnabled) R.string.nothing_planned else R.string.schedules_paused),
-                        style = TextStyle(color = TextSecondary, fontSize = 13.sp))
-                }
-                items.forEach { w ->
-                    Row(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(GlanceModifier.width(4.dp).height(28.dp).background(ImageProvider(R.drawable.wbg_primary))) {}
-                        Spacer(GlanceModifier.width(10.dp))
-                        Column(GlanceModifier.defaultWeight()) {
-                            Text(w.label, style = TextStyle(color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 1)
-                            Text(TimeFormat.range(ctx, w.start, w.end),
-                                style = TextStyle(color = TextSecondary, fontSize = 12.sp), maxLines = 1)
+            Frame(WidgetFamily.FOCUS, live = data.isOn, padding = 14.dp, modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())) {
+                Column(GlanceModifier.fillMaxSize()) {
+                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(ctx.getString(R.string.widget_up_next), style = TextStyle(color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                            modifier = GlanceModifier.defaultWeight())
+                        if (data.isOn) { LivePing(PingColor.CYAN, 14.dp); Spacer(GlanceModifier.width(4.dp)) }
+                        Overline(if (data.isOn) ctx.getString(R.string.focus_on) else ctx.getString(R.string.state_off_short), if (data.isOn) Cyan else WhiteSoft)
+                    }
+                    Spacer(GlanceModifier.height(8.dp))
+                    val items = data.upcoming.take(if (tall) 3 else 1)
+                    if (items.isEmpty() || !data.masterEnabled) {
+                        Text(ctx.getString(if (data.masterEnabled) R.string.nothing_planned else R.string.schedules_paused),
+                            style = TextStyle(color = WhiteSoft, fontSize = 13.sp))
+                    }
+                    items.forEachIndexed { i, w ->
+                        if (i > 0) Spacer(GlanceModifier.height(6.dp))
+                        val now = data.status.now
+                        val running = now in w
+                        Row(
+                            GlanceModifier.fillMaxWidth().cornerRadius(14.dp)
+                                .background(ImageProvider(if (running) R.drawable.wbg_tile_white else R.drawable.wbg_tile_glass))
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Image(ImageProvider(if (w.source == com.emtiaj.dndscheduler.engine.QuietSource.PRAYER) R.drawable.ic_w_mosque_light else R.drawable.ic_w_moon_light),
+                                null, GlanceModifier.size(16.dp))
+                            Spacer(GlanceModifier.width(10.dp))
+                            Column(GlanceModifier.defaultWeight()) {
+                                Text(w.label, style = TextStyle(color = if (running) Navy else White, fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                                Text(TimeFormat.range(ctx, w.start, w.end),
+                                    style = TextStyle(color = if (running) Navy else WhiteSoft, fontSize = 12.sp), maxLines = 1)
+                            }
+                            Text(
+                                if (running) ctx.getString(R.string.focus_on) else TimeFormat.durationBetween(ctx, now, w.start),
+                                style = TextStyle(color = if (running) Navy else Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1,
+                            )
                         }
                     }
                 }

@@ -88,16 +88,9 @@ class MainActivity : ComponentActivity() {
     private val sharedText = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splash = installSplashScreen()
-        // Leaving the splash: the moon grows a little and fades into the app.
-        if (com.emtiaj.dndscheduler.ui.components.Motion.enabled(this)) {
-            splash.setOnExitAnimationListener { p ->
-                val icon = p.iconView
-                p.view.animate().alpha(0f).setDuration(380).setStartDelay(60).withEndAction { p.remove() }.start()
-                icon.animate().scaleX(1.35f).scaleY(1.35f).alpha(0f).setDuration(380)
-                    .setInterpolator(android.view.animation.AccelerateInterpolator()).start()
-            }
-        }
+        // No custom splash exit animation: core-splashscreen crashes on some phones (Xiaomi HyperOS)
+        // when one is set, because the system gives it no icon view. The app fades in on its own instead.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingRoute.value = routeFor(intent)
@@ -109,7 +102,13 @@ class MainActivity : ComponentActivity() {
                 // The Haptics switch in Settings turns every vibration in the app off.
                 val system = LocalHapticFeedback.current
                 CompositionLocalProvider(LocalHapticFeedback provides if (settings.haptics) system else NoHaptics) {
-                    AppRoot(vm, startOnboarding = !settings.onboardingDone, pendingRoute = pendingRoute, sharedText = sharedText)
+                    // The app fades in from the splash screen.
+                    val motion = com.emtiaj.dndscheduler.ui.components.rememberMotion()
+                    val fade = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+                    androidx.compose.runtime.LaunchedEffect(Unit) { fade.animateTo(1f, androidx.compose.animation.core.tween(420)) }
+                    androidx.compose.foundation.layout.Box(Modifier.graphicsLayer { alpha = fade.value; val k = 0.985f + 0.015f * fade.value; scaleX = k; scaleY = k }) {
+                        AppRoot(vm, startOnboarding = !settings.onboardingDone, pendingRoute = pendingRoute, sharedText = sharedText)
+                    }
                 }
             }
         }

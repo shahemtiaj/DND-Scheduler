@@ -256,4 +256,9 @@
     <string name="widget_salah_times_desc">পাঁচ ওয়াক্তের সময় এক সারিতে</string>
     <string name="salah_today">আজকের নামাজ</string>
     <string name="bedtime_sleep_for">%1$s ঘুম</string>
+    <string name="widget_done_quiet_for">%1$s সাইলেন্ট থাকবে</string>
+    <string name="widget_done_quiet_on">ফোন এখন সাইলেন্ট</string>
+    <string name="widget_done_until_alarm">অ্যালার্ম পর্যন্ত সাইলেন্ট</string>
+    <string name="widget_done_added">আরও %1$s বাড়ল</string>
+    <string name="widget_done_off">সাইলেন্ট বন্ধ</string>
 </resources>

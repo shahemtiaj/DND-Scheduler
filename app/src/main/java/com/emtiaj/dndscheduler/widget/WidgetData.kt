@@ -100,7 +100,7 @@ object WidgetSync {
 
 /** Draws the 24-hour dial as a bitmap, since widgets can't draw on a canvas directly. */
 object DialRenderer {
-    fun render(windows: List<QuietWindow>, now: Instant, sizePx: Int, dark: Boolean, on: Boolean): Bitmap {
+    fun render(windows: List<QuietWindow>, now: Instant, sizePx: Int, dark: Boolean, on: Boolean, onGlass: Boolean = false): Bitmap {
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val stroke = sizePx * 0.10f
@@ -111,13 +111,13 @@ object DialRenderer {
 
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; strokeWidth = stroke
-            color = if (dark) Color.parseColor("#1E2A4A") else Color.parseColor("#E6ECF7")
+            color = if (onGlass) 0x33FFFFFF else if (dark) Color.parseColor("#1E2A4A") else Color.parseColor("#E6ECF7")
         }
         c.drawArc(rect, 0f, 360f, false, track)
 
         // hour ticks
         val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (dark) Color.parseColor("#3A4A72") else Color.parseColor("#C3CDE0")
+            color = if (onGlass) 0x66FFFFFF else if (dark) Color.parseColor("#3A4A72") else Color.parseColor("#C3CDE0")
             strokeWidth = sizePx * 0.012f; strokeCap = Paint.Cap.ROUND
         }
         val cx = sizePx / 2f; val r = rect.width() / 2f
@@ -130,12 +130,14 @@ object DialRenderer {
 
         val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND
-            shader = SweepGradient(cx, cx, intArrayOf(
+            shader = if (onGlass) SweepGradient(cx, cx, intArrayOf(
+                Color.parseColor("#8FE6FF"), Color.WHITE, Color.parseColor("#8FE6FF"), Color.parseColor("#8FE6FF")
+            ), null) else SweepGradient(cx, cx, intArrayOf(
                 Color.parseColor("#0047AB"), Color.parseColor("#2F6BFF"), Color.parseColor("#22C5F0"), Color.parseColor("#0047AB")
             ), null)
         }
         val prayerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = Color.parseColor("#34D399")
+            style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = Color.parseColor(if (onGlass) "#6EE7B7" else "#34D399")
         }
         for (w in windows) {
             val s = ((w.start.epochSecond - dayStart.epochSecond).coerceIn(0, 86_400)) / 240f
