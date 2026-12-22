@@ -1,6 +1,10 @@
 # Changelog
 
 ## 4.1.0 (versionCode 6)
+- Widgets: every widget reloads its data right after a tap. Before, Android kept the old widget session alive for about a minute, so Start/End looked like they did nothing.
+- Widgets: live countdown that ticks every second (a Chronometer, so no extra updates or battery).
+- New widgets: Bedtime (time to bed, Sleep now, wake time) and Salah times (all five in one row).
+- Motion: home cards slide in once, the dial draws itself in and its "now" dot breathes, a slow light moves behind the hero while quiet, the hero countdown rolls each second, the Salah ring fills in, tabs hop, light haptics on start/stop. All of it is off when the phone's "Remove animations" setting is on.
 
 - Every Bangla line rewritten in everyday Bangla, based on how Bangladeshi news sites, Islamic pages and users write about phones. Prayer names follow the Islamic Foundation: জোহর and ইশা (were যোহর and এশা).
 - The reliability log shows prayer names in the app's current language, including older entries.

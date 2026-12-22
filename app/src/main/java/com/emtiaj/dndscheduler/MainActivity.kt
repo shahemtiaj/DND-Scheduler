@@ -1,5 +1,6 @@
 package com.emtiaj.dndscheduler
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -260,7 +261,17 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                             NavigationBarItem(
                                 selected = tab == i,
                                 onClick = { tab = i },
-                                icon = { Icon(icon, null) },
+                                icon = {
+                                    // The picked tab's icon gives a small springy hop.
+                                    val hop by androidx.compose.animation.core.animateFloatAsState(
+                                        if (tab == i) 1f else 0f,
+                                        androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f), label = "tab-hop",
+                                    )
+                                    Icon(icon, null, Modifier.graphicsLayer {
+                                        val k = 1f + 0.12f * hop * (1f - hop) * 4f
+                                        scaleX = k; scaleY = k; translationY = -2f * density * hop
+                                    })
+                                },
                                 label = { Text(stringResource(label), style = MaterialTheme.typography.labelSmall) },
                                 modifier = Modifier.testTag("tab-$i").then(if (i == Tabs.SALAH) Modifier.tutorialTarget(targets, "salah-tab") else Modifier),
                                 colors = NavigationBarItemDefaults.colors(

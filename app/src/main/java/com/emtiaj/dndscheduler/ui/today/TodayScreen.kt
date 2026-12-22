@@ -99,6 +99,13 @@ import com.emtiaj.dndscheduler.ui.components.AppSwitch
 import com.emtiaj.dndscheduler.ui.components.CircleIconButton
 import com.emtiaj.dndscheduler.ui.components.DialArc
 import com.emtiaj.dndscheduler.ui.components.FocusDial
+import com.emtiaj.dndscheduler.ui.components.Haptics
+import com.emtiaj.dndscheduler.ui.components.RollingText
+import com.emtiaj.dndscheduler.ui.components.aurora
+import com.emtiaj.dndscheduler.ui.components.enterOnce
+import com.emtiaj.dndscheduler.ui.components.rememberHapticView
+import com.emtiaj.dndscheduler.ui.components.rememberSecondsLeft
+import androidx.compose.animation.togetherWith
 import com.emtiaj.dndscheduler.ui.components.GroupedCard
 import com.emtiaj.dndscheduler.ui.components.IconTile
 import com.emtiaj.dndscheduler.ui.components.LargeTitleList
@@ -264,7 +271,7 @@ fun TodayScreen(
         if (update != null && update.available) {
             item(key = "update") { UpdateCard(update.downloaded, update.onClick) }
         }
-        item(key = "hero") {
+        item(key = "hero") { Box(Modifier.enterOnce("home-hero", 0)) {
             HeroCard(
                 modifier = Modifier.tutorialTarget(targets, "hero"),
                 s = status,
@@ -275,13 +282,13 @@ fun TodayScreen(
                 onExtend = { extend(15) },
                 onPlusTen = ::plusTen,
             )
-        }
+        } }
         settings.timer?.let { t ->
-            if (t.endsAt.isAfter(status.now)) item(key = "timer") { TimerCard(t, status.now) { vm.stopTimer(); say(ctx.getString(R.string.snack_timer_stopped)) } }
+            if (t.endsAt.isAfter(status.now)) item(key = "timer") { Box(Modifier.enterOnce("home-timer", 1)) { TimerCard(t, status.now) { vm.stopTimer(); say(ctx.getString(R.string.snack_timer_stopped)) } } }
         }
 
         attentionFor(perms, health, setupDismissed, lateTimes = lateCount(relLog, lateDismissed))?.let { kind ->
-            item(key = "attention") {
+            item(key = "attention") { Box(Modifier.enterOnce("home-attention", 1)) {
                 AttentionCard(
                     kind = kind,
                     modeLabel = vm.modeDisabledLabel(),
@@ -307,12 +314,12 @@ fun TodayScreen(
                         }
                     },
                 )
-            }
+            } }
         }
 
         // ---- Quick start ----
-        item(key = "quick-h") { SectionHeader(stringResource(if (status.isQuick) R.string.add_time else R.string.quick_start)) }
-        item(key = "quick") {
+        item(key = "quick-h") { Box(Modifier.enterOnce("home-quick-h", 2)) { SectionHeader(stringResource(if (status.isQuick) R.string.add_time else R.string.quick_start)) } }
+        item(key = "quick") { Box(Modifier.enterOnce("home-quick", 2)) {
             val target = Modifier.tutorialTarget(targets, "quick")
             Box {
                 if (status.isQuick) {
@@ -336,7 +343,7 @@ fun TodayScreen(
                     )
                 }
             }
-        }
+        } }
 
         // ---- Coming up: the day's plan, schedules and prayers together ----
         val upcoming = status.windows
@@ -344,38 +351,38 @@ fun TodayScreen(
             .filter { w -> !(status.isPaused && status.now in w) }
             .take(6)
         if (schedules.isNotEmpty() || settings.prayer.enabled) {
-            item(key = "coming-h") { SectionHeader(stringResource(R.string.coming_up)) }
-            item(key = "coming") { ComingUp(upcoming, status.now, settings.masterEnabled, onOpenPrayer) }
+            item(key = "coming-h") { Box(Modifier.enterOnce("home-coming-h", 3)) { SectionHeader(stringResource(R.string.coming_up)) } }
+            item(key = "coming") { Box(Modifier.enterOnce("home-coming", 3)) { ComingUp(upcoming, status.now, settings.masterEnabled, onOpenPrayer) } }
         }
 
         // ---- Salah: Ramadan times, or an invitation to turn it on ----
         if (settings.prayer.enabled) {
-            if (settings.prayer.isRamadan(LocalDate.now(settings.prayer.zone))) item(key = "ramadan") {
+            if (settings.prayer.isRamadan(LocalDate.now(settings.prayer.zone))) item(key = "ramadan") { Box(Modifier.enterOnce("home-ramadan", 4)) {
                 val today = remember(settings.prayer, status.now.epochSecond / 3600) { PrayerSilence.times(settings.prayer, LocalDate.now(settings.prayer.zone)) }
                 Spacer(Modifier.height(8.dp))
                 com.emtiaj.dndscheduler.ui.salah.RamadanCard(settings.prayer, today, status.now)
-            }
+            } }
         } else {
-            item(key = "prayer") {
+            item(key = "prayer") { Box(Modifier.enterOnce("home-prayer", 4)) {
                 SectionHeader(stringResource(R.string.tab_salah))
                 com.emtiaj.dndscheduler.ui.salah.SalahPromo(onOpenPrayer)
-            }
+            } }
         }
 
         // ---- Schedules ----
-        item(key = "sched-h") {
+        item(key = "sched-h") { Box(Modifier.enterOnce("home-sched-h", 5)) {
             SectionHeader(stringResource(R.string.schedules)) {
                 if (schedules.isNotEmpty()) {
                     Text(TimeFormat.digits(ctx, schedules.size.toString()), style = MaterialTheme.typography.labelMedium, color = AppTheme.ext.textSecondary)
                 }
             }
-        }
+        } }
         if (schedules.isEmpty()) {
-            item(key = "empty") {
+            item(key = "empty") { Box(Modifier.enterOnce("home-empty", 5)) {
                 EmptySchedules(onTemplate = { t -> editing = t.toSchedule(ctx); showEditor = true }, onCustom = { editing = null; showEditor = true })
-            }
+            } }
         } else {
-            item(key = "master") {
+            item(key = "master") { Box(Modifier.enterOnce("home-master", 5)) {
                 GroupedCard {
                     ListRow(
                         title = stringResource(R.string.auto_schedules),
@@ -393,7 +400,7 @@ fun TodayScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-            }
+            } }
             items(schedules.size, key = { schedules[it].id }) { i ->
                 val s = schedules[i]
                 ScheduleCard(
@@ -409,13 +416,13 @@ fun TodayScreen(
                     onDelete = { deleteWithUndo(s) },
                 )
             }
-            item(key = "hint") {
+            item(key = "hint") { Box(Modifier.enterOnce("home-hint", 6)) {
                 Text(
                     stringResource(R.string.schedule_hint),
                     style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textTertiary,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 10.dp),
                 )
-            }
+            } }
         }
     }
 
@@ -530,6 +537,7 @@ private fun HeroCard(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).then(modifier).fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(if (on) ext.heroOn else ext.heroOff)
+            .aurora(on, Brand.Cyan)
             .then(if (!on && !ext.isDark) Modifier.border(0.7.dp, ext.separator, RoundedCornerShape(28.dp)) else Modifier)
             .animateContentSize()
             .padding(18.dp)
@@ -539,12 +547,18 @@ private fun HeroCard(
                 FocusDial(arcs = arcs, nowFraction = nowFrac, size = 120.dp, stroke = 11.dp, onDark = on) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Rounded.Bedtime, null, tint = if (on) Brand.Cyan else MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                        val remaining = if (hasAccess) s.state?.until?.let { TimeFormat.countdown(ctx, s.now, it) } else null
-                        Text(
-                            remaining ?: if (on) stringResource(R.string.focus_on) else stringResource(R.string.state_off_short),
-                            style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 2, textAlign = TextAlign.Center,
-                            modifier = Modifier.widthIn(max = 74.dp),
-                        )
+                        // Under a day left: a clock that ticks every second.
+                        val until = if (hasAccess) s.state?.until?.takeIf { it.isBefore(s.now.plusSeconds(86_400)) } else null
+                        val seconds = rememberSecondsLeft(until)
+                        if (seconds != null) {
+                            RollingText(seconds, MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fg)
+                        } else {
+                            Text(
+                                if (on) stringResource(R.string.focus_on) else stringResource(R.string.state_off_short),
+                                style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 2, textAlign = TextAlign.Center,
+                                modifier = Modifier.widthIn(max = 74.dp),
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.width(16.dp))
@@ -570,7 +584,17 @@ private fun HeroCard(
                         s.next != null -> s.next.label
                         else -> stringResource(R.string.all_clear)
                     }
-                    Text(title, style = MaterialTheme.typography.headlineSmall, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    androidx.compose.animation.AnimatedContent(
+                        targetState = title,
+                        transitionSpec = {
+                            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(280)) +
+                                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(280)) { it / 3 }) togetherWith
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160))
+                        },
+                        label = "hero-title",
+                    ) { t ->
+                        Text(t, style = MaterialTheme.typography.headlineSmall, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                     Spacer(Modifier.height(4.dp))
                     val next = s.next
                     val sub = when {
@@ -625,10 +649,11 @@ private fun sourceIcon(w: QuietWindow): ImageVector = when (w.source) {
 @Composable
 private fun HeroButton(text: String, onDark: Boolean, modifier: Modifier, tag: String, onClick: () -> Unit) {
     val i = remember { MutableInteractionSource() }
+    val view = rememberHapticView()
     Box(
         modifier.pressScale(i).height(46.dp).clip(RoundedCornerShape(14.dp))
             .background(if (onDark) Color.White.copy(alpha = 0.18f) else AppTheme.ext.accentFill)
-            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = { Haptics.confirm(view); onClick() })
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {

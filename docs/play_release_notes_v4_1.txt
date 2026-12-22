@@ -1,16 +1,18 @@
 <en-US>
-4.1 speaks everyday Bangla:
+4.1 speaks everyday Bangla and feels more alive:
 • Every Bangla screen rewritten the way people talk; prayer names follow the Islamic Foundation (জোহর, ইশা)
-• Ramadan: the next-prayer widget counts down to Sehri and Iftar
-• If silence runs late twice in a week, the app tells you why and what to fix
-• History shows prayer names in your language
-• New developer page, and a one-tap way to report a problem
+• Widget buttons update the moment you tap; countdowns tick by the second
+• New widgets: Bedtime, and all five Salah times in one row
+• Ramadan: Sehri and Iftar countdown on the prayer widget
+• If silence runs late twice in a week, the app tells you why
+• New developer page and a one-tap problem report
 </en-US>
 <bn-BD>
-৪.১ এখন সহজ, রোজকার বাংলায়:
-• প্রতিটা বাংলা স্ক্রিন নতুন করে লেখা, যেভাবে আমরা কথা বলি; নামাজের নাম ইসলামিক ফাউন্ডেশনের মতো (জোহর, ইশা)
-• রমজানে পরের নামাজের উইজেটে সেহরি আর ইফতারের কাউন্টডাউন
-• সপ্তাহে দুবার সাইলেন্ট দেরিতে হলে অ্যাপ জানাবে কেন, আর কী ঠিক করতে হবে
-• হিস্টোরিতে নামাজের নাম আপনার ভাষায়
-• নতুন ডেভেলপার পেজ, আর এক চাপে সমস্যা জানানোর অপশন
+৪.১ এখন রোজকার বাংলায়, আর আরও প্রাণবন্ত:
+• প্রতিটা বাংলা স্ক্রিন নতুন করে লেখা; নামাজের নাম ইসলামিক ফাউন্ডেশনের মতো (জোহর, ইশা)
+• উইজেটের বাটনে চাপ দিলেই সাথে সাথে বদলায়; সময় সেকেন্ডে সেকেন্ডে কমে
+• নতুন উইজেট: ঘুমের সময়, আর পাঁচ ওয়াক্ত নামাজের সময় এক সারিতে
+• রমজানে সেহরি আর ইফতারের কাউন্টডাউন
+• সপ্তাহে দুবার সাইলেন্ট দেরিতে হলে অ্যাপ জানাবে কেন
+• নতুন ডেভেলপার পেজ, আর এক চাপে সমস্যা জানানো
 </bn-BD>

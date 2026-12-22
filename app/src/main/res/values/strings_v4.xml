@@ -249,10 +249,10 @@
     <string name="wn41_2_text">Through Ramadan the next-prayer widget counts down to Sehri’s end and to Iftar.</string>
     <string name="wn41_3_title">Told when silence runs late</string>
     <string name="wn41_3_text">If silence starts or ends late twice in a week, the app says why and what to fix on your phone.</string>
-    <string name="wn41_4_title">Prayer names in your language</string>
-    <string name="wn41_4_text">The history now shows every prayer in the app’s current language, even older entries.</string>
+    <string name="wn41_4_title">Widgets that keep up, and two new ones</string>
+    <string name="wn41_4_text">Widget buttons now update the moment you tap them, a countdown ticks by the second, and there are new Bedtime and Salah times widgets.</string>
     <string name="wn41_5_title">A new developer page</string>
-    <string name="wn41_5_text">The full story up to 4.1, what is coming next, and a one-tap way to report a problem.</string>
+    <string name="wn41_5_text">The full story up to 4.1, what is coming next, a one-tap way to report a problem, and a livelier app all round.</string>
     <string name="rel_days_ago">14 days ago</string>
     <string name="next_quiet_at_in">Quiet at %1$s · in %2$s</string>
     <string name="widget_bedtime_label">Bedtime</string>

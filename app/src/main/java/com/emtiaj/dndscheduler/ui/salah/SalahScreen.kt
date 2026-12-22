@@ -1,5 +1,6 @@
 package com.emtiaj.dndscheduler.ui.salah
 
+import com.emtiaj.dndscheduler.ui.components.aurora
 import android.Manifest
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,6 +45,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -644,11 +646,20 @@ private fun PrayerRow(name: String, time: String, quiet: String, highlight: Bool
 fun NextPrayerCard(cfg: PrayerConfig, info: NextPrayerInfo, now: Instant, compact: Boolean = false, onClick: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val total = (info.next.at.epochSecond - info.prev.at.epochSecond).coerceAtLeast(1)
-    val done = ((now.epochSecond - info.prev.at.epochSecond).toFloat() / total).coerceIn(0f, 1f)
+    val target = ((now.epochSecond - info.prev.at.epochSecond).toFloat() / total).coerceIn(0f, 1f)
+    // The ring fills up to "now" when the card appears, and its tip breathes.
+    val motion = com.emtiaj.dndscheduler.ui.components.rememberMotion()
+    val fill = remember { androidx.compose.animation.core.Animatable(if (motion) 0f else target) }
+    LaunchedEffect(target) { fill.animateTo(target, androidx.compose.animation.core.tween(1_000, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    val done = fill.value
+    val pulse = com.emtiaj.dndscheduler.ui.components.rememberPulse(2_000)
+    // In the last hour the countdown ticks every second.
+    val seconds = com.emtiaj.dndscheduler.ui.components.rememberSecondsLeft(info.next.at.takeIf { it.isBefore(now.plusSeconds(3_600)) })
     val name = FocusEngine.prayerLabel(ctx, info.next.prayer, info.next.jumuah)
     Box(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF06261B), Color(0xFF0B3B2B), Color(0xFF0F5A3F))))
+            .aurora(true, EmeraldSoft)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .testTag("next-prayer-card")
             .padding(18.dp),
@@ -661,10 +672,17 @@ fun NextPrayerCard(cfg: PrayerConfig, info: NextPrayerInfo, now: Instant, compac
                     val o = Offset(sw / 2, sw / 2)
                     drawArc(Color.White.copy(alpha = 0.14f), -90f, 360f, false, o, r, style = Stroke(sw, cap = StrokeCap.Round))
                     drawArc(EmeraldSoft, -90f, 360f * done, false, o, r, style = Stroke(sw, cap = StrokeCap.Round))
+                    if (pulse > 0f && done > 0f) {
+                        val a = Math.toRadians(360.0 * done - 90)
+                        val tip = Offset(center.x + r.width / 2 * kotlin.math.cos(a).toFloat(), center.y + r.height / 2 * kotlin.math.sin(a).toFloat())
+                        drawCircle(EmeraldSoft.copy(alpha = 0.5f * (1f - pulse)), sw * (0.5f + 0.9f * pulse), tip)
+                    }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(TimeFormat.countdown(ctx, now, info.next.at), style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-                        color = Color.White, fontWeight = FontWeight.SemiBold)
+                    val cdStyle = (if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium)
+                        .copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+                    if (seconds != null) com.emtiaj.dndscheduler.ui.components.RollingText(seconds, cdStyle, Color.White)
+                    else Text(TimeFormat.countdown(ctx, now, info.next.at), style = cdStyle, color = Color.White)
                     if (!compact) Text(stringResource(R.string.left_label), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
                 }
             }

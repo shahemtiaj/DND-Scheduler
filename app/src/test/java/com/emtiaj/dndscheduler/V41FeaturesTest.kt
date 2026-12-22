@@ -78,4 +78,39 @@ class V41FeaturesTest {
         assertEquals("ইশা", ctx.getString(R.string.prayer_isha))
         assertEquals("ইশা", ReliabilityLog.displayLabel(ctx, "Isha"))
     }
+
+    private fun win(startH: Int, endH: Int, icon: String = "moon", source: com.emtiaj.dndscheduler.engine.QuietSource = com.emtiaj.dndscheduler.engine.QuietSource.SCHEDULE): com.emtiaj.dndscheduler.engine.QuietWindow {
+        val d = LocalDate.of(2026, 12, 22)
+        val s = ZonedDateTime.of(d, java.time.LocalTime.of(startH, 0), zone).toInstant()
+        val e = ZonedDateTime.of(if (endH <= startH) d.plusDays(1) else d, java.time.LocalTime.of(endH, 0), zone).toInstant()
+        return com.emtiaj.dndscheduler.engine.QuietWindow(s, e, com.emtiaj.dndscheduler.model.FocusMode.PRIORITY, source, "Sleep", 1L, icon)
+    }
+
+    @Test fun bedtime_finds_the_next_night_schedule() {
+        val now = ZonedDateTime.of(LocalDate.of(2026, 12, 22), java.time.LocalTime.of(20, 0), zone).toInstant()
+        val sleep = win(23, 6)
+        val work = win(21, 22, icon = "work")
+        val st = com.emtiaj.dndscheduler.engine.FocusStatus(now = now, windows = listOf(work, sleep))
+        val b = com.emtiaj.dndscheduler.widget.Bedtime.compute(st, null, zone)
+        assertFalse(b.sleeping)
+        assertEquals(sleep.start, b.start)
+        // A moon schedule in the afternoon (a nap) is not bedtime.
+        assertFalse(com.emtiaj.dndscheduler.widget.Bedtime.isSleep(win(14, 15), zone))
+    }
+
+    @Test fun bedtime_shows_sleeping_while_the_night_schedule_runs() {
+        val sleep = win(23, 6)
+        val now = sleep.start.plusSeconds(3600)
+        val st = com.emtiaj.dndscheduler.engine.FocusStatus(now = now, windows = listOf(sleep),
+            state = com.emtiaj.dndscheduler.engine.FocusState(sleep.mode, sleep.end, sleep))
+        val b = com.emtiaj.dndscheduler.widget.Bedtime.compute(st, null, zone)
+        assertTrue(b.sleeping)
+        assertEquals(sleep.end, b.end)
+    }
+
+    @Test fun widget_bus_bumps_on_every_change() {
+        val before = com.emtiaj.dndscheduler.widget.WidgetBus.version.value
+        kotlinx.coroutines.runBlocking { com.emtiaj.dndscheduler.widget.WidgetSync.updateAll(ctx) }
+        assertTrue(com.emtiaj.dndscheduler.widget.WidgetBus.version.value > before)
+    }
 }
