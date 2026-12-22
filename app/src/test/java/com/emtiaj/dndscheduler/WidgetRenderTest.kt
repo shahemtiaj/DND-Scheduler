@@ -144,6 +144,9 @@ class WidgetRenderTest {
         render(ToggleWidget(), DpSize(110.dp, 110.dp), "widget_preview_toggle", preview = true)
         render(StatsWidget(), DpSize(160.dp, 160.dp), "widget_preview_stats", preview = true)
         render(BedtimeWidget(), DpSize(160.dp, 160.dp), "widget_preview_bedtime", preview = true)
+        render(QuickFocusWidget(), DpSize(300.dp, 150.dp), "widget_preview_quick", preview = true)
+        render(StatusWidget(), DpSize(300.dp, 150.dp), "widget_preview_status", preview = true)
+        render(TodayWidget(), DpSize(300.dp, 230.dp), "widget_preview_today", preview = true)
         render(SalahTimesWidget(), DpSize(320.dp, 76.dp), "widget_preview_salah_times", preview = true)
     }
 
