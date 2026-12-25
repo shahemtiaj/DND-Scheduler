@@ -137,4 +137,101 @@ class V42FeaturesTest {
         CrashLog.clear(ctx)
         assertNull(CrashLog.pending(ctx))
     }
+
+    // ---- Qibla ----
+
+    @Test fun qiblaBearingsMatchKnownValues() {
+        assertEquals(277.6, com.emtiaj.dndscheduler.engine.Qibla.bearing(23.8103, 90.4125), 1.0)   // Dhaka
+        assertEquals(119.0, com.emtiaj.dndscheduler.engine.Qibla.bearing(51.5074, -0.1278), 1.0)   // London
+        assertEquals(58.5, com.emtiaj.dndscheduler.engine.Qibla.bearing(40.7128, -74.0060), 1.0)   // New York
+        assertEquals(-10.0, com.emtiaj.dndscheduler.engine.Qibla.delta(5.0, 355.0), 0.001)
+        assertEquals(20.0, com.emtiaj.dndscheduler.engine.Qibla.delta(350.0, 10.0), 0.001)
+    }
+
+    // ---- Prayer tracker ----
+
+    private val T = com.emtiaj.dndscheduler.engine.PrayerTracker
+    private fun full() = List(5) { com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.PRAYED }
+
+    @Test fun streakCountsWholeDaysAndForgivesAnUnfinishedToday() {
+        val today = LocalDate.of(2026, 12, 26)
+        val h = mapOf(today.minusDays(1) to full(), today.minusDays(2) to full(), today.minusDays(4) to full(),
+            today to T.decode("PP..."))
+        val s = T.compute(h, today)
+        assertEquals(2, s.streak); assertEquals(2, s.todayDone)
+        assertEquals(3, T.compute(h + (today to full()), today).streak)
+        assertEquals(0, T.compute(mapOf(today.minusDays(1) to T.decode("PPMPP")), today).streak)
+    }
+
+    @Test fun missedPrayersBecomeQazaAndCanBeMadeUp() {
+        ctx.getSharedPreferences("v42_tracker", Context.MODE_PRIVATE).edit().clear().commit()
+        val d = LocalDate.now()
+        T.set(ctx, d.minusDays(3), Prayer.FAJR, com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED)
+        T.set(ctx, d, Prayer.ASR, com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED)
+        assertEquals(2, T.stats(ctx, d).owed)
+        assertTrue(T.makeUpOne(ctx))
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MADE_UP, T.day(ctx, d.minusDays(3))[0])  // oldest first
+        assertEquals(1, T.stats(ctx, d).owed)
+        // Tapping cycles: none → prayed → missed → none.
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.PRAYED, T.cycle(ctx, d, Prayer.ISHA))
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED, T.cycle(ctx, d, Prayer.ISHA))
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.NONE, T.cycle(ctx, d, Prayer.ISHA))
+    }
+
+    @Test fun checkInIsPlannedWhenAPrayerWindowEnds() {
+        val start = at(2026, 12, 26, 13, 0)
+        val win = QuietWindow(start, start.plusSeconds(25 * 60), FocusMode.PRIORITY, QuietSource.PRAYER, "Dhuhr", prayer = Prayer.DHUHR)
+        val tahajjud = QuietWindow(start.plusSeconds(3600), start.plusSeconds(5400), FocusMode.PRIORITY, QuietSource.PRAYER, "Tahajjud")
+        val s = Prefs.get(ctx).current
+        val plan = com.emtiaj.dndscheduler.engine.Reminders.plan(s, listOf(win, tahajjud), start.minusSeconds(60), null, checkIn = true)
+        val checks = plan.filter { it.kind == com.emtiaj.dndscheduler.engine.Reminder.Kind.PRAYER_CHECKIN }
+        assertEquals(listOf(win.end), checks.map { it.at })
+        assertNotNull(com.emtiaj.dndscheduler.engine.Reminders.dueCheckIn(plan, win.end.plusSeconds(120)))
+        assertNull(com.emtiaj.dndscheduler.engine.Reminders.dueCheckIn(plan, win.end.plusSeconds(3600)))
+        assertTrue(com.emtiaj.dndscheduler.engine.Reminders.plan(s, listOf(win), start.minusSeconds(60), null, checkIn = false)
+            .none { it.kind == com.emtiaj.dndscheduler.engine.Reminder.Kind.PRAYER_CHECKIN })
+    }
+
+    // ---- Smart suggestions ----
+
+    private val S = com.emtiaj.dndscheduler.engine.Suggestions
+    private fun ses(day: Int, h: Int, m: Int, len: Long) = com.emtiaj.dndscheduler.engine.Suggestions.Session(at(2026, 12, day, h, m), len)
+
+    @Test fun repeatedQuietTimeBecomesASuggestion() {
+        val list = listOf(ses(10, 22, 20, 480), ses(11, 22, 40, 470), ses(13, 22, 30, 500), ses(14, 22, 25, 480), ses(15, 14, 0, 60))
+        val sg = S.analyze(list, emptyList(), zone)!!
+        assertEquals(22 * 60 + 30, sg.startMinute)
+        assertEquals(4, sg.days)
+        assertEquals(480, sg.endMinute - sg.startMinute)
+    }
+
+    @Test fun suggestionsWorkAcrossMidnightAndSkipCoveredTimes() {
+        val list = listOf(ses(10, 23, 50, 60), ses(11, 0, 5, 60), ses(12, 23, 55, 60), ses(14, 0, 0, 60))
+        val sg = S.analyze(list, emptyList(), zone)!!
+        assertTrue(sg.startMinute == 0 || sg.startMinute == 23 * 60 + 45 || sg.startMinute == 1425)
+        assertNull(S.analyze(list, listOf(com.emtiaj.dndscheduler.engine.Suggestions.Span(23 * 60, 7 * 60)), zone))
+        assertNull(S.analyze(list.take(3), emptyList(), zone))  // three days is not a habit yet
+    }
+
+    // ---- Travel ----
+
+    @Test fun travelOffersACityInTheNewZone() {
+        val cfg = PrayerConfig(enabled = true, cityId = "dhaka")
+        val now = at(2026, 12, 26, 12)
+        assertTrue(com.emtiaj.dndscheduler.engine.Travel.zoneMismatch(cfg, ZoneId.of("Asia/Riyadh"), now))
+        assertTrue(!com.emtiaj.dndscheduler.engine.Travel.zoneMismatch(cfg, ZoneId.of("Asia/Dhaka"), now))
+        assertTrue(!com.emtiaj.dndscheduler.engine.Travel.zoneMismatch(cfg.copy(enabled = false), ZoneId.of("Asia/Riyadh"), now))
+        val world = com.emtiaj.dndscheduler.engine.WorldCities.all(ctx)
+        val pick = com.emtiaj.dndscheduler.engine.Travel.pick(ZoneId.of("Asia/Riyadh"), null, com.emtiaj.dndscheduler.engine.Cities.all, world)!!
+        assertEquals("Asia/Riyadh", pick.zone)
+        val near = com.emtiaj.dndscheduler.engine.WorldCities.nearest(ctx, 21.42, 39.83)!!
+        assertEquals(near, com.emtiaj.dndscheduler.engine.Travel.pick(ZoneId.of("Asia/Riyadh"), near, com.emtiaj.dndscheduler.engine.Cities.all, world))
+    }
+
+    // ---- Poster ----
+
+    @Test fun posterIsAnA4Image() {
+        val bmp = com.emtiaj.dndscheduler.ui.salah.MosquePoster.render(ctx, PrayerConfig(enabled = true))
+        assertEquals(1240, bmp.width); assertEquals(1754, bmp.height)
+    }
 }

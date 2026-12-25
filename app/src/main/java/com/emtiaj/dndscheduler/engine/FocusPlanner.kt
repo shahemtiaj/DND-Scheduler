@@ -20,6 +20,8 @@ data class QuietWindow(
     val color: Int = 0,
     /** A moment inside the window worth marking, like the jamaat starting. */
     val marker: Instant? = null,
+    /** 4.2: which of the five prayers this window is for (null for Tahajjud, Eid and non-prayer windows). */
+    val prayer: Prayer? = null,
 ) {
     operator fun contains(t: Instant) = !t.isBefore(start) && t.isBefore(end)
 }

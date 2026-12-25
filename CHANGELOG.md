@@ -1,6 +1,11 @@
 # Changelog
 
 ## 4.2.0 (versionCode 7) "Ramadan-ready"
+- New: Prayer tracker on the Salah tab. Tap a prayer to mark it prayed, missed, or clear it. A streak counts whole days with all five done (an unfinished today doesn't break it). A 30-day grid, the best streak, 30-day percentage, and qaza still owed with "Made one up" (clears the oldest first). Optional quiet "Did you pray Asr?" notification with Prayed / Missed when each prayer's silence ends (not for Tahajjud or Eid). Kept on the phone only.
+- New: Qibla compass (rotation sensor plus magnetic declination, so it points to true north) with "Turn left/right N°", a vibration when facing the Qibla, a calibration hint, and the distance to the Kaaba. Phones with no compass get the bearing in degrees.
+- New: Mosque poster. A print-ready A4 image (150 dpi) of the jamaat times and Jumu'ah, with the mosque code as a QR. Shared as a PNG.
+- New: Smart suggestions. If Quick Focus or the timer started within the same half hour on 4+ different days in the last 3 weeks, and no schedule covers that time, the home screen offers an every-day schedule (Undo available; "Not now" hides it for 30 days).
+- New: Travel prompt. When the phone's time zone changes and the prayer city's clock differs, a notification and a home card offer a city in the new zone (the nearest city if location was already allowed, otherwise the main city of that zone). "Keep my city" stops asking for that zone.
 - New: "I'm at the mosque". One tap silences the phone until the current prayer's quiet time ends (or the next one, if it starts within the hour), plus 10 minutes; otherwise 45 minutes. Works even with automatic Salah silence off. On the home card (when Salah silence is on), on the wide Salah widget, and as an app-icon shortcut. The notification, home card and widgets call it "I'm at the mosque".
 - New: Tahajjud silence (off by default): a set length ending a set time before Fajr.
 - New: Eid prayer silence (on by default) on Eid ul-Fitr and Eid ul-Adha mornings, from the Hijri date; time and length are adjustable (default 8:00 for 1 hour).

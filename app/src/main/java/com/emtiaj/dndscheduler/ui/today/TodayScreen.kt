@@ -50,6 +50,11 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Print
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.FlightLand
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.DropdownMenu
@@ -189,6 +194,15 @@ fun TodayScreen(
     val relLog by vm.reliabilityLog.collectAsStateWithLifecycle()
     com.emtiaj.dndscheduler.ui.update.ReviewPromptEffect(relLog)
     var lateDismissed by remember { mutableStateOf(com.emtiaj.dndscheduler.data.Prefs.get(ctx).lateNudgeDismissed) }
+    // 4.2: a new time zone, and a schedule the user keeps making by hand.
+    var travelCity by remember { mutableStateOf<com.emtiaj.dndscheduler.engine.City?>(null) }
+    var suggestion by remember { mutableStateOf<com.emtiaj.dndscheduler.engine.Suggestions.Suggestion?>(null) }
+    LaunchedEffect(settings.prayer.cityId, settings.prayer.enabled) {
+        travelCity = runCatching { com.emtiaj.dndscheduler.engine.Travel.suggestion(ctx) }.getOrNull()
+    }
+    LaunchedEffect(Unit) {
+        suggestion = runCatching { com.emtiaj.dndscheduler.engine.Suggestions.find(ctx) }.getOrNull()
+    }
     var setupDismissed by remember { mutableStateOf(com.emtiaj.dndscheduler.data.Prefs.get(ctx).setupNudgeDismissed) }
 
     LaunchedEffect(Unit) { vm.purgeDeleted() }
@@ -329,6 +343,46 @@ fun TodayScreen(
                             setupDismissed = now
                         }
                     },
+                )
+            } }
+        }
+
+        // ---- 4.2: offers ----
+        travelCity?.let { city ->
+            item(key = "travel") { Box(Modifier.enterOnce("home-travel", 1)) {
+                val name = com.emtiaj.dndscheduler.ui.salah.placeName(ctx, city)
+                SuggestCard(
+                    Icons.Rounded.FlightLand, com.emtiaj.dndscheduler.ui.salah.Emerald, stringResource(R.string.travel_title), stringResource(R.string.travel_text, name),
+                    stringResource(R.string.travel_switch_short, name), "travel-card",
+                    onAction = {
+                        scope.launch { com.emtiaj.dndscheduler.engine.Travel.switchTo(ctx, city) }
+                        travelCity = null
+                        say(ctx.getString(R.string.travel_switched, name))
+                    },
+                    onLater = { com.emtiaj.dndscheduler.engine.Travel.dismiss(ctx); travelCity = null },
+                    laterLabel = stringResource(R.string.travel_keep),
+                )
+            } }
+        }
+        suggestion?.let { sg ->
+            item(key = "suggest") { Box(Modifier.enterOnce("home-suggest", 1)) {
+                val from = TimeFormat.time(ctx, sg.startMinute / 60, sg.startMinute % 60)
+                val to = TimeFormat.time(ctx, sg.endMinute / 60 % 24, sg.endMinute % 60)
+                SuggestCard(
+                    Icons.Rounded.AutoAwesome, Brand.Azure, stringResource(R.string.suggest_title),
+                    stringResource(R.string.suggest_text, from, TimeFormat.number(ctx, sg.days), to),
+                    stringResource(R.string.suggest_make), "suggest-card",
+                    onAction = {
+                        scope.launch {
+                            val id = com.emtiaj.dndscheduler.engine.Suggestions.accept(ctx, sg, ctx.getString(R.string.suggest_name))
+                            suggestion = null
+                            say(ctx.getString(R.string.suggest_done, from, to), ctx.getString(R.string.undo)) {
+                                scope.launch { com.emtiaj.dndscheduler.engine.Suggestions.undo(ctx, id) }
+                            }
+                        }
+                    },
+                    onLater = { com.emtiaj.dndscheduler.engine.Suggestions.dismiss(ctx, sg); suggestion = null },
+                    laterLabel = stringResource(R.string.suggest_no),
                 )
             } }
         }
@@ -1065,11 +1119,13 @@ private fun AccessDialog(onDismiss: () -> Unit, onAllow: () -> Unit) {
 private fun WhatsNewDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val items = listOf(
+        Triple(Icons.Rounded.CheckCircle, R.string.wn42_6_title, R.string.wn42_6_text),
+        Triple(Icons.Rounded.Explore, R.string.wn42_7_title, R.string.wn42_7_text),
         Triple(Icons.Rounded.Mosque, R.string.wn42_1_title, R.string.wn42_1_text),
         Triple(Icons.Rounded.Bedtime, R.string.wn42_2_title, R.string.wn42_2_text),
+        Triple(Icons.Rounded.AutoAwesome, R.string.wn42_8_title, R.string.wn42_8_text),
+        Triple(Icons.Rounded.Print, R.string.wn42_9_title, R.string.wn42_9_text),
         Triple(Icons.Rounded.TouchApp, R.string.wn42_3_title, R.string.wn42_3_text),
-        Triple(Icons.Rounded.HealthAndSafety, R.string.wn42_4_title, R.string.wn42_4_text),
-        Triple(Icons.Rounded.TextFields, R.string.wn42_5_title, R.string.wn42_5_text),
     )
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Column(

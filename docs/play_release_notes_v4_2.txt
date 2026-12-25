@@ -1,16 +1,18 @@
 <en-US>
-4.2 is ready for Ramadan:
-• New "I'm at the mosque" button: quiet until the jamaat ends, plus 10 minutes
-• Tahajjud before Fajr and the Eid prayer on both Eid mornings
-• Long-press the app icon: Quiet, At the mosque, Sleep now
-• Phone check-up opens the right page on Xiaomi, Oppo, realme and Vivo
-• If the app ever crashes, you can send us a short report by email
+4.2 is the biggest Salah update yet:
+• Prayer tracker: one tap per prayer, streaks, 30-day view, qaza count
+• Qibla compass that vibrates when you face the Kaaba
+• "I'm at the mosque" button, plus Tahajjud and Eid prayer silence
+• Smart suggestions turn your habits into schedules
+• New time zone? Switch prayer times in one tap
+• Print your mosque's timetable with a QR code
 </en-US>
 <bn-BD>
-৪.২ রমজানের জন্য তৈরি:
-• নতুন "আমি মসজিদে আছি" বাটন: জামাত শেষ হওয়ার ১০ মিনিট পর পর্যন্ত সাইলেন্ট
-• ফজরের আগে তাহাজ্জুদ, আর দুই ঈদের সকালে ঈদের নামাজ
-• অ্যাপ আইকনে চেপে ধরুন: সাইলেন্ট, মসজিদে আছি, এখন ঘুমাব
-• Xiaomi, Oppo, realme আর Vivo-তে ফোন চেক-আপ সরাসরি ঠিক পেজ খোলে
-• অ্যাপ কখনো ক্র্যাশ করলে ইমেইলে ছোট রিপোর্ট পাঠাতে পারবেন
+৪.২ নামাজের সবচেয়ে বড় আপডেট:
+• নামাজের হিসাব: এক চাপে মার্ক, টানা দিনের হিসাব, ৩০ দিন, কাজা
+• কিবলা কম্পাস, ঠিক দিকে ঘুরলে ভাইব্রেট করে
+• "আমি মসজিদে আছি" বাটন, তাহাজ্জুদ আর ঈদের নামাজে সাইলেন্ট
+• স্মার্ট সাজেশন: আপনার অভ্যাস থেকে শিডিউল
+• নতুন টাইম জোনে এক চাপে নামাজের সময় বদলান
+• QR কোডসহ মসজিদের সময়সূচি প্রিন্ট করুন
 </bn-BD>

@@ -496,6 +496,10 @@ class Prefs private constructor(context: Context) {
         get() = sp.getLong(K_SETUP_NUDGE, 0)
         set(v) = sp.edit { putLong(K_SETUP_NUDGE, v) }
     /** When the "silence ran late" card was last dismissed (epoch ms). */
+    /** 4.2: the last prayer check-in shown, so it is asked once. */
+    var lastCheckInKey: String
+        get() = sp.getString("v42_last_checkin", "") ?: ""
+        set(v) = sp.edit { putString("v42_last_checkin", v) }
     var lateNudgeDismissed: Long
         get() = sp.getLong(K_LATE_NUDGE, 0)
         set(v) = sp.edit { putLong(K_LATE_NUDGE, v) }

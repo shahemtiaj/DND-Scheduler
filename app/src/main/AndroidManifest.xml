@@ -60,6 +60,17 @@
             </intent-filter>
         </activity>
 
+        <!-- 4.2: shares the mosque poster image. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Alarm target. Same class name as v1.0 so leftover alarms still land somewhere. -->
         <receiver
             android:name=".receiver.DndReceiver"

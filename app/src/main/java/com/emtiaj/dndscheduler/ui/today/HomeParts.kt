@@ -129,6 +129,40 @@ fun AttentionCard(kind: Attention, modeLabel: String, onFix: () -> Unit, onLater
     }
 }
 
+/** 4.2: a friendly offer on the home screen (new time zone, a schedule worth making). */
+@Composable
+fun SuggestCard(
+    icon: ImageVector, tint: Color, title: String, text: String, action: String, tag: String,
+    onAction: () -> Unit, onLater: () -> Unit, laterLabel: String = stringResource(R.string.later),
+) {
+    val ext = AppTheme.ext
+    GroupedCard(Modifier.padding(top = 8.dp).testTag(tag)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(tint.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(text, style = MaterialTheme.typography.bodySmall, color = ext.textSecondary)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.clip(RoundedCornerShape(12.dp)).background(tint)
+                            .clickable(role = Role.Button, onClick = onAction).testTag("$tag-yes")
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) { Text(action, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+                    Text(
+                        laterLabel, style = MaterialTheme.typography.labelLarge, color = ext.textSecondary, maxLines = 1,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onLater)
+                            .testTag("$tag-no").padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
 private data class Quad(val icon: ImageVector, val title: String, val text: String, val action: String)
 
 /**

@@ -166,6 +166,12 @@ object FocusEngine {
                     Notifier.reminder(app, r)
                 }
             }
+            Reminders.dueCheckIn(reminders, now)?.let { r ->
+                if (r.key != prefs.lastCheckInKey) {
+                    prefs.lastCheckInKey = r.key
+                    Notifier.checkIn(app, r, prefs.current.prayer.zone)
+                }
+            }
             BackgroundJobs.sync(app, prefs)
             WidgetSync.updateAll(app)
             FocusTileService.requestUpdate(app)
