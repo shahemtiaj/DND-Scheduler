@@ -219,7 +219,25 @@ data class PrayerConfig(
     val jumuahBeforeMinutes: Int = 30,
     /** Summer and Ramadan timetables (4.0). */
     val seasons: Seasons = Seasons(),
+    /** 4.2: quiet for Tahajjud, ending [tahajjudBeforeFajr] minutes before Fajr's adhan. */
+    val tahajjud: Boolean = false,
+    val tahajjudMinutes: Int = 30,
+    val tahajjudBeforeFajr: Int = 30,
+    /** 4.2: quiet for the Eid prayer on 1 Shawwal and 10 Dhul Hijjah (Hijri, with the offset). */
+    val eid: Boolean = true,
+    /** Eid jamaat, minute of day. Bangladesh mosques mostly pray between 7 and 9 in the morning. */
+    val eidTime: Int = 8 * 60,
+    val eidMinutes: Int = 60,
 ) {
+    /** Eid al-Fitr or Eid al-Adha falls on [date]. */
+    fun eidOn(date: LocalDate): EidKind? = hijri(date).let { h ->
+        when {
+            h.month == 10 && h.day == 1 -> EidKind.FITR
+            h.month == 12 && h.day == 10 -> EidKind.ADHA
+            else -> null
+        }
+    }
+
     /** The main (or winter) timetable's rule. */
     fun rule(p: Prayer): JamaatRule = jamaat[p] ?: JamaatRule.defaultsFor(place.country).getValue(p)
 
@@ -268,6 +286,11 @@ data class PrayerConfig(
         const val HEADS_UP_MINUTES = 5L
     }
 }
+
+enum class EidKind { FITR, ADHA }
+
+/** Labels for the extra prayers, given by the caller (they need resources). */
+data class ExtraLabels(val tahajjud: String = "Tahajjud", val eidFitr: String = "Eid al-Fitr", val eidAdha: String = "Eid al-Adha")
 
 object PrayerSilence {
 
@@ -323,8 +346,23 @@ object PrayerSilence {
         }
     }
 
+    /** Tahajjud's window on the night that ends with Fajr on [date], or null when it is off. */
+    fun tahajjudWindow(cfg: PrayerConfig, date: LocalDate, day: DayPrayerTimes = times(cfg, date)): Pair<ZonedDateTime, ZonedDateTime>? {
+        if (!cfg.tahajjud || cfg.tahajjudMinutes <= 0) return null
+        val fajr = ZonedDateTime.of(date, day.times.getValue(Prayer.FAJR), cfg.zone)
+        val end = fajr.minusMinutes(cfg.tahajjudBeforeFajr.toLong().coerceAtLeast(0))
+        return end.minusMinutes(cfg.tahajjudMinutes.toLong()) to end
+    }
+
+    /** The Eid prayer's window on [date], or null on any other day or when it is off. */
+    fun eidWindow(cfg: PrayerConfig, date: LocalDate): Pair<ZonedDateTime, ZonedDateTime>? {
+        if (!cfg.eid || cfg.eidMinutes <= 0 || cfg.eidOn(date) == null) return null
+        val start = ZonedDateTime.of(date, java.time.LocalTime.of(cfg.eidTime / 60 % 24, cfg.eidTime % 60), cfg.zone)
+        return start to start.plusMinutes(cfg.eidMinutes.toLong())
+    }
+
     /** Quiet windows for every enabled prayer overlapping [from, to). */
-    fun windows(cfg: PrayerConfig, from: Instant, to: Instant, labels: (Prayer, Boolean) -> String): List<QuietWindow> {
+    fun windows(cfg: PrayerConfig, from: Instant, to: Instant, extra: ExtraLabels = ExtraLabels(), labels: (Prayer, Boolean) -> String): List<QuietWindow> {
         if (!cfg.enabled || cfg.enabledPrayers.isEmpty()) return emptyList()
         val zone = cfg.zone
         val out = ArrayList<QuietWindow>()
@@ -339,6 +377,17 @@ object PrayerSilence {
                 if (end.toInstant().isAfter(from) && start.toInstant().isBefore(to)) {
                     val marker = if (cfg.timing == PrayerTiming.JAMAAT) jamaatTime(cfg, date, prayer, day).at.toInstant() else null
                     out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5, marker = marker)
+                }
+            }
+            // 4.2: Tahajjud before Fajr, and the Eid prayer on its two mornings.
+            tahajjudWindow(cfg, date, day)?.let { (a, b) ->
+                if (b.toInstant().isAfter(from) && a.toInstant().isBefore(to))
+                    out += QuietWindow(a.toInstant(), b.toInstant(), cfg.mode, QuietSource.PRAYER, extra.tahajjud, icon = "mosque", color = 5)
+            }
+            eidWindow(cfg, date)?.let { (a, b) ->
+                if (b.toInstant().isAfter(from) && a.toInstant().isBefore(to)) {
+                    val name = if (cfg.eidOn(date) == EidKind.FITR) extra.eidFitr else extra.eidAdha
+                    out += QuietWindow(a.toInstant(), b.toInstant(), cfg.mode, QuietSource.PRAYER, name, icon = "mosque", color = 5, marker = a.toInstant())
                 }
             }
             date = date.plusDays(1)

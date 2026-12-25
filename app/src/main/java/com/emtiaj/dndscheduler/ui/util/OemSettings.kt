@@ -37,6 +37,9 @@ object OemSettings {
     /** The phone maker's "autostart" / "app launch" page. */
     fun autostartIntents(ctx: Context): List<Intent> = when (brand()) {
         Brand.XIAOMI -> listOf(
+            // 4.2: HyperOS opens this app's own page (Autostart + Battery saver on one screen).
+            cn("com.miui.securitycenter", "com.miui.appmanager.ApplicationsDetailsActivity")
+                .putExtra("package_name", ctx.packageName).putExtra("package_label", ctx.applicationInfo.loadLabel(ctx.packageManager).toString()),
             cn("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
             cn("com.miui.securitycenter", "com.miui.powercenter.PowerSettings"),
         )
@@ -71,6 +74,15 @@ object OemSettings {
                 .putExtra("package_label", ctx.applicationInfo.loadLabel(ctx.packageManager).toString()),
         )
         Brand.SAMSUNG -> listOf(cn("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"))
+        // 4.2: ColorOS / realme UI and Funtouch / OriginOS battery pages.
+        Brand.OPPO -> listOf(
+            cn("com.coloros.oppoguardelf", "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"),
+            cn("com.oplus.battery", "com.oplus.powermanager.fuelgaue.PowerControlActivity"),
+        )
+        Brand.VIVO -> listOf(
+            cn("com.vivo.abe", "com.vivo.applicationbehaviorengine.ui.ExcessivePowerManagerActivity"),
+            cn("com.iqoo.powersaving", "com.iqoo.powersaving.PowerSavingManagerActivity"),
+        )
         else -> emptyList()
     } + listOf(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appDetails(ctx))
 

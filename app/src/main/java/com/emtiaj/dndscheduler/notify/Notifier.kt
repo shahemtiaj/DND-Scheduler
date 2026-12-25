@@ -215,7 +215,7 @@ object Notifier {
         if (quick == null || !canPost(context)) { nm.cancel(ID_QUICK); return }
         val b = NotificationCompat.Builder(context, CHANNEL_QUICK)
             .setSmallIcon(R.drawable.ic_stat_focus)
-            .setContentTitle(context.getString(R.string.quick_focus_on))
+            .setContentTitle(context.getString(if (quick.atMosque) R.string.at_mosque else R.string.quick_focus_on))
             .setContentIntent(openApp(context))
             .setOngoing(true)
             .setOnlyAlertOnce(true)

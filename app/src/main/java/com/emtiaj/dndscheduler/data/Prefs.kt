@@ -147,6 +147,7 @@ class Prefs private constructor(context: Context) {
             startedAt = Instant.ofEpochMilli(sp.getLong(K_Q_START, 0)),
             until = sp.getLong(K_Q_UNTIL, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
             mode = FocusMode.fromId(sp.getInt(K_Q_MODE, 1)),
+            atMosque = sp.getBoolean(K_Q_MOSQUE, false),
         ) else null,
         seenVersion = sp.getInt(K_SEEN_VERSION, 0),
         tutorialDone = sp.getBoolean(K_TUTORIAL, false),
@@ -233,6 +234,12 @@ class Prefs private constructor(context: Context) {
             hijriOffset = sp.getInt(K_PR_HIJRI, 0),
             ramadan = RamadanMode.entries.getOrElse(sp.getInt(K_PR_RAMADAN, 0)) { RamadanMode.AUTO },
             taraweehMinutes = sp.getInt(K_PR_TARAWEEH, 60),
+            tahajjud = sp.getBoolean(K_PR_TAHAJJUD, false),
+            tahajjudMinutes = sp.getInt(K_PR_TAHAJJUD_LEN, 30),
+            tahajjudBeforeFajr = sp.getInt(K_PR_TAHAJJUD_BEFORE, 30),
+            eid = sp.getBoolean(K_PR_EID, true),
+            eidTime = sp.getInt(K_PR_EID_TIME, 8 * 60),
+            eidMinutes = sp.getInt(K_PR_EID_LEN, 60),
             headsUp = sp.getBoolean(K_PR_HEADSUP, true),
             // Not chosen yet: Bangladesh defaults to mosque (jamaat) times, which is how people
             // there actually pray; elsewhere it starts at adhan.
@@ -319,6 +326,8 @@ class Prefs private constructor(context: Context) {
         putInt(K_PR_HIJRI, c.hijriOffset)
         putInt(K_PR_RAMADAN, c.ramadan.ordinal)
         putInt(K_PR_TARAWEEH, c.taraweehMinutes)
+        putBoolean(K_PR_TAHAJJUD, c.tahajjud); putInt(K_PR_TAHAJJUD_LEN, c.tahajjudMinutes); putInt(K_PR_TAHAJJUD_BEFORE, c.tahajjudBeforeFajr)
+        putBoolean(K_PR_EID, c.eid); putInt(K_PR_EID_TIME, c.eidTime); putInt(K_PR_EID_LEN, c.eidMinutes)
         putBoolean(K_PR_HEADSUP, c.headsUp)
         putInt(K_PR_TIMING, c.timing.ordinal)
         Prayer.entries.forEach { p ->
@@ -396,6 +405,7 @@ class Prefs private constructor(context: Context) {
             putLong(K_Q_START, q.startedAt.toEpochMilli())
             putLong(K_Q_UNTIL, q.until?.toEpochMilli() ?: 0L)
             putInt(K_Q_MODE, q.mode.id)
+            putBoolean(K_Q_MOSQUE, q.atMosque)
         }
     }
 
@@ -531,6 +541,13 @@ class Prefs private constructor(context: Context) {
         private const val K_PR_HIJRI = "v3_prayer_hijri_offset"
         private const val K_PR_RAMADAN = "v3_prayer_ramadan"
         private const val K_PR_TARAWEEH = "v3_prayer_taraweeh"
+        private const val K_Q_MOSQUE = "v42_quick_mosque"
+        private const val K_PR_TAHAJJUD = "v42_prayer_tahajjud"
+        private const val K_PR_TAHAJJUD_LEN = "v42_prayer_tahajjud_len"
+        private const val K_PR_TAHAJJUD_BEFORE = "v42_prayer_tahajjud_before"
+        private const val K_PR_EID = "v42_prayer_eid"
+        private const val K_PR_EID_TIME = "v42_prayer_eid_time"
+        private const val K_PR_EID_LEN = "v42_prayer_eid_len"
         private const val K_PR_HEADSUP = "v3_prayer_headsup"
         private const val K_PR_TIMING = "v3_prayer_timing"
         private const val K_PR_JAMAAT = "v3_prayer_jamaat_"

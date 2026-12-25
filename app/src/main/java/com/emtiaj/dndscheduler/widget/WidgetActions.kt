@@ -33,6 +33,7 @@ object WidgetActions {
     const val PLUS_TEN = "plus_ten"
     const val END = "end"
     const val TOGGLE = "toggle"
+    const val MOSQUE = "mosque"
     const val EXTRA_MINUTES = "minutes"
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -66,6 +67,10 @@ object WidgetActions {
             EXTEND -> { FocusActions.extendQuick(app, 15); app.getString(R.string.widget_done_added, TimeFormat.duration(app, 15)) }
             PLUS_TEN -> if (FocusActions.extendCurrent(app, 10)) app.getString(R.string.widget_done_added, TimeFormat.duration(app, 10)) else null
             END -> { FocusActions.endNow(app); app.getString(R.string.widget_done_off) }
+            MOSQUE -> {
+                val until = FocusActions.startAtMosque(app)
+                app.getString(R.string.mosque_done, TimeFormat.time(app, until))
+            }
             TOGGLE -> if (FocusActions.toggle(app)) app.getString(R.string.widget_done_quiet_on) else app.getString(R.string.widget_done_off)
             else -> null
         }

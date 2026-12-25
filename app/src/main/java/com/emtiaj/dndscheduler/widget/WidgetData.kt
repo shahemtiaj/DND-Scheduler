@@ -41,6 +41,7 @@ data class WidgetData(
             val state = st.state
             val next = st.next
             val title = when {
+                state != null && state.primary.source == QuietSource.QUICK && state.primary.icon == "mosque" -> context.getString(R.string.at_mosque)
                 state != null && state.primary.source == QuietSource.QUICK -> context.getString(R.string.quick_focus)
                 state != null -> state.primary.label
                 st.systemDndOn -> context.getString(R.string.dnd_on_title)

@@ -1,5 +1,6 @@
 package com.emtiaj.dndscheduler
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -113,6 +114,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         pendingRoute.value = routeFor(intent)
         sharedText.value = sharedTextOf(intent)
+        runShortcut(intent)
+        AppShortcuts.publish(this)
         lifecycle.addObserver(LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) vm.refresh() })
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
@@ -136,6 +139,17 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         routeFor(intent)?.let { pendingRoute.value = it }
         sharedTextOf(intent)?.let { sharedText.value = it }
+        runShortcut(intent)
+    }
+
+    /** A long-press shortcut on the app icon: do it, and show the app with the result. */
+    private fun runShortcut(intent: Intent?) {
+        val what = intent?.getStringExtra(AppShortcuts.EXTRA) ?: return
+        intent.removeExtra(AppShortcuts.EXTRA)
+        if (!com.emtiaj.dndscheduler.engine.DndController(this).hasAccess) return
+        com.emtiaj.dndscheduler.widget.WidgetActions.scope.launch {
+            runCatching { com.emtiaj.dndscheduler.widget.WidgetActions.run(applicationContext, what, intent.getIntExtra(com.emtiaj.dndscheduler.widget.WidgetActions.EXTRA_MINUTES, 0)) }
+        }
     }
 
     private fun sharedTextOf(intent: Intent?): String? =

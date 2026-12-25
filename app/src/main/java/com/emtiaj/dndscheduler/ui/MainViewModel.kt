@@ -168,6 +168,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun startQuick(minutes: Int?, mode: FocusMode? = null, done: (Instant?) -> Unit = {}) =
         launchAction(null, { FocusActions.startQuick(ctx, minutes, mode); prefs.current.quick?.until }, done)
 
+    fun startAtMosque(done: (Instant?) -> Unit = {}) = launchAction(null, { FocusActions.startAtMosque(ctx) }, done)
+
     fun startUntilAlarm(done: (Instant?) -> Unit) = launchAction(null, {
         if (FocusActions.startUntilAlarm(ctx)) prefs.current.quick?.until else null
     }, done)
@@ -265,6 +267,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         /** Bump when there is something new to show in the "What's new" sheet. */
-        const val WHATS_NEW_VERSION = 5
+        const val WHATS_NEW_VERSION = 6
     }
 }

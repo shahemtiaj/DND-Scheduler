@@ -210,6 +210,13 @@ class PrayerWidget : LiveWidget() {
                         Spacer(GlanceModifier.width(8.dp))
                         Pill(ctx.getString(R.string.action_plus_10), false, GlanceModifier.width(84.dp).clickable(WidgetActions.action(ctx, WidgetActions.PLUS_TEN)), height = 34.dp, textSize = 12.sp)
                     }
+                } else if (wide) {
+                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(statusLine, style = TextStyle(color = if (cfg.enabled) Mint else WhiteSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+                            modifier = GlanceModifier.defaultWeight())
+                        Spacer(GlanceModifier.width(8.dp))
+                        Pill(ctx.getString(R.string.at_mosque_short), false, GlanceModifier.width(118.dp).clickable(WidgetActions.action(ctx, WidgetActions.MOSQUE)), height = 34.dp, textSize = 12.sp)
+                    }
                 } else if (statusLine.isNotEmpty()) {
                     Text(statusLine, style = TextStyle(color = if (cfg.enabled) Mint else WhiteSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 2)
                 }

@@ -30,6 +30,24 @@ object FocusActions {
         return DndController(context).hasAccess
     }
 
+    /**
+     * "I'm at the mosque": quiet until the current (or next, within the hour) prayer's quiet
+     * ends, plus 10 minutes; 45 minutes otherwise. Uses the prayer settings even when automatic
+     * Salah silence is off, so the button works for anyone.
+     */
+    suspend fun startAtMosque(context: Context): Instant {
+        val prefs = Prefs.get(context)
+        val now = Instant.now()
+        val cfg = prefs.current.prayer.copy(enabled = true, enabledPrayers = Prayer.entries.toSet())
+        val windows = PrayerSilence.windows(cfg, now.minusSeconds(3 * 3600), now.plusSeconds(3 * 3600)) { p, _ -> p.name }
+        val until = MosqueQuiet.until(windows, now).truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+        prefs.overrideUntil = 0
+        prefs.setQuick(QuickFocus(now, until, cfg.mode, atMosque = true))
+        takeOver(context, prefs)
+        FocusEngine.reconcile(context, "quick-mosque")
+        return until
+    }
+
     /** Quiet until the user's next alarm clock. Returns false if no alarm is set. */
     suspend fun startUntilAlarm(context: Context, mode: FocusMode? = null): Boolean {
         val next = nextAlarm(context) ?: return false

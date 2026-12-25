@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.2: crash report -->
+    <string name="crash_title">গতবার একটা সমস্যা হয়েছিল</string>
+    <string name="crash_text">অ্যাপটা হঠাৎ বন্ধ হয়ে গিয়েছিল। ঠিক করার জন্য ছোট একটা রিপোর্ট পাঠাবেন? এটা আপনার নিজের ইমেইল থেকে যাবে, এতে শুধু সমস্যাটা আর আপনার ফোনের মডেল থাকবে।</string>
+    <string name="crash_send">রিপোর্ট পাঠান</string>
+    <!-- 4.2: Tahajjud and Eid -->
+    <string name="tahajjud">তাহাজ্জুদ</string>
+    <string name="tahajjud_sub">শেষ রাতে, ফজরের আগে ফোন সাইলেন্ট থাকবে</string>
+    <string name="tahajjud_length">তাহাজ্জুদের সময়</string>
+    <string name="tahajjud_before_fajr">ফজরের আজানের কতক্ষণ আগে শেষ</string>
+    <string name="eid_prayer">ঈদের নামাজ</string>
+    <string name="eid_prayer_sub">ঈদুল ফিতর আর ঈদুল আজহার সকালে ফোন সাইলেন্ট থাকবে</string>
+    <string name="eid_time">ঈদের জামাত</string>
+    <string name="eid_length">ঈদে কতক্ষণ সাইলেন্ট</string>
+    <string name="eid_fitr">ঈদুল ফিতর</string>
+    <string name="eid_adha">ঈদুল আজহা</string>
+    <string name="extra_prayers">তাহাজ্জুদ আর ঈদ</string>
+    <string name="extra_prayers_footer">ঈদের দিন হিজরি তারিখ ধরে ঠিক হয়, উপরে দেওয়া দিনের অ্যাডজাস্টমেন্টসহ।</string>
+    <!-- 4.2: at the mosque, shortcuts -->
+    <string name="at_mosque">আমি মসজিদে আছি</string>
+    <string name="at_mosque_short">মসজিদে আছি</string>
+    <string name="at_mosque_sub">এই জামাত শেষ হওয়ার ১০ মিনিট পর পর্যন্ত সাইলেন্ট</string>
+    <string name="mosque_done">%1$s পর্যন্ত সাইলেন্ট</string>
+    <string name="shortcut_quick">%1$s সাইলেন্ট</string>
+    <!-- 4.2 What's new -->
+    <string name="wn42_1_title">“আমি মসজিদে আছি” বাটন</string>
+    <string name="wn42_1_text">মসজিদে ঢোকার সময় একবার চাপুন। জামাত শেষ হওয়ার ১০ মিনিট পর পর্যন্ত ফোন সাইলেন্ট থাকবে। হোম, সালাতের উইজেট আর অ্যাপ আইকন, তিন জায়গাতেই পাবেন।</string>
+    <string name="wn42_2_title">তাহাজ্জুদ আর ঈদ</string>
+    <string name="wn42_2_text">ফজরের আগে তাহাজ্জুদের সময় আর দুই ঈদের সকালে ঈদের নামাজের সময় ফোন সাইলেন্ট। সালাত ট্যাব থেকে চালু করুন।</string>
+    <string name="wn42_3_title">অ্যাপ আইকনে চেপে ধরুন</string>
+    <string name="wn42_3_text">অ্যাপ না খুলেই সাইলেন্ট, মসজিদে আছি, বা এখন ঘুমাব চালু করুন।</string>
+    <string name="wn42_4_title">ফোন চেক-আপ আরও সহজ</string>
+    <string name="wn42_4_text">Xiaomi, Oppo, realme আর Vivo ফোনে চেক-আপ এখন সরাসরি ঠিক সেটিংসটা খুলে দেয়।</string>
+    <string name="wn42_5_title">সমস্যা হলে জানান</string>
+    <string name="wn42_5_text">অ্যাপ কখনো ক্র্যাশ করলে পরেরবার খুললে ইমেইলে ছোট একটা রিপোর্ট পাঠাতে বলবে। আপনি না চাইলে কিছুই যাবে না।</string>
+</resources>

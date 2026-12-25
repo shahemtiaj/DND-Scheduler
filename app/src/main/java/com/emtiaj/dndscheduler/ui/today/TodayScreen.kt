@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -217,6 +218,10 @@ fun TodayScreen(
         vm.startQuick(minutes, mode) { until -> onQuickStarted(minutes, until) }
     }
 
+    fun startMosque() = withAccess {
+        vm.startAtMosque { until -> if (until != null) say(ctx.getString(R.string.mosque_done, TimeFormat.time(ctx, until))) }
+    }
+
     fun turnOff() = withAccess {
         vm.endNow { pausedUntil ->
             if (pausedUntil != null) {
@@ -290,6 +295,8 @@ fun TodayScreen(
                 quickMinutes = settings.tileMinutes,
                 onQuick = { m -> startQuick(m) },
                 onMore = { showQuickSheet = true },
+                showMosque = settings.prayer.enabled,
+                onMosque = ::startMosque,
             )
         } }
         settings.timer?.let { t ->
@@ -507,6 +514,33 @@ fun TodayScreen(
     if (showWhatsNew && !showEditor) {
         WhatsNewDialog(onDismiss = { showWhatsNew = false; vm.markWhatsNewSeen() })
     }
+    // After a crash: offer to send what happened, once. It goes by the person's own email.
+    var crash by remember { mutableStateOf(com.emtiaj.dndscheduler.engine.CrashLog.pending(ctx)) }
+    val crashText = crash
+    if (crashText != null && !showWhatsNew && !showEditor) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { com.emtiaj.dndscheduler.engine.CrashLog.clear(ctx); crash = null },
+            containerColor = AppTheme.ext.card,
+            modifier = Modifier.testTag("crash-dialog"),
+            title = { Text(stringResource(R.string.crash_title)) },
+            text = { Text(stringResource(R.string.crash_text), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        com.emtiaj.dndscheduler.ui.util.SystemIntents.emailWithBody(ctx, "shahemtiajahmed@gmail.com",
+                            "DND Scheduler " + com.emtiaj.dndscheduler.BuildConfig.VERSION_NAME + " crash", crashText)
+                        com.emtiaj.dndscheduler.engine.CrashLog.clear(ctx); crash = null
+                    },
+                    modifier = Modifier.testTag("crash-send"),
+                ) { Text(stringResource(R.string.crash_send)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { com.emtiaj.dndscheduler.engine.CrashLog.clear(ctx); crash = null }) {
+                    Text(stringResource(R.string.not_now))
+                }
+            },
+        )
+    }
 }
 
 /** "Tonight 11:00 PM - 6:30 AM" style text for a window. */
@@ -537,6 +571,8 @@ private fun HeroCard(
     quickMinutes: Int = 60,
     onQuick: (Int?) -> Unit = {},
     onMore: () -> Unit = {},
+    showMosque: Boolean = false,
+    onMosque: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     // "On" follows what the phone is really doing, plus what the app is about to do.
@@ -620,6 +656,7 @@ private fun HeroCard(
                     val st = s.state
                     val title = when {
                         !hasAccess -> stringResource(R.string.banner_access_title)
+                        st != null && st.primary.source == QuietSource.QUICK && st.primary.icon == "mosque" -> stringResource(R.string.at_mosque)
                         st != null && st.primary.source == QuietSource.QUICK -> stringResource(R.string.quick_focus)
                         st != null && st.primary.source == QuietSource.TIMER -> stringResource(R.string.focus_timer)
                         st != null -> st.primary.label
@@ -686,6 +723,12 @@ private fun HeroCard(
                             tag = if (m == quickMinutes) TodayTags.QUICK_START else TodayTags.QUICK_PREFIX + "hero-" + m) { onQuick(m) }
                     }
                     HeroChip(stringResource(R.string.quick_options), primary = false, Modifier.weight(1.15f), tag = TodayTags.QUICK_MORE, icon = Icons.Rounded.Tune, onClick = onMore)
+                }
+                if (showMosque) {
+                    // 4.2: one tap at the mosque door, for Janazah or a jamaat the timetable doesn't know.
+                    Spacer(Modifier.height(8.dp))
+                    HeroChip(stringResource(R.string.at_mosque), primary = false, Modifier.fillMaxWidth(), tag = "hero-mosque",
+                        icon = Icons.Rounded.Mosque, onClick = onMosque)
                 }
             }
         }
@@ -1022,11 +1065,11 @@ private fun AccessDialog(onDismiss: () -> Unit, onAllow: () -> Unit) {
 private fun WhatsNewDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val items = listOf(
-        Triple(Icons.Rounded.TextFields, R.string.wn41_1_title, R.string.wn41_1_text),
-        Triple(Icons.Rounded.Mosque, R.string.wn41_2_title, R.string.wn41_2_text),
-        Triple(Icons.Rounded.HealthAndSafety, R.string.wn41_3_title, R.string.wn41_3_text),
-        Triple(Icons.Rounded.CalendarMonth, R.string.wn41_4_title, R.string.wn41_4_text),
-        Triple(Icons.Rounded.People, R.string.wn41_5_title, R.string.wn41_5_text),
+        Triple(Icons.Rounded.Mosque, R.string.wn42_1_title, R.string.wn42_1_text),
+        Triple(Icons.Rounded.Bedtime, R.string.wn42_2_title, R.string.wn42_2_text),
+        Triple(Icons.Rounded.TouchApp, R.string.wn42_3_title, R.string.wn42_3_text),
+        Triple(Icons.Rounded.HealthAndSafety, R.string.wn42_4_title, R.string.wn42_4_text),
+        Triple(Icons.Rounded.TextFields, R.string.wn42_5_title, R.string.wn42_5_text),
     )
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Column(

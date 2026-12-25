@@ -428,6 +428,39 @@ fun SalahScreen(
                 SectionFooter(stringResource(R.string.ramadan_footer))
             }
 
+            // 4.2: Tahajjud before Fajr and the two Eid prayers.
+            item(key = "extra-prayers") {
+                SectionHeader(stringResource(R.string.extra_prayers))
+                GroupedCard {
+                    ListRow(
+                        stringResource(R.string.tahajjud), subtitle = stringResource(R.string.tahajjud_sub),
+                        trailing = { AppSwitch(cfg.tahajjud, { vm.updatePrayer(cfg.copy(tahajjud = it)) }, tag = "tahajjud-switch") },
+                    )
+                    if (cfg.tahajjud) {
+                        RowDivider(16.dp)
+                        StepperRow(stringResource(R.string.tahajjud_length), cfg.tahajjudMinutes, 15, 120, 15,
+                            format = { TimeFormat.duration(ctx, it) }) { vm.updatePrayer(cfg.copy(tahajjudMinutes = it)) }
+                        RowDivider(16.dp)
+                        StepperRow(stringResource(R.string.tahajjud_before_fajr), cfg.tahajjudBeforeFajr, 0, 120, 15,
+                            format = { TimeFormat.duration(ctx, it) }) { vm.updatePrayer(cfg.copy(tahajjudBeforeFajr = it)) }
+                    }
+                    RowDivider(16.dp)
+                    ListRow(
+                        stringResource(R.string.eid_prayer), subtitle = stringResource(R.string.eid_prayer_sub),
+                        trailing = { AppSwitch(cfg.eid, { vm.updatePrayer(cfg.copy(eid = it)) }, tag = "eid-switch") },
+                    )
+                    if (cfg.eid) {
+                        RowDivider(16.dp)
+                        StepperRow(stringResource(R.string.eid_time), cfg.eidTime, 6 * 60, 11 * 60, 15,
+                            format = { TimeFormat.time(ctx, it / 60, it % 60) }) { vm.updatePrayer(cfg.copy(eidTime = it)) }
+                        RowDivider(16.dp)
+                        StepperRow(stringResource(R.string.eid_length), cfg.eidMinutes, 30, 150, 15,
+                            format = { TimeFormat.duration(ctx, it) }) { vm.updatePrayer(cfg.copy(eidMinutes = it)) }
+                    }
+                }
+                SectionFooter(stringResource(R.string.extra_prayers_footer))
+            }
+
             item(key = "more") {
                 SectionHeader(stringResource(R.string.calculation))
                 GroupedCard {

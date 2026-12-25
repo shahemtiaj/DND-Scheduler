@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.2.0 (versionCode 7) "Ramadan-ready"
+- New: "I'm at the mosque". One tap silences the phone until the current prayer's quiet time ends (or the next one, if it starts within the hour), plus 10 minutes; otherwise 45 minutes. Works even with automatic Salah silence off. On the home card (when Salah silence is on), on the wide Salah widget, and as an app-icon shortcut. The notification, home card and widgets call it "I'm at the mosque".
+- New: Tahajjud silence (off by default): a set length ending a set time before Fajr.
+- New: Eid prayer silence (on by default) on Eid ul-Fitr and Eid ul-Adha mornings, from the Hijri date; time and length are adjustable (default 8:00 for 1 hour).
+- New: app-icon shortcuts (long-press): Quiet for your usual length, I'm at the mosque, Sleep now.
+- Phone check-up: Xiaomi/HyperOS opens the app's own page first (Autostart and battery on one screen); new battery pages for Oppo/realme (ColorOS) and Vivo/iQOO.
+- New: crash report. If the app crashes, the next start offers to send a short report (version, phone, Android version, error) by email. Nothing is sent unless you tap Send.
+- Tests: V42FeaturesTest (Tahajjud and Eid windows, Eid dates in 2027, saved settings, mosque timing rules, the mosque button, crash log).
+
 ## 4.1.0 (versionCode 6)
 - Fixed: crash on opening the app on some phones (Xiaomi HyperOS): the splash-screen library fails when a custom exit animation is set and the system gives no icon view. The app now fades in by itself instead.
 - Fixed: widget buttons did nothing on phones that block background broadcasts to a sleeping app (Xiaomi, Oppo, Vivo with Autostart off). Every widget button now opens an invisible screen that does the job and closes at once, and shows a short confirmation. Covered by tests that tap the real rendered buttons.

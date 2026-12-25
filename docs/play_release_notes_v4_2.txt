@@ -1,0 +1,16 @@
+<en-US>
+4.2 is ready for Ramadan:
+• New "I'm at the mosque" button: quiet until the jamaat ends, plus 10 minutes
+• Tahajjud before Fajr and the Eid prayer on both Eid mornings
+• Long-press the app icon: Quiet, At the mosque, Sleep now
+• Phone check-up opens the right page on Xiaomi, Oppo, realme and Vivo
+• If the app ever crashes, you can send us a short report by email
+</en-US>
+<bn-BD>
+৪.২ রমজানের জন্য তৈরি:
+• নতুন "আমি মসজিদে আছি" বাটন: জামাত শেষ হওয়ার ১০ মিনিট পর পর্যন্ত সাইলেন্ট
+• ফজরের আগে তাহাজ্জুদ, আর দুই ঈদের সকালে ঈদের নামাজ
+• অ্যাপ আইকনে চেপে ধরুন: সাইলেন্ট, মসজিদে আছি, এখন ঘুমাব
+• Xiaomi, Oppo, realme আর Vivo-তে ফোন চেক-আপ সরাসরি ঠিক পেজ খোলে
+• অ্যাপ কখনো ক্র্যাশ করলে ইমেইলে ছোট রিপোর্ট পাঠাতে পারবেন
+</bn-BD>

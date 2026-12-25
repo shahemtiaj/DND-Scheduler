@@ -37,6 +37,7 @@ class ReliabilityLog(private val context: Context) {
             val ids = listOf(
                 R.string.prayer_fajr, R.string.prayer_dhuhr, R.string.prayer_asr,
                 R.string.prayer_maghrib, R.string.prayer_isha, R.string.prayer_jumuah, R.string.taraweeh,
+                R.string.tahajjud, R.string.eid_fitr, R.string.eid_adha,
             )
             mapOf("যোহর" to 1, "এশা" to 4)[label]?.let { return ctx.getString(ids[it]) }
             for (loc in listOf(java.util.Locale.ENGLISH, java.util.Locale.forLanguageTag("bn"))) {

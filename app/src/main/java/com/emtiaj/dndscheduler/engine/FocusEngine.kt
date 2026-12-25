@@ -73,7 +73,10 @@ object FocusEngine {
         val schedules = if (s.masterEnabled) DndDatabase.get(context).dndDao().getAll() else emptyList()
         val extra = ArrayList<QuietWindow>()
         if (s.masterEnabled) {
-            extra += PrayerSilence.windows(s.prayer, from, to) { p, j -> prayerLabel(context, p, j) }
+            extra += PrayerSilence.windows(
+                s.prayer, from, to,
+                ExtraLabels(context.getString(R.string.tahajjud), context.getString(R.string.eid_fitr), context.getString(R.string.eid_adha)),
+            ) { p, j -> prayerLabel(context, p, j) }
             extra += CalendarSource.windows(context, s.calendar, from, to, context.getString(R.string.calendar_event_untitled))
             ChargingSource.window(s.charging, prefs.chargingFrom, prefs.chargingUntil, context.getString(R.string.charging_sleep_label))?.let { extra += it }
         }

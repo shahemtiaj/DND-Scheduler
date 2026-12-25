@@ -24,8 +24,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // v1.0 = 1, v2.0 = 2, v3.0.0 = 3 and 4, v4.0.0 = 5. Every new upload needs a higher number.
-        versionCode = 6
-        versionName = "4.1.0"
+        versionCode = 7
+        versionName = "4.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

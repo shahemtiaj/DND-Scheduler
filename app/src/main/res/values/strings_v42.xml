@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.2: crash report -->
+    <string name="crash_title">Something went wrong last time</string>
+    <string name="crash_text">The app closed unexpectedly. Send a short report so it can be fixed? It goes by your own email, and only the error and your phone model are in it.</string>
+    <string name="crash_send">Send report</string>
+    <!-- 4.2: Tahajjud and Eid -->
+    <string name="tahajjud">Tahajjud</string>
+    <string name="tahajjud_sub">Quiet in the last part of the night, before Fajr</string>
+    <string name="tahajjud_length">Tahajjud length</string>
+    <string name="tahajjud_before_fajr">Ends before Fajr adhan</string>
+    <string name="eid_prayer">Eid prayer</string>
+    <string name="eid_prayer_sub">Quiet on the morning of Eid al-Fitr and Eid al-Adha</string>
+    <string name="eid_time">Eid jamaat</string>
+    <string name="eid_length">Eid quiet length</string>
+    <string name="eid_fitr">Eid al-Fitr</string>
+    <string name="eid_adha">Eid al-Adha</string>
+    <string name="extra_prayers">Tahajjud and Eid</string>
+    <string name="extra_prayers_footer">Eid days follow the Hijri date, including your day adjustment above.</string>
+    <!-- 4.2: at the mosque, shortcuts -->
+    <string name="at_mosque">I’m at the mosque</string>
+    <string name="at_mosque_short">At the mosque</string>
+    <string name="at_mosque_sub">Quiet until this jamaat ends, plus 10 minutes</string>
+    <string name="mosque_done">Quiet until %1$s</string>
+    <string name="shortcut_quick">Quiet for %1$s</string>
+    <!-- 4.2 What's new -->
+    <string name="wn42_1_title">“I’m at the mosque” button</string>
+    <string name="wn42_1_text">One tap at the door. The phone stays quiet until the jamaat ends, plus 10 minutes. It’s on the home screen, the Salah widget and the app icon.</string>
+    <string name="wn42_2_title">Tahajjud and Eid</string>
+    <string name="wn42_2_text">Silence before Fajr for Tahajjud, and on both Eid mornings for the Eid prayer. Turn them on in Salah.</string>
+    <string name="wn42_3_title">Long-press the app icon</string>
+    <string name="wn42_3_text">Quiet for your usual length, At the mosque, or Sleep now, without opening the app.</string>
+    <string name="wn42_4_title">Easier phone check-up</string>
+    <string name="wn42_4_text">On Xiaomi, Oppo, realme and Vivo the check-up now opens the right settings page straight away.</string>
+    <string name="wn42_5_title">Tell us when something breaks</string>
+    <string name="wn42_5_text">If the app ever crashes, it offers to send a short report by email next time. Nothing is sent without you.</string>
+</resources>
