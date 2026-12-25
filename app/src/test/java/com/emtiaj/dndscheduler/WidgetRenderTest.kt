@@ -23,6 +23,8 @@ import com.emtiaj.dndscheduler.model.DndSchedule
 import com.emtiaj.dndscheduler.model.DndUsage
 import com.emtiaj.dndscheduler.model.FocusMode
 import com.emtiaj.dndscheduler.widget.PrayerWidget
+import com.emtiaj.dndscheduler.widget.BedtimeWidget
+import com.emtiaj.dndscheduler.widget.SalahTimesWidget
 import com.emtiaj.dndscheduler.widget.QuickFocusWidget
 import com.emtiaj.dndscheduler.widget.StatsWidget
 import com.emtiaj.dndscheduler.widget.StatusWidget
@@ -53,6 +55,9 @@ import java.time.LocalTime
 @Config(sdk = [34], application = Application::class, qualifiers = "w411dp-h891dp-xxhdpi")
 class WidgetRenderTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
 
     @Before fun onlyWhenRecording() {
         Assume.assumeTrue(System.getProperty("roborazzi.test.record") == "true")
@@ -94,7 +99,13 @@ class WidgetRenderTest {
         val pad = if (preview) 0 else (16 * density).toInt()
         val bmp = Bitmap.createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        if (!preview) c.drawColor(if (night) Color.parseColor("#05070F") else Color.parseColor("#C9D3E6"))
+        if (!preview) {
+            val p = android.graphics.Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(),
+                    Color.parseColor(if (night) "#1A1030" else "#C9A8F0"), Color.parseColor(if (night) "#2A1858" else "#8E7BE8"), android.graphics.Shader.TileMode.CLAMP)
+            }
+            c.drawRect(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(), p)
+        }
         c.translate(pad.toFloat(), pad.toFloat())
         parent.draw(c)
         val dir = File(if (preview) "build/outputs/widget_previews" else "build/outputs/widgets").apply { mkdirs() }
@@ -117,6 +128,10 @@ class WidgetRenderTest {
         render(QuickFocusWidget(), wide, "quick_wide$suffix", night)
         render(StatusWidget(), wide, "status_wide$suffix", night)
         render(TodayWidget(), large, "today_large$suffix", night)
+        render(BedtimeWidget(), small, "bedtime_small$suffix", night)
+        render(BedtimeWidget(), wide, "bedtime_wide$suffix", night)
+        render(SalahTimesWidget(), DpSize(320.dp, 76.dp), "salah_row$suffix", night)
+        render(SalahTimesWidget(), DpSize(320.dp, 130.dp), "salah_tall$suffix", night)
     }
 
     @Test fun light() = all("", false)
@@ -128,6 +143,11 @@ class WidgetRenderTest {
         render(WeekWidget(), DpSize(300.dp, 230.dp), "widget_preview_week", preview = true)
         render(ToggleWidget(), DpSize(110.dp, 110.dp), "widget_preview_toggle", preview = true)
         render(StatsWidget(), DpSize(160.dp, 160.dp), "widget_preview_stats", preview = true)
+        render(BedtimeWidget(), DpSize(160.dp, 160.dp), "widget_preview_bedtime", preview = true)
+        render(QuickFocusWidget(), DpSize(300.dp, 150.dp), "widget_preview_quick", preview = true)
+        render(StatusWidget(), DpSize(300.dp, 150.dp), "widget_preview_status", preview = true)
+        render(TodayWidget(), DpSize(300.dp, 230.dp), "widget_preview_today", preview = true)
+        render(SalahTimesWidget(), DpSize(320.dp, 76.dp), "widget_preview_salah_times", preview = true)
     }
 
     @Test fun quickOn() {
@@ -135,5 +155,12 @@ class WidgetRenderTest {
         render(ToggleWidget(), DpSize(110.dp, 110.dp), "toggle_on", false)
         render(QuickFocusWidget(), wide, "quick_on", false)
         render(StatusWidget(), wide, "status_on", false)
+        render(QuickFocusWidget(), small, "quick_on_small", false)
+        render(QuickFocusWidget(), large, "quick_on_large", false)
+    }
+
+    @Test fun sleeping() {
+        runBlocking { FocusActions.startQuick(ctx, 7 * 60) }
+        render(BedtimeWidget(), wide, "bedtime_on_wide", false)
     }
 }

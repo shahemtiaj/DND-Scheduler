@@ -145,10 +145,11 @@ fun QuickStartSection(
 @Composable
 private fun DurationChip(label: String?, accent: Boolean = false, icon: ImageVector? = null, desc: String? = null, tag: String, onClick: () -> Unit) {
     val i = remember { MutableInteractionSource() }
+    val view = com.emtiaj.dndscheduler.ui.components.rememberHapticView()
     Box(
         Modifier.pressScale(i).heightIn(min = 44.dp).clip(RoundedCornerShape(14.dp))
             .background(if (accent) AppTheme.ext.accentFill else AppTheme.ext.groupedBackground)
-            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = { com.emtiaj.dndscheduler.ui.components.Haptics.tick(view); onClick() })
             .testTag(tag)
             .then(if (desc != null) Modifier.semantics { contentDescription = desc } else Modifier)
             .padding(horizontal = 16.dp, vertical = 11.dp),
@@ -162,9 +163,10 @@ private fun DurationChip(label: String?, accent: Boolean = false, icon: ImageVec
 @Composable
 private fun ActionTile(icon: ImageVector, title: String, sub: String, color: Color, modifier: Modifier, tag: String, onClick: () -> Unit) {
     val i = remember { MutableInteractionSource() }
+    val view = com.emtiaj.dndscheduler.ui.components.rememberHapticView()
     Column(
         modifier.pressScale(i).clip(RoundedCornerShape(20.dp)).background(AppTheme.ext.card)
-            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = i, indication = null, role = Role.Button, onClick = { com.emtiaj.dndscheduler.ui.components.Haptics.tick(view); onClick() })
             .testTag(tag)
             .padding(12.dp),
     ) {

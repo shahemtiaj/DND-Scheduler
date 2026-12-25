@@ -17,11 +17,13 @@ import kotlinx.coroutines.launch
 class DndReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
-        FocusEngine.reconcileAsync(context, "alarm") { pending.finish() }
+        val kind = intent.getStringExtra(EXTRA_KIND) ?: "alarm"
+        FocusEngine.reconcileAsync(context, kind) { pending.finish() }
     }
 
     companion object {
         const val ACTION_TICK = "com.emtiaj.dndscheduler.action.TICK"
+        const val EXTRA_KIND = "kind"
     }
 }
 
@@ -36,7 +38,17 @@ class BootReceiver : BroadcastReceiver() {
             else -> intent.action ?: "system"
         }
         val pending = goAsync()
-        FocusEngine.reconcileAsync(context, reason) { pending.finish() }
+        FocusEngine.reconcileAsync(context, reason) {
+            if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) {
+                // 4.2: offer prayer times for the new place.
+                CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                    try {
+                        com.emtiaj.dndscheduler.engine.Travel.suggestion(context.applicationContext)
+                            ?.let { com.emtiaj.dndscheduler.notify.Notifier.travel(context.applicationContext, it) }
+                    } finally { pending.finish() }
+                }
+            } else pending.finish()
+        }
     }
 }
 
@@ -52,13 +64,31 @@ class ActionReceiver : BroadcastReceiver() {
                     return@launch
                 }
                 when (intent.action) {
+                    ACTION_TRAVEL_SWITCH -> {
+                        com.emtiaj.dndscheduler.engine.Travel.suggestion(app)?.let { com.emtiaj.dndscheduler.engine.Travel.switchTo(app, it) }
+                        com.emtiaj.dndscheduler.notify.Notifier.cancel(app, com.emtiaj.dndscheduler.notify.Notifier.ID_TRAVEL)
+                    }
+                    ACTION_TRAVEL_KEEP -> {
+                        com.emtiaj.dndscheduler.engine.Travel.dismiss(app)
+                        com.emtiaj.dndscheduler.notify.Notifier.cancel(app, com.emtiaj.dndscheduler.notify.Notifier.ID_TRAVEL)
+                    }
+                    ACTION_PRAYED, ACTION_MISSED -> {
+                        val day = java.time.LocalDate.ofEpochDay(intent.getLongExtra(EXTRA_DAY, 0))
+                        val p = com.emtiaj.dndscheduler.engine.Prayer.valueOf(intent.getStringExtra(EXTRA_PRAYER) ?: "FAJR")
+                        com.emtiaj.dndscheduler.engine.PrayerTracker.set(app, day, p,
+                            if (intent.action == ACTION_PRAYED) com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.PRAYED
+                            else com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED)
+                        com.emtiaj.dndscheduler.notify.Notifier.cancel(app, com.emtiaj.dndscheduler.notify.Notifier.ID_CHECKIN)
+                        com.emtiaj.dndscheduler.widget.WidgetSync.updateAll(app)
+                    }
                     ACTION_END -> FocusActions.endNow(app)
                     ACTION_EXTEND -> FocusActions.extendQuick(app, 15)
+                    ACTION_PLUS_TEN -> FocusActions.extendCurrent(app, 10)
                     ACTION_TIMER_STOP -> FocusActions.stopTimer(app)
                     ACTION_SKIP_WINDOW -> FocusActions.skipUpcoming(app, intent.getLongExtra(EXTRA_AT, 0))
                     ACTION_START_EARLY -> FocusActions.startEarly(app, intent.getLongExtra(EXTRA_AT, 0))
                 }
-                androidx.core.app.NotificationManagerCompat.from(app).cancel(12)
+                if (intent.action != ACTION_PLUS_TEN) androidx.core.app.NotificationManagerCompat.from(app).cancel(12)
             } finally { pending.finish() }
         }
     }
@@ -67,9 +97,16 @@ class ActionReceiver : BroadcastReceiver() {
         const val ACTION_END = "com.emtiaj.dndscheduler.action.END"
         const val ACTION_EXTEND = "com.emtiaj.dndscheduler.action.EXTEND"
         const val ACTION_TIMER_STOP = "com.emtiaj.dndscheduler.action.TIMER_STOP"
+        const val ACTION_TRAVEL_SWITCH = "com.emtiaj.dndscheduler.action.TRAVEL_SWITCH"
+        const val ACTION_TRAVEL_KEEP = "com.emtiaj.dndscheduler.action.TRAVEL_KEEP"
+        const val ACTION_PRAYED = "com.emtiaj.dndscheduler.action.PRAYED"
+        const val ACTION_MISSED = "com.emtiaj.dndscheduler.action.MISSED"
+        const val EXTRA_DAY = "day"
+        const val EXTRA_PRAYER = "prayer"
         const val ACTION_SKIP_WINDOW = "com.emtiaj.dndscheduler.action.SKIP_WINDOW"
         const val ACTION_START_EARLY = "com.emtiaj.dndscheduler.action.START_EARLY"
         const val ACTION_LIVE_TICK = "com.emtiaj.dndscheduler.action.LIVE_TICK"
+        const val ACTION_PLUS_TEN = "com.emtiaj.dndscheduler.action.PLUS_TEN"
         const val EXTRA_AT = "at"
     }
 }

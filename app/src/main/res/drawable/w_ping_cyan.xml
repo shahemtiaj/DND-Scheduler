@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A ring that keeps growing out of a dot, like a live signal. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+    android:scaleWidth="100%" android:scaleHeight="100%" android:scaleGravity="center">
+    <shape android:shape="oval">
+        <stroke android:width="1.5dp" android:color="#9922C5F0" />
+        <solid android:color="#2622C5F0" />
+    </shape>
+</scale>

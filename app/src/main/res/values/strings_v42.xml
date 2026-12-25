@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.2: crash report -->
+    <string name="crash_title">Something went wrong last time</string>
+    <string name="crash_text">The app closed unexpectedly. Send a short report so it can be fixed? It goes by your own email, and only the error and your phone model are in it.</string>
+    <string name="crash_send">Send report</string>
+    <!-- 4.2: Tahajjud and Eid -->
+    <string name="tahajjud">Tahajjud</string>
+    <string name="tahajjud_sub">Quiet in the last part of the night, before Fajr</string>
+    <string name="tahajjud_length">Tahajjud length</string>
+    <string name="tahajjud_before_fajr">Ends before Fajr adhan</string>
+    <string name="eid_prayer">Eid prayer</string>
+    <string name="eid_prayer_sub">Quiet on the morning of Eid al-Fitr and Eid al-Adha</string>
+    <string name="eid_time">Eid jamaat</string>
+    <string name="eid_length">Eid quiet length</string>
+    <string name="eid_fitr">Eid al-Fitr</string>
+    <string name="eid_adha">Eid al-Adha</string>
+    <string name="extra_prayers">Tahajjud and Eid</string>
+    <string name="extra_prayers_footer">Eid days follow the Hijri date, including your day adjustment above.</string>
+    <!-- 4.2: at the mosque, shortcuts -->
+    <string name="at_mosque">I’m at the mosque</string>
+    <string name="at_mosque_short">At the mosque</string>
+    <string name="at_mosque_sub">Quiet until this jamaat ends, plus 10 minutes</string>
+    <string name="mosque_done">Quiet until %1$s</string>
+    <string name="shortcut_quick">Quiet for %1$s</string>
+    <!-- 4.2 What's new -->
+    <string name="wn42_1_title">“I’m at the mosque” button</string>
+    <string name="wn42_1_text">One tap at the door. The phone stays quiet until the jamaat ends, plus 10 minutes. It’s on the home screen, the Salah widget and the app icon.</string>
+    <string name="wn42_2_title">Tahajjud and Eid</string>
+    <string name="wn42_2_text">Silence before Fajr for Tahajjud, and on both Eid mornings for the Eid prayer. Turn them on in Salah.</string>
+    <string name="wn42_3_title">Long-press the app icon</string>
+    <string name="wn42_3_text">Quiet for your usual length, At the mosque, or Sleep now, without opening the app.</string>
+    <string name="wn42_4_title">Easier phone check-up</string>
+    <string name="wn42_4_text">On Xiaomi, Oppo, realme and Vivo the check-up now opens the right settings page straight away.</string>
+    <string name="wn42_5_title">Tell us when something breaks</string>
+    <string name="wn42_5_text">If the app ever crashes, it offers to send a short report by email next time. Nothing is sent without you.</string>
+    <!-- 4.2: travel, prayer tracker -->
+    <string name="travel_title">You’re in a new time zone</string>
+    <string name="travel_text">Prayer times are still set for your old city. Switch to %1$s so silence starts on time here?</string>
+    <string name="travel_switch_short">Use %1$s</string>
+    <string name="travel_keep">Keep my city</string>
+    <string name="travel_switched">Prayer times now follow %1$s</string>
+    <string name="checkin_title">Did you pray %1$s?</string>
+    <string name="checkin_text">Tap once. It stays on your phone only.</string>
+    <string name="checkin_streak">You’re on a %1$s-day streak. Keep it going.</string>
+    <string name="checkin_prayed">Prayed ✓</string>
+    <string name="checkin_missed">Missed</string>
+    <!-- 4.2: smart suggestions -->
+    <string name="suggest_title">Make it a schedule?</string>
+    <string name="suggest_text">You went quiet around %1$s on %2$s different days lately. Let the app do it every day, %1$s to %3$s.</string>
+    <string name="suggest_make">Make schedule</string>
+    <string name="suggest_no">Not now</string>
+    <string name="suggest_name">My quiet time</string>
+    <string name="suggest_done">Schedule added: %1$s to %2$s every day</string>
+    <!-- 4.2: tracker, Qibla, poster -->
+    <string name="tracker_title">Prayer tracker</string>
+    <string name="tracker_today">%1$s of 5 today · tap to mark</string>
+    <string name="tracker_streak">%1$s days</string>
+    <string name="tracker_best">Best %1$s days</string>
+    <string name="tracker_month">30 days: %1$s%%</string>
+    <string name="tracker_owed">Qaza to make up: %1$s</string>
+    <string name="tracker_made_up">Made one up</string>
+    <string name="tracker_ask">Ask after each prayer</string>
+    <string name="tracker_ask_sub">A quiet question when Salah silence ends. Stays on this phone.</string>
+    <string name="qibla">Qibla</string>
+    <string name="qibla_tile_sub">%1$s° from north</string>
+    <string name="qibla_from">From %1$s · %2$s km to the Kaaba</string>
+    <string name="qibla_hold_flat">Hold the phone flat</string>
+    <string name="qibla_facing">You’re facing the Qibla</string>
+    <string name="qibla_turn_right">Turn right %1$s°</string>
+    <string name="qibla_turn_left">Turn left %1$s°</string>
+    <string name="qibla_bearing">Qibla is %1$s° from north</string>
+    <string name="qibla_calibrate">Move the phone in a figure 8 to make the compass more accurate</string>
+    <string name="qibla_no_sensor">This phone has no compass. Qibla is %1$s° from north.</string>
+    <string name="compass_n">N</string>
+    <string name="poster">Mosque poster</string>
+    <string name="poster_tile_sub">Print or share the jamaat times</string>
+    <string name="poster_heading">JAMAAT TIMES</string>
+    <string name="poster_qr_title">Scan, and your phone goes silent for jamaat</string>
+    <string name="poster_qr_text">Open the camera, scan the code, and share it to DND Scheduler. It sets this mosque’s times for you.</string>
+    <string name="poster_hint">Print it for the notice board, or send it to the mosque’s WhatsApp group.</string>
+    <string name="poster_share">Share</string>
+    <string name="wn42_6_title">Prayer tracker</string>
+    <string name="wn42_6_text">Mark each prayer with one tap, or answer “Prayed?” when silence ends. See your streak, 30 days at a glance, and qaza still to make up.</string>
+    <string name="wn42_7_title">Qibla compass</string>
+    <string name="wn42_7_text">Find the Qibla from anywhere. The phone vibrates when you face it.</string>
+    <string name="wn42_8_title">Smart suggestions and travel</string>
+    <string name="wn42_8_text">Go quiet at the same time often? The app offers to make it a schedule. Land in a new time zone? It offers prayer times for where you are.</string>
+    <string name="wn42_9_title">Mosque poster</string>
+    <string name="wn42_9_text">Print your mosque’s jamaat times with a QR code. Anyone who scans it gets the times in the app.</string>
+</resources>

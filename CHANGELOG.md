@@ -1,5 +1,77 @@
 # Changelog
 
+## 4.2.0 (versionCode 7) "Ramadan-ready"
+- New: Prayer tracker on the Salah tab. Tap a prayer to mark it prayed, missed, or clear it. A streak counts whole days with all five done (an unfinished today doesn't break it). A 30-day grid, the best streak, 30-day percentage, and qaza still owed with "Made one up" (clears the oldest first). Optional quiet "Did you pray Asr?" notification with Prayed / Missed when each prayer's silence ends (not for Tahajjud or Eid). Kept on the phone only.
+- New: Qibla compass (rotation sensor plus magnetic declination, so it points to true north) with "Turn left/right N°", a vibration when facing the Qibla, a calibration hint, and the distance to the Kaaba. Phones with no compass get the bearing in degrees.
+- New: Mosque poster. A print-ready A4 image (150 dpi) of the jamaat times and Jumu'ah, with the mosque code as a QR. Shared as a PNG.
+- New: Smart suggestions. If Quick Focus or the timer started within the same half hour on 4+ different days in the last 3 weeks, and no schedule covers that time, the home screen offers an every-day schedule (Undo available; "Not now" hides it for 30 days).
+- New: Travel prompt. When the phone's time zone changes and the prayer city's clock differs, a notification and a home card offer a city in the new zone (the nearest city if location was already allowed, otherwise the main city of that zone). "Keep my city" stops asking for that zone.
+- New: "I'm at the mosque". One tap silences the phone until the current prayer's quiet time ends (or the next one, if it starts within the hour), plus 10 minutes; otherwise 45 minutes. Works even with automatic Salah silence off. On the home card (when Salah silence is on), on the wide Salah widget, and as an app-icon shortcut. The notification, home card and widgets call it "I'm at the mosque".
+- New: Tahajjud silence (off by default): a set length ending a set time before Fajr.
+- New: Eid prayer silence (on by default) on Eid ul-Fitr and Eid ul-Adha mornings, from the Hijri date; time and length are adjustable (default 8:00 for 1 hour).
+- New: app-icon shortcuts (long-press): Quiet for your usual length, I'm at the mosque, Sleep now.
+- Phone check-up: Xiaomi/HyperOS opens the app's own page first (Autostart and battery on one screen); new battery pages for Oppo/realme (ColorOS) and Vivo/iQOO.
+- New: crash report. If the app crashes, the next start offers to send a short report (version, phone, Android version, error) by email. Nothing is sent unless you tap Send.
+- Tests: V42FeaturesTest (Tahajjud and Eid windows, Eid dates in 2027, saved settings, mosque timing rules, the mosque button, crash log).
+
+## 4.1.0 (versionCode 6)
+- Fixed: crash on opening the app on some phones (Xiaomi HyperOS): the splash-screen library fails when a custom exit animation is set and the system gives no icon view. The app now fades in by itself instead.
+- Fixed: widget buttons did nothing on phones that block background broadcasts to a sleeping app (Xiaomi, Oppo, Vivo with Autostart off). Every widget button now opens an invisible screen that does the job and closes at once, and shows a short confirmation. Covered by tests that tap the real rendered buttons.
+- Widgets redesigned ("Night Glass"): rich gradients per family (cobalt for focus, emerald with a mosque skyline for Salah, indigo with stars for Bedtime), two soft lights that drift in circles behind them (faster while quiet), glass shine, glass orb with a turning ring, big numbers, pill buttons.
+- Home: when nothing is running, the top card has one-tap lengths (30m / 1h / 2h / More), so going quiet takes one tap from the top.
+- Floating glass tab bar with a sliding highlight.
+- Widgets come alive: a slow comet ring turns around the moon while quiet (Quick Focus, One-tap), a dot sends out pings for "quiet now" (Status, Up next, Prayer, Salah times, Bedtime), and info lines take turns sliding up (next prayer / quiet from / Hijri date, alarm / hours of sleep, "tap a time" / what is next). All run by the launcher, with no extra updates.
+- App: going quiet spreads the night colour out from the dial like ink, stars twinkle on the card, the moon floats; stats count up, the week chart and reliability days grow in, the score ring fills; schedule cards slide into place and fade when switched; the splash screen's moon grows and fades into the app.
+- Onboarding: "What should go quiet?" now has a slowly circling picture whose icons light up as you choose.
+- Widgets: every widget reloads its data right after a tap. Before, Android kept the old widget session alive for about a minute, so Start/End looked like they did nothing.
+- Widgets: live countdown that ticks every second (a Chronometer, so no extra updates or battery).
+- New widgets: Bedtime (time to bed, Sleep now, wake time) and Salah times (all five in one row).
+- Motion: home cards slide in once, the dial draws itself in and its "now" dot breathes, a slow light moves behind the hero while quiet, the hero countdown rolls each second, the Salah ring fills in, tabs hop, light haptics on start/stop. All of it is off when the phone's "Remove animations" setting is on.
+
+- Every Bangla line rewritten in everyday Bangla, based on how Bangladeshi news sites, Islamic pages and users write about phones. Prayer names follow the Islamic Foundation: জোহর and ইশা (were যোহর and এশা).
+- The reliability log shows prayer names in the app's current language, including older entries.
+- Ramadan: the next-prayer widget counts down to Sehri's end and to Iftar.
+- New home card when silence started or ended late at least twice in a week, naming the fix for that phone brand.
+- Reliability screen: a 14-day strip of on-time, late and failed days.
+- Home: when nothing is silent, the hero names the next quiet time.
+- Developer page: story up to 4.1, what's coming next, thanks to testers, and "Report a problem" that attaches the reliability log.
+- Google Play's own review card, once, after two good weeks; Play's full-screen update when an update has waited 14 days.
+- Newer androidx.fragment (Play flagged 1.1.0 as outdated); removed deprecated status/navigation bar colours.
+
+## 4.0.0 (versionCode 5)
+
+The release is about one thing first: prayer silence that starts and ends on time on every phone. 3.0 could start a few minutes late, sometimes not start at all, and sometimes never switch off. The causes were found in the code and each one is fixed.
+
+### Reliability (the 3.1 plan, shipped inside 4.0)
+- **The app's own Do Not Disturb modes** (Android 10+): "Salah time", "Sleep" and "Focus time" (plus "alarms only" / "total silence" variants when used). The app turns its own mode on and off instead of flipping the phone's global DND switch, so a phone that reports a slightly different filter (Xiaomi turns "Alarms only" into "Priority"; Android 15 mixes modes) can no longer look like a hand change and stop the app from ending the window. Your own DND and other modes stay untouched.
+- **Clock-style alarms** for every start and end (`setAlarmClock`), which Android never postpones and which wake the phone from deep sleep. Reminders, live-card updates and checks use their own alarms, so they can never push a start back. Can be turned off in Settings → Reliability.
+- **The next three changes are planned**, not just the next one, so one lost alarm can't break the chain.
+- **Switch first, everything else after**: DND changes before notifications, widgets and history are updated.
+- **A check one minute after every change**: if the phone isn't in the right state it is fixed and logged.
+- **Turning it off by hand skips only that window**; the next prayer starts as usual. A mode switched off in the phone's settings is respected and shown on the home screen.
+- **Phones that ignore DND modes** are detected on the first try and fall back to the classic switch (with the 3.0 bug fixed: only "DND is off" counts as a hand change).
+- **Reliability screen** with a setup score: DND access, Alarms & reminders, notifications, battery, background limits, and for Xiaomi, Oppo, Realme, Vivo, Samsung, Huawei, OnePlus and Transsion phones the exact autostart and battery pages plus "lock in recent apps" steps.
+- **Reliability log**: every planned start and end with when it ran, how late, and why anything was skipped. Kept 14 days on the phone; can be shared as plain text.
+- **Home screen warning** when something will make prayers late (Alarms & reminders off, a mode switched off, background limits), and a gentle "Finish phone setup" nudge on phones that stop apps.
+- Upgrading in the middle of a window hands 3.0's classic switch back cleanly; Android 15's leftover "DND Scheduler" mode from 3.0 is removed once.
+- Oldest Android supported is now 8.0.
+
+### New
+- **Summer and Ramadan mosque timetables**: save each once; the app switches on the dates you set (Bangladesh summer defaults included).
+- **Share mosque times by QR code or message**: others read the QR with their phone's own camera and share the text to the app, or paste the message. No scanner library, no camera permission, no internet.
+- **Update popup**: when Google Play has a newer version, a popup offers it (once per version, then at most every 3 days; "Later" always works). Play downloads it in the background and the popup offers a restart when it's ready.
+- **+10 minutes** for a running prayer or schedule, from the home card, the notification and the widgets.
+- **Who can reach you**: calls, messages, repeat callers, priority conversations, alarms and media for the app's modes only; the phone's own DND settings stay as they are.
+- **Calm screen** (Android 15+): grey screen, dim wallpaper and dark theme while the app keeps you quiet, for prayer, sleep or focus.
+- **Friday summary**: prayers kept quiet, focus time and whether everything ran on time.
+- **Kalpurush** ships inside the app (SIL Open Font License) for Bangla text, so every phone shows the same letters; English stays in Inter.
+
+### Redesign
+- **Home**: one status card with "+10 min" and "Turn off now", one-tap Quick Focus with every other option in a sheet, the day's plan as a simple list, status chips gone.
+- **Salah**: Today (next prayer, five prayers) and Setup (three numbered steps: place, mosque times, how long), a guided three-step setup the first time Salah Silence is turned on, calculation settings under "More".
+- **Settings**: reliability first, then Prayer and quiet, Automations, App, Support; backup, haptics, wallpaper colours and the tour under "More settings".
+- **First run**: what the app does, what should go quiet (prayer times, your own schedules or both), permissions with ticks.
+
 ## 3.0.0 (versionCode 4)
 
 Location hardware is optional (the app falls back to city search), so no phone or tablet that ran 2.0 loses updates. Build 3 was uploaded to Play but never released.

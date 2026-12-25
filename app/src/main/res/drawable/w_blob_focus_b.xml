@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A soft light that circles slowly behind the widget (the "live gradient"). -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android" android:fromDegrees="360" android:toDegrees="0" android:pivotX="50%" android:pivotY="50%">
+    <shape android:shape="rectangle">
+        <gradient android:type="radial" android:centerX="0.37" android:centerY="0.64" android:gradientRadius="34%"
+            android:startColor="#5A7B6CFF" android:endColor="#00000000" />
+    </shape>
+</rotate>

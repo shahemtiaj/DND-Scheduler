@@ -178,8 +178,6 @@
     <string name="story_v1_text">One job: turn Do Not Disturb on and off on a timer.</string>
     <string name="story_v2_title">Rebuilt from scratch</string>
     <string name="story_v2_text">New look, Salah Silence, widgets, Bangla, and a 24-hour dial.</string>
-    <string name="story_v3_title">This version</string>
-    <string name="story_v3_text">Prayer times anywhere in the world, focus timer, automations and a lot of fixes.</string>
     <string name="say_hello">Say hello</string>
     <string name="rate_app_sub">A review helps more people find it</string>
     <string name="feedback_sub">Ideas, bugs, anything</string>
@@ -188,9 +186,24 @@
     <string name="version_footer_v3">Version %1$s (build %2$d)</string>
 
     <!-- What's new -->
-    <string name="whats_new_sub">The biggest update yet. Here is what changed.</string>
+    <string name="whats_new_sub">The whole app now speaks everyday Bangla, and Ramadan is ready.</string>
     <string name="wn6_title">Every button does what it says</string>
     <string name="wn6_text">Quick Focus, End and the main switch no longer get stuck, and the home screen shows if Do Not Disturb is really on.</string>
     <string name="focus_timer_short">Focus timer</string>
     <string name="add_time">Add more time</string>
+    <string name="story_v3_title">Salah, anywhere</string>
+    <string name="story_v3_text">Prayer times anywhere in the world, mosque jamaat times, focus timer and automations.</string>
+    <string name="story_v4_title">On time, every time</string>
+    <string name="story_v4_text">Its own Do Not Disturb modes, alarm-clock timing, a reliability check and mosque timetables for summer and Ramadan.</string>
+    <string name="story_v41_title">This version</string>
+    <string name="story_v41_text">Everyday Bangla on every screen, Sehri and Iftar on the widget, an alert when silence runs late, and a refreshed developer page.</string>
+    <string name="next_title">Coming next</string>
+    <string name="next_1">Quiet while driving</string>
+    <string name="next_2">Share your whole setup with family by QR</string>
+    <string name="next_3">A layout made for tablets</string>
+    <string name="thanks_title">Thank you</string>
+    <string name="thanks_text">To everyone who tested early builds, reported problems and sent ideas: this app is better because of you.</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="report_problem_sub">Sends the reliability log with your message</string>
+    <string name="dev_note_v4">DND Scheduler is a one-person project, made in Habiganj, Bangladesh, so phones stay quiet in the mosque without anyone having to remember. No ads, no accounts, and nothing leaves your phone. If something feels wrong or a feature is missing, write to me. Most of this app started as messages like that.</string>
 </resources>

@@ -1,9 +1,7 @@
 package com.emtiaj.dndscheduler.engine
 
-import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
-import androidx.core.content.getSystemService
 import com.emtiaj.dndscheduler.data.DndDatabase
 import com.emtiaj.dndscheduler.data.Prefs
 import com.emtiaj.dndscheduler.model.DndUsage
@@ -32,6 +30,24 @@ object FocusActions {
         return DndController(context).hasAccess
     }
 
+    /**
+     * "I'm at the mosque": quiet until the current (or next, within the hour) prayer's quiet
+     * ends, plus 10 minutes; 45 minutes otherwise. Uses the prayer settings even when automatic
+     * Salah silence is off, so the button works for anyone.
+     */
+    suspend fun startAtMosque(context: Context): Instant {
+        val prefs = Prefs.get(context)
+        val now = Instant.now()
+        val cfg = prefs.current.prayer.copy(enabled = true, enabledPrayers = Prayer.entries.toSet())
+        val windows = PrayerSilence.windows(cfg, now.minusSeconds(3 * 3600), now.plusSeconds(3 * 3600)) { p, _ -> p.name }
+        val until = MosqueQuiet.until(windows, now).truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+        prefs.overrideUntil = 0
+        prefs.setQuick(QuickFocus(now, until, cfg.mode, atMosque = true))
+        takeOver(context, prefs)
+        FocusEngine.reconcile(context, "quick-mosque")
+        return until
+    }
+
     /** Quiet until the user's next alarm clock. Returns false if no alarm is set. */
     suspend fun startUntilAlarm(context: Context, mode: FocusMode? = null): Boolean {
         val next = nextAlarm(context) ?: return false
@@ -50,6 +66,27 @@ object FocusActions {
         val base = maxOf(q.until ?: return, Instant.now())
         prefs.setQuick(q.copy(until = base.plusSeconds(minutes * 60L)))
         FocusEngine.reconcile(context, "quick-extend")
+    }
+
+    /**
+     * "+10 min" for whatever is running: Quick Focus, a prayer or a schedule. Only this
+     * occurrence gets longer. Returns false when nothing is running or the limit is reached.
+     */
+    suspend fun extendCurrent(context: Context, minutes: Int): Boolean {
+        val prefs = Prefs.get(context)
+        val now = Instant.now()
+        val windows = FocusEngine.timeline(context, now)
+        val st = FocusPlanner.stateAt(windows, now) ?: return false
+        if (prefs.overrideUntil > now.toEpochMilli() && st.primary.source != QuietSource.QUICK) return false
+        return when (st.primary.source) {
+            QuietSource.QUICK -> { if (prefs.current.quick?.until == null) false else { extendQuick(context, minutes); true } }
+            QuietSource.TIMER -> false
+            else -> {
+                val ok = Extensions.add(prefs, windows, st, minutes)
+                if (ok) FocusEngine.reconcile(context, "extend")
+                ok
+            }
+        }
     }
 
     suspend fun stopQuick(context: Context) {
@@ -177,9 +214,8 @@ object FocusActions {
         FocusEngine.reconcile(context, "master")
     }
 
-    fun nextAlarm(context: Context): Long? =
-        context.getSystemService<AlarmManager>()?.nextAlarmClock?.triggerTime
-            ?.takeIf { it > System.currentTimeMillis() }
+    /** The person's own next alarm clock (the app's own timing alarm is ignored). */
+    fun nextAlarm(context: Context): Long? = AlarmScheduler.userNextAlarm(context)
 
     /**
      * Makes the app the owner of DND before a Quick Focus starts:
@@ -189,6 +225,11 @@ object FocusActions {
     private fun takeOver(context: Context, prefs: Prefs, kind: Int = DndUsage.KIND_QUICK, label: String = "Quick Focus") {
         val dnd = DndController(context)
         if (!dnd.hasAccess) return
+        if (ZenModes.inUse(context, prefs)) {
+            // The app's own mode runs on top of any other DND, so there is nothing to adopt.
+            if (prefs.activeRule.isNotEmpty()) { prefs.sessionKind = kind; prefs.sessionLabel = label }
+            return
+        }
         val current = dnd.currentFilter
         if (prefs.managedFilter == 0 && current > NotificationManager.INTERRUPTION_FILTER_ALL) {
             prefs.managedFilter = current

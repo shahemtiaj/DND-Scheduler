@@ -109,6 +109,15 @@ object LocationHelper {
     fun hasPermission(context: Context) =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** The phone's last known position from the past day, without asking for a new fix. */
+    @SuppressLint("MissingPermission")
+    fun lastKnown(context: Context): Location? {
+        if (!hasPermission(context)) return null
+        val lm = context.getSystemService(LocationManager::class.java) ?: return null
+        return lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.time }?.takeIf { System.currentTimeMillis() - it.time < 86_400_000L }
+    }
+
     @SuppressLint("MissingPermission")
     suspend fun currentLocation(context: Context): Location? {
         if (!hasPermission(context)) return null

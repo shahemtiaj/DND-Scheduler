@@ -51,6 +51,9 @@ class ButtonSweepTest {
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
     private val generation = mutableIntStateOf(0)
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.notificationPolicy = NotificationManager.Policy(0, 0, 0)

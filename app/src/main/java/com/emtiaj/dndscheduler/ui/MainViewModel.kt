@@ -63,11 +63,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val tick = MutableStateFlow(0L)
 
+    /** Every step of the reliability setup, refreshed whenever the app comes back. */
+    private val _health = MutableStateFlow<List<com.emtiaj.dndscheduler.engine.HealthItem>>(emptyList())
+    val health = _health.asStateFlow()
+
+    /** The last 14 days of planned changes, newest first. */
+    val reliabilityLog: StateFlow<List<com.emtiaj.dndscheduler.model.ReliabilityEvent>> =
+        db.reliabilityDao().observeSince(System.currentTimeMillis() - com.emtiaj.dndscheduler.engine.ReliabilityLog.KEEP_DAYS * 86_400_000L)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     /** History plus the quiet time that is running right now, so Insights is never behind. */
     val usage: StateFlow<List<DndUsage>> =
         combine(db.usageDao().observeSince(System.currentTimeMillis() - 35L * 86_400_000), tick) { list, _ ->
             val now = System.currentTimeMillis()
-            if (prefs.managedFilter != 0 && prefs.sessionStart in 1 until now) {
+            if (prefs.sessionActive && prefs.sessionStart in 1 until now) {
                 list + DndUsage(startTimeMillis = prefs.sessionStart, endTimeMillis = now, durationMillis = now - prefs.sessionStart,
                     label = prefs.sessionLabel, kind = prefs.sessionKind)
             } else list
@@ -124,6 +133,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             notifications = DndController.canPostNotifications(ctx),
             battery = DndController.ignoresBatteryOptimizations(ctx),
         )
+        _health.value = com.emtiaj.dndscheduler.engine.Health.check(ctx)
     }
 
     /** Runs a change in the background, re-plans, then refreshes the UI. [done] runs on the main thread. */
@@ -158,6 +168,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun startQuick(minutes: Int?, mode: FocusMode? = null, done: (Instant?) -> Unit = {}) =
         launchAction(null, { FocusActions.startQuick(ctx, minutes, mode); prefs.current.quick?.until }, done)
 
+    fun startAtMosque(done: (Instant?) -> Unit = {}) = launchAction(null, { FocusActions.startAtMosque(ctx) }, done)
+
     fun startUntilAlarm(done: (Instant?) -> Unit) = launchAction(null, {
         if (FocusActions.startUntilAlarm(ctx)) prefs.current.quick?.until else null
     }, done)
@@ -170,6 +182,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun resumeAfterPause() = launchAction(null, { FocusActions.resume(ctx) })
 
     fun nextAlarm(): Long? = FocusActions.nextAlarm(ctx)
+
+    /** "+10 min" on a running prayer, schedule or Quick Focus. [done] gets the new end, or null if it couldn't. */
+    fun extendCurrent(minutes: Int, done: (Instant?) -> Unit = {}) = launchAction(null, {
+        if (FocusActions.extendCurrent(ctx, minutes)) FocusStatus.load(ctx).state?.until else null
+    }, done)
+
+    // ---- 4.0 reliability ----
+    fun setPreciseTiming(v: Boolean) { prefs.setPreciseTiming(v); launchAction("settings", {}) }
+    fun setAutostartDone(v: Boolean) { prefs.setAutostartDone(v); refreshPermissions() }
+    fun setRecentsLockDone(v: Boolean) { prefs.setRecentsLockDone(v); refreshPermissions() }
+    fun modeDisabledLabel(): String = prefs.modeDisabledLabel
+    fun clearModeWarning() { prefs.modeDisabledLabel = ""; refreshPermissions(); launchAction("app", {}) }
+
+    /** The log and setup as plain text, to send to the developer. */
+    fun reliabilityReport(done: (String) -> Unit) = launchAction(null, {
+        com.emtiaj.dndscheduler.engine.ReliabilityLog.report(ctx, com.emtiaj.dndscheduler.engine.ReliabilityLog(ctx).recent(), com.emtiaj.dndscheduler.engine.Health.check(ctx))
+    }, done)
+
+    // ---- 4.0 quiet modes ----
+    fun setPeople(p: com.emtiaj.dndscheduler.data.PeopleRules) { prefs.setPeople(p); launchAction("settings", {}) }
+    fun setCalm(c: com.emtiaj.dndscheduler.data.CalmScreen) { prefs.setCalm(c); launchAction("settings", {}) }
+    fun setWeeklySummary(v: Boolean) = prefs.setWeeklySummary(v)
 
     fun clearHistory() = viewModelScope.launch(Dispatchers.Default) { db.usageDao().clear() }
 
@@ -189,6 +223,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         prefs.setTileMinutes(v)
         launchAction("tile", {})
     }
+    /** Set when the guided Salah setup should open (after first run with prayer picked). */
+    private val _pendingSalahWizard = MutableStateFlow(false)
+    val pendingSalahWizard = _pendingSalahWizard.asStateFlow()
+    fun requestSalahWizard() { _pendingSalahWizard.value = true }
+    fun consumeSalahWizard() { _pendingSalahWizard.value = false }
+
     fun finishOnboarding() {
         prefs.setOnboardingDone()
         prefs.setSeenVersion(WHATS_NEW_VERSION)
@@ -227,6 +267,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         /** Bump when there is something new to show in the "What's new" sheet. */
-        const val WHATS_NEW_VERSION = 3
+        const val WHATS_NEW_VERSION = 6
     }
 }

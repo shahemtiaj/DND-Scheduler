@@ -20,12 +20,33 @@ data class QuietWindow(
     val color: Int = 0,
     /** A moment inside the window worth marking, like the jamaat starting. */
     val marker: Instant? = null,
+    /** 4.2: which of the five prayers this window is for (null for Tahajjud, Eid and non-prayer windows). */
+    val prayer: Prayer? = null,
 ) {
     operator fun contains(t: Instant) = !t.isBefore(start) && t.isBefore(end)
 }
 
 /** Quick Focus that the user started by hand. [until] null means "until I turn it off". */
-data class QuickFocus(val startedAt: Instant, val until: Instant?, val mode: FocusMode)
+data class QuickFocus(val startedAt: Instant, val until: Instant?, val mode: FocusMode, val atMosque: Boolean = false)
+
+/** 4.2 "I'm at the mosque": how long to stay quiet. Pure, so it is unit tested. */
+object MosqueQuiet {
+    const val AFTER_MINUTES = 10L
+    const val LOOKAHEAD_MINUTES = 60L
+    const val FALLBACK_MINUTES = 45L
+
+    /**
+     * Inside a prayer's quiet window: until it ends, plus 10 minutes. A prayer starting within
+     * the hour: until that one ends, plus 10. Otherwise (Janazah, a talk): 45 minutes.
+     */
+    fun until(prayerWindows: List<QuietWindow>, now: Instant): Instant {
+        prayerWindows.filter { !now.isBefore(it.start) && now.isBefore(it.end) }.maxByOrNull { it.end }
+            ?.let { return it.end.plusSeconds(AFTER_MINUTES * 60) }
+        prayerWindows.filter { it.start.isAfter(now) && it.start.isBefore(now.plusSeconds(LOOKAHEAD_MINUTES * 60)) }
+            .minByOrNull { it.start }?.let { return it.end.plusSeconds(AFTER_MINUTES * 60) }
+        return now.plusSeconds(FALLBACK_MINUTES * 60)
+    }
+}
 
 /** What the phone should look like right now. */
 data class FocusState(
@@ -77,7 +98,8 @@ object FocusPlanner {
         if (quick != null) {
             val end = quick.until ?: Instant.MAX
             if (end.isAfter(from)) {
-                list += QuietWindow(quick.startedAt, end, quick.mode, QuietSource.QUICK, "Quick Focus")
+                list += QuietWindow(quick.startedAt, end, quick.mode, QuietSource.QUICK,
+                    if (quick.atMosque) "At the mosque" else "Quick Focus", icon = if (quick.atMosque) "mosque" else "moon")
             }
         }
         return list.sortedBy { it.start }

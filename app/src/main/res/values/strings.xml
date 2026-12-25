@@ -227,7 +227,7 @@
 
     <!-- About -->
     <string name="dev_name">Shah Emtiaj</string>
-    <string name="credits">Typeface: Inter (SIL Open Font License).</string>
+    <string name="credits">Typefaces: Inter, and Kalpurush by Tanbin Islam Siyam, OmicronLab (both SIL Open Font License).</string>
 
     <!-- Privacy -->
     <string name="pp_h1">Short version</string>
