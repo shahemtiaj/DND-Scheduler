@@ -1,8 +1,9 @@
-# Builds a signed APK for any version tag and attaches it to that tag's GitHub release.
+# Builds signed APKs for DND Scheduler versions and publishes them as GitHub releases.
 #
-# Runs by itself when a tag like v5.0.0 is pushed, or by hand from the Actions tab
-# ("Release APK" > Run workflow) with the tag to build. Old tags don't need this file:
-# it always runs from main and checks out the tag it is given.
+# Run it from the Actions tab: "Release APK" > Run workflow. Leave "tags" as "all" to
+# (re)build every version listed in docs/releases/versions.txt, or give one or more
+# tags, for example "v4.2.0" or "v4.1.0,v4.2.0". Each tag is created at the commit
+# listed there, and the notes come from docs/releases/<tag>.md.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   KEYSTORE_BASE64    the upload keystore, base64 encoded
@@ -12,31 +13,66 @@
 name: Release APK
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Tag to build, for example v4.1.0"
+      tags:
+        description: 'Versions to release: "all", or tags like v4.1.0,v4.2.0'
         required: true
+        default: all
 
 permissions:
   contents: write
 
-concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref_name }}
-  cancel-in-progress: false
-
 jobs:
-  build:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+      - id: m
+        env:
+          WANT: ${{ github.event.inputs.tags }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          want = os.environ["WANT"].replace(" ", "")
+          rows = []
+          for line in open("docs/releases/versions.txt"):
+              line = line.split("#")[0].split()
+              if len(line) == 2:
+                  rows.append({"tag": line[0], "sha": line[1]})
+          if want != "all":
+              keep = set(want.split(","))
+              missing = keep - {r["tag"] for r in rows}
+              if missing:
+                  raise SystemExit(f"Not in versions.txt: {sorted(missing)}")
+              rows = [r for r in rows if r["tag"] in keep]
+          print("matrix=" + json.dumps({"include": rows}))
+          PY
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      TAG: ${{ matrix.tag }}
+      SHA: ${{ matrix.sha }}
+    steps:
+      - name: Release notes from main
+        uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          path: ci
+
+      - name: Source at ${{ matrix.tag }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: src
 
       - uses: actions/setup-java@v4
         with:
@@ -48,6 +84,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build release APKs
+        working-directory: src
         run: |
           chmod +x gradlew
           tasks=":app:assembleRelease"
@@ -68,8 +105,9 @@ jobs:
           [ -n "$KEY_PASSWORD" ] || KEY_PASSWORD="$KEYSTORE_PASSWORD"
           if [ -z "$KEY_ALIAS" ]; then
             KEY_ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KEYSTORE_PASSWORD" \
-              | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1)
+              | grep -i 'PrivateKeyEntry' | head -1 | cut -d, -f1)
           fi
+          export KEYSTORE_PASSWORD KEY_PASSWORD
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           VERSION="${TAG#v}"
           mkdir -p out
@@ -80,21 +118,25 @@ jobs:
               --out "out/$2" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" verify "out/$2"
           }
-          export KEYSTORE_PASSWORD KEY_PASSWORD
-          phone=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          sign "$phone" "DND-Scheduler-$VERSION.apk"
-          if ls wear/build/outputs/apk/release/*.apk >/dev/null 2>&1; then
-            sign "$(ls wear/build/outputs/apk/release/*.apk | head -1)" "DND-Scheduler-Watch-$VERSION.apk"
+          sign "$(ls src/app/build/outputs/apk/release/*.apk | head -1)" "DND-Scheduler-$VERSION.apk"
+          if ls src/wear/build/outputs/apk/release/*.apk >/dev/null 2>&1; then
+            sign "$(ls src/wear/build/outputs/apk/release/*.apk | head -1)" "DND-Scheduler-Watch-$VERSION.apk"
           fi
           (cd out && sha256sum *.apk > SHA256SUMS.txt)
           rm -f "$RUNNER_TEMP/upload.jks"
           ls -la out
 
-      - name: Attach to the release
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --verify-tag --title "DND Scheduler ${TAG#v}" --notes "See CHANGELOG.md"
+          notes="ci/docs/releases/$TAG.md"
+          [ -f "$notes" ] || { echo "See CHANGELOG.md" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
+          title="DND Scheduler ${TAG#v}"
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$title" --notes-file "$notes"
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
+              --notes-file "$notes" --latest=false
           fi
-          gh release upload "$TAG" out/* --clobber
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/* --clobber
