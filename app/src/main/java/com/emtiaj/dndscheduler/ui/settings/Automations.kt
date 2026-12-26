@@ -17,6 +17,10 @@ import androidx.compose.material.icons.rounded.BeachAccess
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.MarkChatUnread
+import androidx.compose.material.icons.rounded.Watch
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
@@ -79,7 +83,110 @@ fun AutomationsScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
     fun clock(m: Int) = TimeFormat.time(ctx, m / 60, m % 60)
 
+    // 5.0: driving and the missed summary.
+    var auto by remember { mutableStateOf(com.emtiaj.dndscheduler.engine.SmartAuto.settings(ctx)) }
+    var listener by remember { mutableStateOf(com.emtiaj.dndscheduler.engine.SmartAuto.listenerEnabled(ctx)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { listener = com.emtiaj.dndscheduler.engine.SmartAuto.listenerEnabled(ctx); onPauseOrDispose { } }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    fun setAuto(a: com.emtiaj.dndscheduler.engine.SmartAuto.Settings) {
+        auto = a; com.emtiaj.dndscheduler.engine.SmartAuto.setSettings(ctx, a)
+        scope.launch { com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "auto") }
+    }
+    // 5.0: sleep from the watch, through Health Connect.
+    var hcGranted by remember { mutableStateOf(false) }
+    var pattern by remember { mutableStateOf<com.emtiaj.dndscheduler.engine.WatchSleep.Pattern?>(null) }
+    var patternChecked by remember { mutableStateOf(false) }
+    var autoMatch by remember { mutableStateOf(com.emtiaj.dndscheduler.engine.WatchSleep.autoMatch(ctx)) }
+    var liveSleep by remember { mutableStateOf(com.emtiaj.dndscheduler.engine.WatchSleep.liveEnabled(ctx)) }
+    val hcAvailable = remember { com.emtiaj.dndscheduler.engine.WatchSleep.available(ctx) }
+    suspend fun loadPattern() {
+        hcGranted = com.emtiaj.dndscheduler.engine.WatchSleep.granted(ctx)
+        if (hcGranted) pattern = com.emtiaj.dndscheduler.engine.WatchSleep.pattern(com.emtiaj.dndscheduler.engine.WatchSleep.nights(ctx), java.time.ZoneId.systemDefault())
+        patternChecked = true
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (hcAvailable) loadPattern() }
+    val hcLauncher = rememberLauncherForActivityResult(androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) {
+        scope.launch { loadPattern() }
+    }
+    val activityPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) setAuto(auto.copy(driving = true)) }
+
     LargeTitleList(title = stringResource(R.string.automations), onBack = onBack, backLabel = stringResource(R.string.tab_settings)) {
+        // ---- 5.0: Smart ----
+        item {
+            SectionHeader(stringResource(R.string.smart_section))
+            GroupedCard {
+                ListRow(
+                    title = stringResource(R.string.driving_title), subtitle = stringResource(R.string.driving_sub),
+                    leading = { IconTile(Icons.Rounded.DirectionsCar, Color(0xFF0EA5E9)) },
+                    trailing = {
+                        AppSwitch(auto.driving && com.emtiaj.dndscheduler.engine.SmartAuto.hasActivityPermission(ctx), { on ->
+                            if (!on) setAuto(auto.copy(driving = false))
+                            else if (com.emtiaj.dndscheduler.engine.SmartAuto.hasActivityPermission(ctx)) setAuto(auto.copy(driving = true))
+                            else if (Build.VERSION.SDK_INT >= 29) activityPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+                        }, tag = "auto-driving")
+                    },
+                )
+                if (auto.driving) {
+                    RowDivider()
+                    Column(Modifier.padding(16.dp)) {
+                        SegmentedControl(FocusMode.entries.map { modeLabel(ctx, it, true) }, auto.drivingMode.ordinal, { setAuto(auto.copy(drivingMode = FocusMode.entries[it])) })
+                    }
+                }
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.missed_switch), subtitle = stringResource(R.string.missed_sub),
+                    leading = { IconTile(Icons.Rounded.MarkChatUnread, Color(0xFF6366F1)) },
+                    trailing = { AppSwitch(auto.summary, { on -> setAuto(auto.copy(summary = on)); if (on && !listener) runCatching { ctx.startActivity(com.emtiaj.dndscheduler.engine.SmartAuto.listenerSettings()) } }, tag = "auto-summary") },
+                )
+                if (auto.summary && !listener) {
+                    RowDivider()
+                    ListRow(stringResource(R.string.missed_perm), titleColor = Color(0xFFE5484D), chevron = true,
+                        onClick = { runCatching { ctx.startActivity(com.emtiaj.dndscheduler.engine.SmartAuto.listenerSettings()) } })
+                }
+            }
+            SectionFooter(stringResource(R.string.driving_footer) + "\n\n" + stringResource(R.string.missed_footer))
+        }
+
+        // ---- 5.0: Sleep from your watch ----
+        item {
+            SectionHeader(stringResource(R.string.sleep_watch_section))
+            GroupedCard(Modifier.testTag("sleep-watch")) {
+                when {
+                    !hcAvailable -> ListRow(stringResource(R.string.sleep_hc_missing), subtitle = stringResource(R.string.sleep_hc_missing_sub),
+                        leading = { IconTile(Icons.Rounded.Watch, Color(0xFF8B5CF6)) }, chevron = true, onClick = {
+                            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.google.android.apps.healthdata")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        })
+                    !hcGranted -> ListRow(stringResource(R.string.sleep_connect), subtitle = stringResource(R.string.sleep_connect_sub),
+                        leading = { IconTile(Icons.Rounded.Watch, Color(0xFF8B5CF6)) }, chevron = true, modifier = Modifier.testTag("sleep-connect"),
+                        onClick = { hcLauncher.launch(com.emtiaj.dndscheduler.engine.WatchSleep.PERMISSIONS) })
+                    else -> {
+                        val p = pattern
+                        ListRow(
+                            if (p != null) stringResource(R.string.sleep_pattern, clock(p.startMinute), clock(p.endMinute)) else stringResource(R.string.sleep_no_data),
+                            subtitle = if (p != null) stringResource(R.string.sleep_pattern_sub, TimeFormat.number(ctx, p.nights)) else stringResource(R.string.sleep_no_data_sub),
+                            leading = { IconTile(Icons.Rounded.Watch, Color(0xFF8B5CF6)) },
+                        )
+                        if (p != null) {
+                            RowDivider()
+                            ListRow(stringResource(R.string.sleep_match_now), titleColor = Cobalt, modifier = Modifier.testTag("sleep-match"), onClick = {
+                                scope.launch {
+                                    com.emtiaj.dndscheduler.engine.WatchSleep.applyPattern(ctx, p, ctx.getString(R.string.sleep_default_name))
+                                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.sleep_matched, clock(p.startMinute), clock(p.endMinute)), android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            })
+                        }
+                        RowDivider()
+                        ListRow(stringResource(R.string.sleep_auto), subtitle = stringResource(R.string.sleep_auto_sub),
+                            trailing = { AppSwitch(autoMatch, { autoMatch = it; com.emtiaj.dndscheduler.engine.WatchSleep.setAutoMatch(ctx, it) }, tag = "sleep-auto") })
+                    }
+                }
+                RowDivider()
+                ListRow(stringResource(R.string.sleep_live), subtitle = stringResource(R.string.sleep_live_sub),
+                    trailing = { AppSwitch(liveSleep, { liveSleep = it; com.emtiaj.dndscheduler.engine.WatchSleep.setLiveEnabled(ctx, it); scope.launch { com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "auto") } }, tag = "sleep-live") })
+            }
+            SectionFooter(stringResource(R.string.sleep_watch_footer))
+        }
+
         // ---- Sleep when charging ----
         item {
             SectionHeader(stringResource(R.string.charging_sleep))

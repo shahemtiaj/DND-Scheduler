@@ -79,6 +79,7 @@ class ActionReceiver : BroadcastReceiver() {
                             if (intent.action == ACTION_PRAYED) com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.PRAYED
                             else com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED)
                         com.emtiaj.dndscheduler.notify.Notifier.cancel(app, com.emtiaj.dndscheduler.notify.Notifier.ID_CHECKIN)
+                        com.emtiaj.dndscheduler.engine.Milestones.check(app)
                         com.emtiaj.dndscheduler.widget.WidgetSync.updateAll(app)
                     }
                     ACTION_END -> FocusActions.endNow(app)

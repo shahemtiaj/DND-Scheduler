@@ -56,6 +56,9 @@ object TimeFormat {
 
     fun number(context: Context, n: Int): String = digits(context, n.toString())
 
+    /** One decimal place, in the app's digits: "1.4", "১.৪". */
+    fun decimal(context: Context, d: Double): String = digits(context, "%.1f".format(Locale.ROOT, d))
+
     /**
      * "9:00 PM - 6:30 AM". A plain hyphen, never a dash. When both ends share
      * AM/PM (or the Bangla part of day) it is said once: "5:16 - 5:46 AM",

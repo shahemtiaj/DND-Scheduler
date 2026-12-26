@@ -34,6 +34,8 @@ object WidgetActions {
     const val END = "end"
     const val TOGGLE = "toggle"
     const val MOSQUE = "mosque"
+    /** 5.0: cycle today's mark for one prayer (the prayer's index goes in "minutes"). */
+    const val TRACK = "track"
     const val EXTRA_MINUTES = "minutes"
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -71,6 +73,18 @@ object WidgetActions {
                 val until = FocusActions.startAtMosque(app)
                 app.getString(R.string.mosque_done, TimeFormat.time(app, until))
             }
+            TRACK -> {
+                val p = com.emtiaj.dndscheduler.engine.Prayer.entries.getOrNull(minutes) ?: return null
+                val day = java.time.LocalDate.now(com.emtiaj.dndscheduler.data.Prefs.get(app).current.prayer.zone)
+                val m = com.emtiaj.dndscheduler.engine.PrayerTracker.cycle(app, day, p)
+                com.emtiaj.dndscheduler.engine.Milestones.check(app)
+                val name = com.emtiaj.dndscheduler.engine.FocusEngine.prayerLabel(app, p, false)
+                when (m) {
+                    com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.PRAYED -> app.getString(R.string.widget_track_prayed, name)
+                    com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED -> app.getString(R.string.widget_track_missed, name)
+                    else -> app.getString(R.string.widget_track_cleared, name)
+                }
+            }
             TOGGLE -> if (FocusActions.toggle(app)) app.getString(R.string.widget_done_quiet_on) else app.getString(R.string.widget_done_off)
             else -> null
         }
@@ -85,7 +99,7 @@ class WidgetActionActivity : Activity() {
         val what = intent?.action?.substringAfterLast('.').orEmpty()
         val minutes = intent?.getIntExtra(WidgetActions.EXTRA_MINUTES, 0) ?: 0
         val app = applicationContext
-        if (!DndController(app).hasAccess) {
+        if (what != WidgetActions.TRACK && !DndController(app).hasAccess) {
             // Without DND access nothing can work: open the app, which asks for it.
             startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else {

@@ -118,6 +118,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         refreshPermissions()
         tick.value++
+        // 5.0: keep the Sleep schedule matched to the watch, at most once a day.
+        viewModelScope.launch { runCatching { com.emtiaj.dndscheduler.engine.WatchSleep.autoUpdate(ctx, ctx.getString(com.emtiaj.dndscheduler.R.string.sleep_default_name)) } }
     }
 
     fun lastPermissionAsk(): Long = prefs.lastPermissionAsk
@@ -267,6 +269,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         /** Bump when there is something new to show in the "What's new" sheet. */
-        const val WHATS_NEW_VERSION = 6
+        const val WHATS_NEW_VERSION = 7
     }
 }

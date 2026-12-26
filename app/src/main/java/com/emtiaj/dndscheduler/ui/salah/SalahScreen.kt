@@ -187,6 +187,8 @@ fun SalahScreen(
     padding: PaddingValues,
     onOpenTimetables: () -> Unit = {},
     onOpenShare: () -> Unit = {},
+    onOpenMosques: () -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -263,6 +265,8 @@ fun SalahScreen(
             // 4.2: tracker, Qibla and the mosque poster.
             item(key = "tracker") { PrayerTrackerCard(date, now.epochSecond / 60) }
             item(key = "tools") { SalahToolTiles(cfg) }
+            item(key = "places") { MosqueAutoCard(onOpenMosques) }
+            item(key = "calendar") { IslamicCalendarCard(cfg, date, onOpenCalendar) }
             item(key = "times") {
                 SectionHeader(stringResource(R.string.todays_times)) {
                     if (jamaatMode && hasSeasons) Pill(seasonLabel(ctx, season, cfg).cap(), Emerald)

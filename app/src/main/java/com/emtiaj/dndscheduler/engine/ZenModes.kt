@@ -26,6 +26,8 @@ enum class ModeGroup { PRAYER, SLEEP, FOCUS }
 fun QuietWindow.group(): ModeGroup = when (source) {
     QuietSource.PRAYER -> ModeGroup.PRAYER
     QuietSource.CHARGING -> ModeGroup.SLEEP
+    QuietSource.PLACE -> ModeGroup.PRAYER
+    QuietSource.SLEEP_TRACK -> ModeGroup.SLEEP
     QuietSource.SCHEDULE -> if (icon == "moon") ModeGroup.SLEEP else ModeGroup.FOCUS
     else -> ModeGroup.FOCUS
 }

@@ -39,6 +39,8 @@ object Backup {
             put("format", FORMAT); put("version", VERSION)
             put("app", BuildConfig.VERSION_NAME); put("created", System.currentTimeMillis())
             put("schedules", arr); put("settings", settings)
+            // 5.0: the prayer tracker, saved mosques, calendar and milestone choices.
+            put("extra", JSONObject().apply { EXTRA_FILES.forEach { f -> put(f, dumpFile(context, f)) } })
         }.toString(2)
     }
 
@@ -79,6 +81,48 @@ object Backup {
             }
             Prefs.get(context).importAll(map)
         }
+        root.optJSONObject("extra")?.let { extra -> EXTRA_FILES.forEach { f -> extra.optJSONObject(f)?.let { loadFile(context, f, it) } } }
+        com.emtiaj.dndscheduler.engine.MosquePlaces.sync(context)
         return list.size
+    }
+
+    /** 5.0: the smaller preference files added since 4.2. */
+    val EXTRA_FILES = listOf("v42_tracker", "v42_suggest", "v50_places", "v50_islamic", "v50_milestones", "v50_auto")
+
+    /** Keys that describe this phone or this moment, never copied. */
+    private val SKIP = setOf("at", "since", "shown", "pending", "drive_since")
+
+    fun dumpFile(context: Context, file: String): JSONObject {
+        val o = JSONObject()
+        context.getSharedPreferences(file, Context.MODE_PRIVATE).all.forEach { (k, v) ->
+            if (k in SKIP) return@forEach
+            when (v) {
+                is Boolean -> o.put(k, JSONObject().put("b", v))
+                is Int -> o.put(k, JSONObject().put("i", v))
+                is Long -> o.put(k, JSONObject().put("l", v))
+                is Float -> o.put(k, JSONObject().put("f", v.toDouble()))
+                is String -> o.put(k, JSONObject().put("s", v))
+                is Set<*> -> o.put(k, JSONObject().put("set", JSONArray(v.map { it.toString() })))
+            }
+        }
+        return o
+    }
+
+    fun loadFile(context: Context, file: String, o: JSONObject) {
+        val sp = context.getSharedPreferences(file, Context.MODE_PRIVATE)
+        val e = sp.edit().clear()
+        o.keys().forEach { k ->
+            if (k in SKIP) return@forEach
+            val v = o.optJSONObject(k) ?: return@forEach
+            when {
+                v.has("b") -> e.putBoolean(k, v.getBoolean("b"))
+                v.has("i") -> e.putInt(k, v.getInt("i"))
+                v.has("l") -> e.putLong(k, v.getLong("l"))
+                v.has("f") -> e.putFloat(k, v.getDouble("f").toFloat())
+                v.has("s") -> e.putString(k, v.getString("s"))
+                v.has("set") -> { val a = v.getJSONArray("set"); e.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) }
+            }
+        }
+        e.commit()
     }
 }

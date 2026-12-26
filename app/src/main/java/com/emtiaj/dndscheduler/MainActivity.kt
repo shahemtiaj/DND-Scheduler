@@ -160,6 +160,8 @@ class MainActivity : ComponentActivity() {
     /** A widget's screen, or "who can reach you" when opened from one of the app's DND modes. */
     private fun routeFor(intent: Intent?): String? = when (intent?.action) {
         android.app.NotificationManager.ACTION_AUTOMATIC_ZEN_RULE -> Routes.CALLS
+        // 5.0: Health Connect asks the app to explain why it reads sleep.
+        "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE", "android.intent.action.VIEW_PERMISSION_USAGE" -> Routes.PRIVACY
         else -> intent?.getStringExtra(EXTRA_ROUTE)
     }
 
@@ -185,6 +187,8 @@ object Routes {
     const val MORE = "more"
     const val TIMETABLES = "timetables"
     const val SHARE_MOSQUE = "share-mosque"
+    const val MOSQUES = "mosques"
+    const val CALENDAR = "islamic-calendar"
 }
 
 object Tabs {
@@ -211,7 +215,7 @@ fun AppRoot(
         when (r) {
             Routes.PRAYER -> { nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.SALAH }
             "today" -> { nav.popBackStack(Routes.MAIN, inclusive = false); tab.intValue = Tabs.TODAY }
-            Routes.RELIABILITY, Routes.CALLS -> { nav.popBackStack(Routes.MAIN, inclusive = false); nav.navigate(r) }
+            Routes.RELIABILITY, Routes.CALLS, Routes.CALENDAR, Routes.MOSQUES, Routes.PRIVACY -> { nav.popBackStack(Routes.MAIN, inclusive = false); nav.navigate(r) }
         }
     }
     NavHost(
@@ -238,6 +242,8 @@ fun AppRoot(
             com.emtiaj.dndscheduler.ui.reliability.ReliabilityScreen(vm, onBack = { nav.popBackStack() }, onOpenLog = { nav.navigate(Routes.LOG) })
         }
         composable(Routes.TIMETABLES) { com.emtiaj.dndscheduler.ui.salah.MosqueTimetablesScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.CALENDAR) { com.emtiaj.dndscheduler.ui.salah.IslamicCalendarScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.MOSQUES) { com.emtiaj.dndscheduler.ui.salah.MosquesScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SHARE_MOSQUE) { com.emtiaj.dndscheduler.ui.salah.ShareMosqueScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.LOG) { com.emtiaj.dndscheduler.ui.reliability.ReliabilityLogScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.MORE) {
@@ -254,6 +260,12 @@ fun AppRoot(
         val text = sharedText.value ?: return@LaunchedEffect
         if (nav.currentDestination?.route == Routes.ONBOARDING || nav.currentDestination == null) return@LaunchedEffect
         sharedText.value = null
+        // 5.0: a place shared from Google Maps adds a mosque for auto-silence.
+        if (com.emtiaj.dndscheduler.engine.MosqueCode.decode(text) == null && com.emtiaj.dndscheduler.engine.MosqueDirectory.isMapsLink(text)) {
+            com.emtiaj.dndscheduler.ui.salah.MosqueInbox.pending = text
+            nav.navigate(Routes.MOSQUES) { launchSingleTop = true }
+            return@LaunchedEffect
+        }
         if (com.emtiaj.dndscheduler.engine.MosqueCode.decode(text) == null) {
             android.widget.Toast.makeText(ctx, R.string.share_received_none, android.widget.Toast.LENGTH_LONG).show()
         } else {
@@ -316,6 +328,8 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                             vm, padding,
                             onOpenTimetables = { nav.navigate(Routes.TIMETABLES) },
                             onOpenShare = { nav.navigate(Routes.SHARE_MOSQUE) },
+                            onOpenMosques = { nav.navigate(Routes.MOSQUES) },
+                            onOpenCalendar = { nav.navigate(Routes.CALENDAR) },
                         )
                         Tabs.INSIGHTS -> InsightsScreen(vm, padding)
                         else -> SettingsScreen(

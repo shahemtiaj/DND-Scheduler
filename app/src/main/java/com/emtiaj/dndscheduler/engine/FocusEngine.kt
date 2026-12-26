@@ -64,6 +64,20 @@ object FocusEngine {
         }
     }
 
+    /** The name of an Islamic calendar day, for labels and notifications. */
+    fun eventName(context: Context, k: IslamicCalendar.Kind): String = context.getString(when (k) {
+        IslamicCalendar.Kind.NEW_YEAR -> R.string.ev_new_year
+        IslamicCalendar.Kind.ASHURA -> R.string.ev_ashura
+        IslamicCalendar.Kind.SHAB_E_MIRAJ -> R.string.ev_miraj
+        IslamicCalendar.Kind.SHAB_E_BARAT -> R.string.ev_barat
+        IslamicCalendar.Kind.RAMADAN_START -> R.string.ev_ramadan
+        IslamicCalendar.Kind.QADR_NIGHT -> R.string.ev_qadr
+        IslamicCalendar.Kind.EID_FITR -> R.string.eid_fitr
+        IslamicCalendar.Kind.ARAFAH -> R.string.ev_arafah
+        IslamicCalendar.Kind.EID_ADHA -> R.string.eid_adha
+        IslamicCalendar.Kind.WHITE_DAY -> R.string.ev_white
+    })
+
     /** Builds the full timeline for the next week. Used by the engine, the UI and widgets. */
     suspend fun timeline(context: Context, now: Instant = Instant.now()): List<QuietWindow> {
         val prefs = Prefs.get(context)
@@ -73,11 +87,27 @@ object FocusEngine {
         val schedules = if (s.masterEnabled) DndDatabase.get(context).dndDao().getAll() else emptyList()
         val extra = ArrayList<QuietWindow>()
         if (s.masterEnabled) {
-            extra += PrayerSilence.windows(
+            val prayerWindows = PrayerSilence.windows(
                 s.prayer, from, to,
                 ExtraLabels(context.getString(R.string.tahajjud), context.getString(R.string.eid_fitr), context.getString(R.string.eid_adha)),
             ) { p, j -> prayerLabel(context, p, j) }
+            extra += prayerWindows
+            // 5.0: quiet for ibadah on the special nights, if chosen.
+            extra += IslamicCalendar.nightWindows(s.prayer, IslamicCalendar.settings(context), from, to) { k -> eventName(context, k) }
+            // 5.0: at a saved mosque. Prayer windows are computed even if Salah silence is off,
+            // for the "only around prayer times" option.
+            val places = MosquePlaces.settings(context)
+            MosquePlaces.presence(context)?.let { p ->
+                val m = MosquePlaces.mosques(context).firstOrNull { it.id == p.mosqueId }
+                val pw = if (places.onlyPrayerTimes && prayerWindows.isEmpty())
+                    PrayerSilence.windows(s.prayer.copy(enabled = true), from, to) { pr, j -> prayerLabel(context, pr, j) } else prayerWindows
+                extra += MosquePlaces.windows(places, p, m?.name ?: "", context.getString(R.string.at_mosque), pw, now)
+            }
             extra += CalendarSource.windows(context, s.calendar, from, to, context.getString(R.string.calendar_event_untitled))
+            // 5.0: asleep, as a Wear OS watch says.
+            WatchSleep.liveWindow(WatchSleep.liveEnabled(context), WatchSleep.asleepSince(context), now, context.getString(R.string.sleep_watch_label))?.let { extra += it }
+            // 5.0: driving.
+            SmartAuto.drivingWindow(SmartAuto.settings(context), SmartAuto.drivingSince(context), now, context.getString(R.string.driving_label))?.let { extra += it }
             ChargingSource.window(s.charging, prefs.chargingFrom, prefs.chargingUntil, context.getString(R.string.charging_sleep_label))?.let { extra += it }
         }
         // The focus timer is started by hand, so it runs even when automatic schedules are off.
@@ -110,6 +140,13 @@ object FocusEngine {
         val prefs = Prefs.get(app)
         val now = Instant.now()
         if (reason == AlarmScheduler.KIND_CHECK) prefs.verifyAt = 0
+        // 5.0: geofences don't survive a reboot or an update; put them back.
+        if (reason == "boot" || reason == "updated" || reason == "places") runCatching { MosquePlaces.sync(app) }
+        if (reason == "boot" || reason == "updated" || reason == "auto") runCatching { SmartAuto.syncDriving(app) }
+        WatchSleep.asleepSince(app)?.let { if (!it.plusSeconds(WatchSleep.MAX_HOURS * 3600).isAfter(now)) WatchSleep.setAsleep(app, null) }
+        SmartAuto.drivingSince(app)?.let { if (!it.plusSeconds(SmartAuto.DRIVE_MAX_HOURS * 3600).isAfter(now)) SmartAuto.setDriving(app, null) }
+        // A stay that ran past the safety cap ends here, so the next arrival counts fresh.
+        MosquePlaces.presence(app)?.let { if (!it.since.plusSeconds(MosquePlaces.MAX_HOURS * 3600).isAfter(now)) MosquePlaces.setPresence(app, null) }
 
         // Expire finished things.
         prefs.current.quick?.let { q -> if (q.until != null && !q.until.isAfter(now)) prefs.setQuick(null) }
@@ -138,7 +175,16 @@ object FocusEngine {
         // ---- 2. Alarms: the next changes, the one-minute check, reminders ----
         if (changed) prefs.verifyAt = now.plusSeconds(60).toEpochMilli()
         val reminders = Reminders.upcoming(app, prefs.current, windows, now)
-        val nextReminder = reminders.map { it.at }.filter { it.isAfter(now) }.minOrNull()
+        // 5.0: calendar reminders (fasting days, Surah Al-Kahf, Jumu'ah, special nights).
+        val cal = prefs.current.prayer
+        val notices = if (cal.enabled || IslamicCalendar.settings(app).let { it.kahf || it.fastingReminders })
+            IslamicCalendar.notices(cal, IslamicCalendar.settings(app), now) { d ->
+                java.time.ZonedDateTime.of(d, java.time.LocalTime.of(cal.jumuahTime(d) / 60, cal.jumuahTime(d) % 60), cal.zone).toInstant()
+            } else emptyList()
+        IslamicCalendar.due(notices, now).forEach { n ->
+            if (!IslamicCalendar.wasShown(app, n.key)) { IslamicCalendar.markShown(app, n.key); Notifier.notice(app, n) }
+        }
+        val nextReminder = (reminders.map { it.at } + notices.map { it.at }).filter { it.isAfter(now) }.minOrNull()
         val nextTimer = prefs.current.timer?.phaseAt(now)?.endsAt
         AlarmScheduler.plan(
             app,
@@ -154,6 +200,9 @@ object FocusEngine {
             val previousKey = prefs.lastActiveKey
             if (activeKey != previousKey) {
                 prefs.lastActiveKey = activeKey
+                // 5.0: quiet began → start counting; quiet ended → one summary.
+                if (previousKey.isEmpty() && activeKey.isNotEmpty()) SmartAuto.reset(app)
+                if (previousKey.isNotEmpty() && activeKey.isEmpty()) SmartAuto.flush(app)
                 if (reason != "boot") Notifier.onTransition(app, desired, previousKey.isNotEmpty())
             } else if (desired != null && reason == "extend") {
                 Notifier.onTransition(app, desired, true)
@@ -396,6 +445,9 @@ object FocusEngine {
             QuietSource.TIMER -> DndUsage.KIND_TIMER
             QuietSource.CALENDAR -> DndUsage.KIND_CALENDAR
             QuietSource.CHARGING -> DndUsage.KIND_CHARGING
+            QuietSource.PLACE -> DndUsage.KIND_PRAYER
+            QuietSource.DRIVING -> DndUsage.KIND_QUICK
+            QuietSource.SLEEP_TRACK -> DndUsage.KIND_SCHEDULE
         }
     }
 

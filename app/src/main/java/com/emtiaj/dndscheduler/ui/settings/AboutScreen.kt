@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.produceState
@@ -125,6 +126,12 @@ fun AboutScreen(onBack: () -> Unit) {
                         }
                     },
                     modifier = Modifier.testTag("report-problem"))
+                RowDivider()
+                // 5.0: volunteers translate the app.
+                ListRow(stringResource(R.string.help_translate), subtitle = stringResource(R.string.help_translate_sub),
+                    leading = { IconTile(Icons.Rounded.Translate, Color(0xFF0EA5E9)) }, chevron = true,
+                    onClick = { SystemIntents.url(ctx, "https://github.com/shahemtiaj/DND-Scheduler/blob/main/TRANSLATING.md") },
+                    modifier = Modifier.testTag("help-translate"))
                 RowDivider()
                 ListRow(stringResource(R.string.more_apps), subtitle = stringResource(R.string.more_apps_sub),
                     leading = { IconTile(Icons.Rounded.Apps, Color(0xFF8E4EC6)) }, chevron = true,
@@ -276,6 +283,8 @@ private fun StoryTimeline() {
         Triple("3.0", R.string.story_v3_title, R.string.story_v3_text),
         Triple("4.0", R.string.story_v4_title, R.string.story_v4_text),
         Triple("4.1", R.string.story_v41_title, R.string.story_v41_text),
+        Triple("4.2", R.string.story_v42_title, R.string.story_v42_text),
+        Triple("5.0", R.string.story_v50_title, R.string.story_v50_text),
     )
     Column(Modifier.padding(vertical = 8.dp)) {
         steps.forEachIndexed { i, (v, title, text) ->
@@ -315,6 +324,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                         R.string.pp_h3 to R.string.pp_b3,
                         R.string.pp_h4 to R.string.pp_b4,
                         R.string.pp_h6 to R.string.pp_b6,
+                        R.string.pp_h7 to R.string.pp_b7,
                         R.string.pp_h5 to R.string.pp_b5,
                     ).forEach { (h, b) ->
                         Text(stringResource(h), style = MaterialTheme.typography.titleSmall)

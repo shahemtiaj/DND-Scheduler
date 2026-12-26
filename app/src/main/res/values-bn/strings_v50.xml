@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 5.0: mosque auto-silence -->
+    <string name="add">যোগ করুন</string>
+    <string name="metres">%1$s মিটার</string>
+    <string name="km_one_decimal">%1$s কিমি</string>
+    <string name="mosque_auto_title">মসজিদে গেলে অটো সাইলেন্ট</string>
+    <string name="mosque_auto_card_sub">মসজিদে পৌঁছালেই ফোন সাইলেন্ট</string>
+    <string name="mosque_auto_intro">সেভ করা মসজিদের প্রায় ১২০ মিটারের মধ্যে গেলে ফোন সাইলেন্ট হবে। চলে এলে আবার চালু হবে।</string>
+    <string name="mosque_auto_switch">মসজিদে অটো সাইলেন্ট</string>
+    <string name="mosque_auto_none">নিচে থেকে আপনার মসজিদ যোগ করুন</string>
+    <string name="mosque_auto_count">%1$sটি মসজিদ সেভ আছে</string>
+    <string name="mosque_perm_title">লোকেশন “সবসময়” চালু করুন</string>
+    <string name="mosque_perm_sub">অ্যাপ বন্ধ থাকলেও কাজ করার জন্য লাগবে</string>
+    <string name="mosque_radius">দূরত্ব</string>
+    <string name="mosque_only_prayer">শুধু নামাজের সময়ে</string>
+    <string name="mosque_only_prayer_sub">বাসা বা দোকান মসজিদের পাশে হলে। প্রতি নামাজের সাইলেন্টের ১৫ মিনিট আগে-পরে শুধু সাইলেন্ট।</string>
+    <string name="mosque_saved">আপনার মসজিদ</string>
+    <string name="mosque_saved_short">সেভ আছে</string>
+    <string name="mosque_here_now">আপনি এখন এখানে · ফোন সাইলেন্ট</string>
+    <string name="mosque_here_now_at">এখন %1$s-এ · ফোন সাইলেন্ট</string>
+    <string name="mosque_add">মসজিদ যোগ করুন</string>
+    <string name="mosque_near_me">আশেপাশের মসজিদ</string>
+    <string name="mosque_near_me_sub">বাংলাদেশের ১২,০০০+ মসজিদের তালিকা অ্যাপেই আছে। ইন্টারনেট ছাড়াই চলে।</string>
+    <string name="mosque_online">অনলাইনে খুঁজুন</string>
+    <string name="mosque_online_sub">OpenStreetMap, পৃথিবীর যেকোনো জায়গায়</string>
+    <string name="mosque_from_maps">Google Maps থেকে</string>
+    <string name="mosque_from_maps_sub">Maps অ্যাপ থেকে যেকোনো মসজিদ শেয়ার করুন</string>
+    <string name="mosque_standing">আমি এখন মসজিদে</string>
+    <string name="mosque_standing_sub">ঠিক এই জায়গাটা সেভ করুন</string>
+    <string name="mosque_search_hint">মসজিদের নাম দিয়ে খুঁজুন</string>
+    <string name="mosque_unnamed">মসজিদ</string>
+    <string name="mosque_added">%1$s যোগ হলো। ওখানে গেলেই ফোন সাইলেন্ট হবে।</string>
+    <string name="mosque_full">৩০টা পর্যন্ত মসজিদ সেভ করা যায়। আগে একটা সরান।</string>
+    <string name="mosque_no_location">আপনার লোকেশন পাওয়া গেল না। লোকেশন চালু করে আবার চেষ্টা করুন।</string>
+    <string name="mosque_none_offline">৫ কিমির মধ্যে তালিকায় কোনো মসজিদ নেই। অনলাইনে খুঁজে দেখুন।</string>
+    <string name="mosque_none_online">২ কিমির মধ্যে কোনো মসজিদ পাওয়া যায়নি।</string>
+    <string name="mosque_online_failed">OpenStreetMap-এ যাওয়া গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="mosque_maps_failed">লিংক থেকে লোকেশন পড়া গেল না। মসজিদে গিয়ে “আমি এখন মসজিদে” চাপুন।</string>
+    <string name="mosque_maps_name_only">লিংকে লোকেশন ছিল না, তাই এই নামের মসজিদগুলো দেখানো হলো।</string>
+    <string name="mosque_maps_steps">১. Google Maps-এ মসজিদটা খুলুন।
+২. Share চাপুন।
+৩. DND Scheduler বেছে নিন।
+
+মসজিদটা এখানে চলে আসবে, যোগ করলেই হবে।</string>
+    <string name="mosque_open_maps">Google Maps খুলুন</string>
+    <string name="mosque_confirm_title">এই মসজিদ যোগ করবেন?</string>
+    <string name="mosque_confirm_text">লোকেশন: %1$s</string>
+    <string name="mosque_name">মসজিদের নাম</string>
+    <string name="mosque_disclosure_title">অটো সাইলেন্টের জন্য লোকেশন</string>
+    <string name="mosque_disclosure_text">সেভ করা মসজিদে পৌঁছালে ফোন সাইলেন্ট করতে DND Scheduler আপনার লোকেশন ব্যবহার করে, অ্যাপ বন্ধ থাকলেও। লোকেশন শুধু আপনার ফোনেই থাকে, কাউকে দেওয়া হয় না, বিজ্ঞাপনেও ব্যবহার হয় না।
+
+পরের স্ক্রিনে “সবসময় অনুমতি দিন” বেছে নিন।</string>
+    <string name="mosque_disclosure_ok">এগিয়ে যান</string>
+    <string name="mosque_osm_credit">মসজিদের লোকেশন © OpenStreetMap contributors (ODbL)। কোনো মসজিদ নেই? openstreetmap.org-এ যে কেউ যোগ করতে পারে।</string>
+    <!-- 5.0: Islamic calendar -->
+    <string name="ev_new_year">হিজরি নববর্ষ</string>
+    <string name="ev_ashura">আশুরা</string>
+    <string name="ev_miraj">শবে মেরাজ</string>
+    <string name="ev_barat">শবে বরাত</string>
+    <string name="ev_ramadan">রমজান শুরু</string>
+    <string name="ev_qadr">শবে কদর (বেজোড় রাত)</string>
+    <string name="ev_arafah">আরাফার দিন</string>
+    <string name="ev_white">আইয়ামে বীয (১৩–১৫)</string>
+    <string name="cal_title">ইসলামিক ক্যালেন্ডার</string>
+    <string name="cal_upcoming">সামনে আসছে</string>
+    <string name="cal_today">আজ</string>
+    <string name="cal_tomorrow">আগামীকাল</string>
+    <string name="cal_tonight">আজ রাতে</string>
+    <string name="cal_tonight_before">গত রাতে</string>
+    <string name="cal_in_days">%1$s দিন পর</string>
+    <string name="cal_night_before">আগের রাতে</string>
+    <string name="cal_next_today">আজ %1$s</string>
+    <string name="cal_next_tomorrow">আগামীকাল %1$s</string>
+    <string name="cal_next_in">%2$s দিন পর %1$s</string>
+    <string name="cal_settings">রাত আর রোজা</string>
+    <string name="cal_night_quiet">বিশেষ রাতে সাইলেন্ট</string>
+    <string name="cal_night_quiet_sub">শবে কদরের রাতগুলো, শবে বরাত আর শবে মেরাজে ইশার পর থেকে ফজর পর্যন্ত, নিরিবিলি ইবাদতের জন্য</string>
+    <string name="cal_fasting">রোজার রিমাইন্ডার</string>
+    <string name="cal_fasting_sub">আশুরা আর আরাফার দিনের আগের সন্ধ্যায়</string>
+    <string name="cal_white">আইয়ামে বীযেও</string>
+    <string name="cal_white_sub">প্রতি হিজরি মাসের ১৩, ১৪ আর ১৫ তারিখ</string>
+    <string name="cal_friday">শুক্রবার</string>
+    <string name="cal_kahf">সূরা কাহফ রিমাইন্ডার</string>
+    <string name="cal_kahf_sub">শুক্রবার সকাল ৮:৩০-এ</string>
+    <string name="cal_jprep">জুমার প্রস্তুতি</string>
+    <string name="cal_jprep_sub">জুমার ৭৫ মিনিট আগে: গোসল করে আগে আগে যাওয়ার সময়</string>
+    <string name="cal_footer">তারিখ হিজরি ক্যালেন্ডার অনুযায়ী, সালাত সেটআপে চাঁদ দেখার যে অ্যাডজাস্ট দিয়েছেন সেটা ধরে। খুতবার সময় জুমার সাইলেন্টেই ধরা আছে।</string>
+    <string name="notice_fast_title">আগামীকাল %1$s</string>
+    <string name="notice_fast_text">সুন্নত রোজা। রাখতে চাইলে সেহরির অ্যালার্ম দিয়ে রাখুন।</string>
+    <string name="notice_kahf_title">আজ শুক্রবার: সূরা কাহফ</string>
+    <string name="notice_kahf_text">সূরা কাহফ পড়ার সুন্দর দিন।</string>
+    <string name="notice_jumuah_title">জুমা কাছে চলে এসেছে</string>
+    <string name="notice_jumuah_text">গোসল করে আগে আগে বের হওয়ার সময়। খুতবার আগেই ফোন সাইলেন্ট হয়ে যাবে।</string>
+    <string name="notice_night_title">আজ রাতে %1$s</string>
+    <string name="notice_night_text">ইবাদতের রাত। ফজর পর্যন্ত ফোন সাইলেন্ট রাখতে ইসলামিক ক্যালেন্ডারে “বিশেষ রাতে সাইলেন্ট” চালু করুন।</string>
+    <!-- 5.0: widgets, milestones, qaza -->
+    <string name="widget_tracker_label">নামাজের হিসাব</string>
+    <string name="widget_tracker_desc">চাপ দিয়ে প্রতিটা নামাজ মার্ক করুন, টানা দিনসহ</string>
+    <string name="widget_hijri_label">হিজরি তারিখ</string>
+    <string name="widget_hijri_desc">আজকের হিজরি তারিখ আর সামনের বিশেষ দিন</string>
+    <string name="widget_track_prayed">%1$s পড়েছি, মার্ক হলো</string>
+    <string name="widget_track_missed">%1$s পড়া হয়নি, মার্ক হলো</string>
+    <string name="widget_track_cleared">%1$s মুছে দেওয়া হলো</string>
+    <string name="qaza_goal">রোজকার কাজার লক্ষ্য</string>
+    <string name="qaza_goal_off">বাকি কাজা আদায়ে ছোট একটা লক্ষ্য দিন</string>
+    <string name="qaza_goal_sub">আজ %2$s-এর মধ্যে %1$s · শেষ হতে আরও প্রায় %3$s দিন</string>
+    <string name="ms_streak_title">টানা %1$s দিন, পাঁচ ওয়াক্তই</string>
+    <string name="ms_streak_text">মাশাআল্লাহ। এভাবেই চলুক, এক ওয়াক্ত করে।</string>
+    <string name="ms_qaza_title">সব কাজা আদায় হয়ে গেছে</string>
+    <string name="ms_qaza_text">মাশাআল্লাহ, আর কোনো কাজা বাকি নেই।</string>
+    <string name="ms_banner_sub">মাশাআল্লাহ! শেয়ার করে অন্যকেও উৎসাহ দিন।</string>
+    <string name="ms_card_days">দিন টানা পাঁচ ওয়াক্ত নামাজ</string>
+    <string name="ms_card_qaza">সব কাজা আদায় হলো</string>
+    <string name="ms_card_sub">এক ওয়াক্ত করে</string>
+    <string name="ms_card_dua">আল্লাহ কবুল করুন</string>
+    <!-- 5.0: driving, missed summary -->
+    <string name="driving_label">গাড়িতে</string>
+    <string name="driving_title">গাড়ি চালানোর সময় সাইলেন্ট</string>
+    <string name="driving_sub">গাড়ি বা বাসে উঠলে Google Play services টের পেলেই ফোন সাইলেন্ট, থামলে আবার চালু</string>
+    <string name="driving_footer">Google Play services দিয়ে ফোনের মোশন সেন্সর ব্যবহার করে। স্ক্রিন বন্ধ থাকলে সবচেয়ে ভালো কাজ করে, টের পেতে এক-দুই মিনিট লাগতে পারে। “প্রায়োরিটি” রাখলে স্টার দেওয়া কন্টাক্ট আর বারবার কল করা মানুষ পৌঁছাতে পারবে।</string>
+    <string name="missed_title">সাইলেন্টের সময় যা এসেছে</string>
+    <string name="missed_listener_label">সাইলেন্টের পর সারাংশ</string>
+    <string name="missed_switch">সাইলেন্টের পর সারাংশ</string>
+    <string name="missed_sub">সাইলেন্ট শেষ হলে একটা নোটিফিকেশন: কয়টা কল, কয়টা মেসেজ, কোন কোন অ্যাপ থেকে</string>
+    <string name="missed_perm">নোটিফিকেশন অ্যাক্সেস চালু করুন</string>
+    <string name="missed_footer">শুধু সংখ্যা আর অ্যাপের নাম রাখা হয়, মেসেজে কী লেখা তা কখনো না। সারাংশ দেখানোর সাথে সাথেই মুছে যায়।</string>
+    <string name="smart_section">স্মার্ট</string>
+    <plurals name="missed_calls"><item quantity="one">%1$sটি কল</item><item quantity="other">%1$sটি কল</item></plurals>
+    <plurals name="missed_messages"><item quantity="one">%1$sটি মেসেজ</item><item quantity="other">%1$sটি মেসেজ</item></plurals>
+    <plurals name="missed_other"><item quantity="one">আরও %1$sটি</item><item quantity="other">আরও %1$sটি</item></plurals>
+    <!-- 5.0: sleep from the watch -->
+    <string name="sleep_watch_label">ঘুমিয়ে আছেন</string>
+    <string name="sleep_default_name">ঘুম</string>
+    <string name="sleep_watch_section">ঘড়ি থেকে ঘুমের হিসাব</string>
+    <string name="sleep_hc_missing">Health Connect ইনস্টল করুন</string>
+    <string name="sleep_hc_missing_sub">আপনার ঘড়ির অ্যাপ (Mi Fitness, Zepp, Samsung Health…) এটা দিয়েই ঘুমের তথ্য দেয়</string>
+    <string name="sleep_connect">ঘড়ির ঘুমের তথ্য যুক্ত করুন</string>
+    <string name="sleep_connect_sub">Health Connect থেকে আগের রাতগুলোর ঘুম পড়বে</string>
+    <string name="sleep_pattern">আপনি সাধারণত %1$s থেকে %2$s ঘুমান</string>
+    <string name="sleep_pattern_sub">ঘড়িতে মাপা %1$s রাতের হিসাবে</string>
+    <string name="sleep_no_data">এখনো কোনো ঘুমের তথ্য নেই</string>
+    <string name="sleep_no_data_sub">ঘড়ির অ্যাপে Health Connect-এ ঘুম শেয়ার করা চালু করুন। কয়েক রাত পর এখানে দেখাবে।</string>
+    <string name="sleep_match_now">ঘুমের শিডিউল এই সময়ে সেট করুন</string>
+    <string name="sleep_matched">ঘুমের শিডিউল %1$s থেকে %2$s সেট হলো</string>
+    <string name="sleep_auto">সবসময় মিলিয়ে রাখুন</string>
+    <string name="sleep_auto_sub">প্রতিদিন ঘুমের শিডিউল আপনার আসল ঘুমের সময়ে সরিয়ে নেবে</string>
+    <string name="sleep_live">Wear OS ঘড়ি: ঘুমিয়ে পড়লেই সাইলেন্ট</string>
+    <string name="sleep_live_sub">Galaxy Watch বা Pixel Watch-এ DND Scheduler ঘড়ির অ্যাপ থাকলে, ঘুমিয়েছেন টের পাওয়ার সাথে সাথে ফোন সাইলেন্ট হবে</string>
+    <string name="sleep_watch_footer">Xiaomi, Amazfit আর Huawei ঘড়ি ঘুমিয়ে পড়ার মুহূর্তটা অন্য অ্যাপকে জানায় না, তাই আগের রাতগুলোর তথ্য থেকে অ্যাপ আপনার সাধারণ সময় শিখে নেয়। ঘুমের তথ্য ফোনেই পড়া হয়, কোথাও যায় না।</string>
+    <string name="pp_h7">লোকেশন, ঘুম আর নোটিফিকেশন (৫.০)</string>
+    <string name="pp_b7">সঠিক লোকেশন, ব্যাকগ্রাউন্ডসহ, ব্যবহার হয় শুধু “মসজিদে গেলে অটো সাইলেন্ট” চালু করলে: সেভ করা মসজিদে পৌঁছালে বা চলে এলে Google Play services অ্যাপকে জানায়, আর ফোন সাইলেন্ট হয়। আপনার লোকেশন রাখা হয় না, পথ ট্র্যাক করা হয় না, কোথাও পাঠানোও হয় না। শারীরিক অ্যাক্টিভিটি ব্যবহার হয় শুধু “গাড়ি চালানোর সময় সাইলেন্ট” চালু করলে, গাড়িতে আছেন কিনা বুঝতে। ঘুমের তথ্য Health Connect থেকে পড়া হয় শুধু আপনি যুক্ত করলে, ঘুমের শিডিউল আসল ঘুমের সময়ে সেট করতে; ফোনেই পড়া হয়, রাখা বা কাউকে দেওয়া হয় না। নোটিফিকেশন অ্যাক্সেস ব্যবহার হয় শুধু “সাইলেন্টের পর সারাংশ” চালু করলে: সাইলেন্টের সময় কয়টা কল, মেসেজ আর কোন অ্যাপ থেকে এসেছে শুধু গোনা হয়, কী লেখা তা কখনো না, আর সারাংশ দেখানোর পর মুছে যায়। Wear OS ঘড়ির অ্যাপ ইনস্টল করলে সেটা শুধু ফোনকে “ঘুমিয়েছে” বা “জেগেছে” জানায়।</string>
+    <string name="help_translate">অনুবাদে সাহায্য করুন</string>
+    <string name="help_translate_sub">উর্দু, আরবি, ইন্দোনেশিয়ান বা অন্য ভাষা জানেন? স্বেচ্ছাসেবকদের স্বাগত</string>
+    <!-- 5.0 What's new -->
+    <string name="wn50_1_title">মসজিদে গেলে নিজেই সাইলেন্ট</string>
+    <string name="wn50_1_text">আপনার মসজিদ সেভ করুন (বাংলাদেশের ১২,০০০+ মসজিদ অ্যাপেই আছে, বা Google Maps থেকে শেয়ার করুন)। ঢুকলেই ফোন সাইলেন্ট, বের হলে আবার চালু।</string>
+    <string name="wn50_2_title">ইসলামিক ক্যালেন্ডার</string>
+    <string name="wn50_2_text">হিজরি মাস, শবে কদরের রাত, শবে বরাত, আশুরা আরও অনেক কিছু। ইবাদতের রাতে সাইলেন্ট, রোজার রিমাইন্ডার আর শুক্রবারের সূরা কাহফ।</string>
+    <string name="wn50_3_title">ঘড়ি থেকে ঘুমের হিসাব</string>
+    <string name="wn50_3_text">Mi Fitness, Zepp বা Samsung Health থেকে আপনার আসল ঘুমের সময় অনুযায়ী ঘুমের শিডিউল চলবে। Wear OS ঘড়িতে ঘুমিয়ে পড়লেই সাইলেন্ট।</string>
+    <string name="wn50_4_title">কাজার পরিকল্পনা আর মাইলফলক</string>
+    <string name="wn50_4_text">রোজকার ছোট কাজার লক্ষ্য, প্রোগ্রেস রিংসহ। টানা ৭, ৪০ বা ১০০ দিন পাঁচ ওয়াক্ত হলে শেয়ার করার কার্ড।</string>
+    <string name="wn50_5_title">গাড়িতে সাইলেন্ট, আর কী মিস করলেন</string>
+    <string name="wn50_5_text">গাড়ি বা বাসে থাকলে সাইলেন্ট। সাইলেন্ট শেষে কয়টা কল আর মেসেজ এসেছে, তার একটা সারাংশ।</string>
+    <string name="wn50_6_title">নতুন উইজেট আর ব্যাকআপ</string>
+    <string name="wn50_6_text">হোম স্ক্রিন থেকেই নামাজ মার্ক করুন, হিজরি তারিখ দেখুন, আর নতুন ফোনের জন্য সব কিছু Google Drive-এ ব্যাকআপ রাখুন।</string>
+    <string name="story_v42_title">রমজানের প্রস্তুতি</string>
+    <string name="story_v42_text">নামাজের হিসাব, কিবলা কম্পাস, “আমি মসজিদে আছি”, তাহাজ্জুদ আর ঈদে সাইলেন্ট, আর মসজিদের পোস্টার।</string>
+    <string name="story_v50_title">এই ভার্সন: সুকূন</string>
+    <string name="story_v50_text">মসজিদে গেলে নিজেই সাইলেন্ট, ইসলামিক ক্যালেন্ডার, ঘড়ি থেকে ঘুমের হিসাব, কাজার পরিকল্পনা, গাড়িতে সাইলেন্ট আর নতুন উইজেট।</string>
+    <string name="cal_tomorrow_night">আগামীকাল রাতে</string>
+    <string name="cal_night_word">রাত</string>
+</resources>

@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.0.0 (versionCode 8) "Sukoon"
+- New: Auto-silence at mosques. Geofences (Google Play services, 80–250 m, default 120 m) around up to 30 saved mosques; arriving turns quiet on (Priority by default), leaving turns it off, with a 3-hour safety cap. Option "Only around prayer times" for homes and shops next to a mosque. Mosques come from 12,246 Bangladesh mosques built in (OpenStreetMap, ODbL, assets/mosques_bd.tsv, about 0.2 MB once compressed in the APK), an online OpenStreetMap search anywhere, a place shared from Google Maps (coordinates read from the link, short links opened), or "I'm at the mosque now". Needs precise + background location, behind a prominent disclosure. Geofences come back after reboot and update.
+- New: Islamic calendar screen (Hijri month grid with Gregorian dates, upcoming days): New Year, Ashura, Shab-e-Miraj, Shab-e-Barat, Ramadan, Laylatul Qadr odd nights, Eid ul-Fitr, Arafah, Eid ul-Adha, white days. Optional quiet on special nights (after Isha until Fajr). Reminders: fasting the evening before (Ashura, Arafah, optional white days), Surah Al-Kahf on Friday at 8:30, "get ready for Jumu'ah" 75 minutes before, and a note on the evening of special nights.
+- New: Sleep from your watch. Health Connect sleep sessions (Mi Fitness, Zepp, Samsung Health, Fitbit…) give the usual bedtime and wake-up (median of the last two weeks, 3+ hour nights); one tap or "Keep it matched" (daily) moves the Sleep schedule. Wear OS watch app (new :wear module) uses Health Services' asleep state and tells the phone, which goes quiet until "awake" (14-hour cap).
+- New: Qaza planner (daily goal 0–10, progress ring, days to finish) and milestones (3, 7, 21, 40, 100, 365-day streaks; all qaza made up) with a notification and a shareable 4:5 card.
+- New: Quiet while driving (Activity Recognition transitions, IN_VEHICLE; 4-hour cap).
+- New: Summary after quiet time (notification listener): counts of calls, messages and other notifications and the top apps, shown once when quiet ends. Only counts are kept.
+- New: Prayer tracker widget (tap to mark) and Hijri date widget.
+- Heads-up before a prayer is now a live countdown (chronometer; promoted on Android 16).
+- Backup now also includes the tracker, saved mosques, calendar, milestones and automation choices.
+- Privacy policy updated for location, activity, Health Connect, notification access and the two online features. INTERNET permission added (online mosque search and Google Maps links only).
+- TRANSLATING.md and a "Help translate" row in About.
+
 ## 4.2.0 (versionCode 7) "Ramadan-ready"
 - New: Prayer tracker on the Salah tab. Tap a prayer to mark it prayed, missed, or clear it. A streak counts whole days with all five done (an unfinished today doesn't break it). A 30-day grid, the best streak, 30-day percentage, and qaza still owed with "Made one up" (clears the oldest first). Optional quiet "Did you pray Asr?" notification with Prayed / Missed when each prayer's silence ends (not for Tahajjud or Eid). Kept on the phone only.
 - New: Qibla compass (rotation sensor plus magnetic declination, so it points to true north) with "Turn left/right N°", a vibration when facing the Qibla, a calibration hint, and the distance to the Kaaba. Phones with no compass get the bearing in degrees.

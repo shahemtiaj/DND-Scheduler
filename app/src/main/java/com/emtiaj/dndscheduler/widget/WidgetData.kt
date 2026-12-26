@@ -77,7 +77,7 @@ object WidgetSync {
     private val all: List<() -> GlanceAppWidget> = listOf(
         { QuickFocusWidget() }, { StatusWidget() }, { TodayWidget() },
         { PrayerWidget() }, { WeekWidget() }, { ToggleWidget() }, { StatsWidget() },
-        { BedtimeWidget() }, { SalahTimesWidget() },
+        { BedtimeWidget() }, { SalahTimesWidget() }, { TrackerWidget() }, { HijriWidget() },
     )
 
     suspend fun updateAll(context: Context) {
@@ -95,6 +95,8 @@ object WidgetSync {
         runCatching { WeekWidget().updateAll(context) }
         runCatching { BedtimeWidget().updateAll(context) }
         runCatching { SalahTimesWidget().updateAll(context) }
+        runCatching { TrackerWidget().updateAll(context) }
+        runCatching { HijriWidget().updateAll(context) }
         WidgetTicker.schedule(context)
     }
 }

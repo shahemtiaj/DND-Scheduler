@@ -49,7 +49,11 @@ object PrayerTracker {
         val all = history(c).toSortedMap()
         for ((d, marks) in all) {
             val i = marks.indexOf(Mark.MISSED)
-            if (i >= 0) { set(c, d, Prayer.entries[i], Mark.MADE_UP); return true }
+            if (i >= 0) {
+                set(c, d, Prayer.entries[i], Mark.MADE_UP)
+                Milestones.countMadeUp(c, LocalDate.now())
+                return true
+            }
         }
         return false
     }

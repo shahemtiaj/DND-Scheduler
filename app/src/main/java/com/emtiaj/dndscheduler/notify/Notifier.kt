@@ -30,6 +30,9 @@ object Notifier {
     private const val ID_TIMER = 13
     const val ID_TRAVEL = 14
     const val ID_CHECKIN = 15
+    private const val ID_NOTICE_BASE = 20
+    private const val ID_MILESTONE = 16
+    private const val ID_MISSED = 17
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -130,6 +133,67 @@ object Notifier {
         try { NotificationManagerCompat.from(context).notify(ID_CHECKIN, b.build()) } catch (_: SecurityException) {}
     }
 
+    /** 5.0: calendar reminders: a fasting day tomorrow, Surah Al-Kahf, Jumu'ah soon, a special night. */
+    fun notice(context: Context, n: com.emtiaj.dndscheduler.engine.IslamicCalendar.Notice) {
+        if (!canPost(context)) return
+        val ev = n.event?.let { com.emtiaj.dndscheduler.engine.FocusEngine.eventName(context, it) } ?: ""
+        val (title, text) = when (n.kind) {
+            com.emtiaj.dndscheduler.engine.IslamicCalendar.NoticeKind.FAST_EVE -> context.getString(R.string.notice_fast_title, ev) to context.getString(R.string.notice_fast_text)
+            com.emtiaj.dndscheduler.engine.IslamicCalendar.NoticeKind.KAHF -> context.getString(R.string.notice_kahf_title) to context.getString(R.string.notice_kahf_text)
+            com.emtiaj.dndscheduler.engine.IslamicCalendar.NoticeKind.JUMUAH_PREP -> context.getString(R.string.notice_jumuah_title) to context.getString(R.string.notice_jumuah_text)
+            com.emtiaj.dndscheduler.engine.IslamicCalendar.NoticeKind.NIGHT_EVE -> context.getString(R.string.notice_night_title, ev) to context.getString(R.string.notice_night_text)
+        }
+        val b = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_stat_focus)
+            .setContentTitle(title).setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(context)).setAutoCancel(true)
+            .setColor(0xFF0F8A5F.toInt())
+            .setTimeoutAfter(10 * 3_600_000L)
+        try { NotificationManagerCompat.from(context).notify(ID_NOTICE_BASE + n.kind.ordinal, b.build()) } catch (_: SecurityException) {}
+    }
+
+    /** 5.0: a tracker milestone. Tapping opens the Salah tab, where the share card waits. */
+    fun milestone(context: Context, m: Int) {
+        if (!canPost(context)) return
+        val title = if (m == com.emtiaj.dndscheduler.engine.Milestones.QAZA_CLEAR) context.getString(R.string.ms_qaza_title)
+            else context.getString(R.string.ms_streak_title, TimeFormat.number(context, m))
+        val text = context.getString(if (m == com.emtiaj.dndscheduler.engine.Milestones.QAZA_CLEAR) R.string.ms_qaza_text else R.string.ms_streak_text)
+        val open = PendingIntent.getActivity(context, 60,
+            Intent(context, com.emtiaj.dndscheduler.MainActivity::class.java).putExtra(com.emtiaj.dndscheduler.MainActivity.EXTRA_ROUTE, com.emtiaj.dndscheduler.Routes.PRAYER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_stat_focus)
+            .setContentTitle(title).setContentText(text)
+            .setContentIntent(open).setAutoCancel(true)
+            .setColor(0xFFF5A524.toInt())
+        try { NotificationManagerCompat.from(context).notify(ID_MILESTONE, b.build()) } catch (_: SecurityException) {}
+    }
+
+    /** 5.0: "While you were quiet: 2 calls, 14 messages". */
+    fun missedSummary(context: Context, t: com.emtiaj.dndscheduler.engine.SmartAuto.Tally) {
+        if (!canPost(context)) return
+        val pm = context.packageManager
+        val parts = buildList {
+            if (t.calls > 0) add(context.resources.getQuantityString(R.plurals.missed_calls, t.calls, TimeFormat.number(context, t.calls)))
+            if (t.messages > 0) add(context.resources.getQuantityString(R.plurals.missed_messages, t.messages, TimeFormat.number(context, t.messages)))
+            if (t.other > 0) add(context.resources.getQuantityString(R.plurals.missed_other, t.other, TimeFormat.number(context, t.other)))
+        }
+        val apps = t.apps.entries.sortedByDescending { it.value }.take(4).joinToString(", ") { (pkg, n) ->
+            val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg.substringAfterLast('.'))
+            "$label " + TimeFormat.number(context, n)
+        }
+        val b = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_stat_focus)
+            .setContentTitle(context.getString(R.string.missed_title))
+            .setContentText(parts.joinToString(" · "))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(parts.joinToString(" · ") + "\n" + apps))
+            .setContentIntent(openApp(context)).setAutoCancel(true)
+            .setColor(0xFF2F6BFF.toInt())
+        try { NotificationManagerCompat.from(context).notify(ID_MISSED, b.build()) } catch (_: SecurityException) {}
+    }
+
     fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
 
     /** Heads-up before a prayer silence, or the bedtime nudge. */
@@ -145,6 +209,13 @@ object Notifier {
             .setTimeoutAfter(w.start.toEpochMilli() - System.currentTimeMillis() + 60_000)
         when (r.kind) {
             com.emtiaj.dndscheduler.engine.Reminder.Kind.PRAYER_HEADS_UP -> b
+                // 5.0: a live countdown to the silence, on the lock screen and (Android 16) as a status chip.
+                .setWhen(w.start.toEpochMilli()).setShowWhen(true)
+                .setUsesChronometer(true).setChronometerCountDown(true)
+                .setOngoing(true).setOnlyAlertOnce(true)
+                .setRequestPromotedOngoing(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setColor(0xFF0F8A5F.toInt())
                 .setContentTitle(context.getString(R.string.headsup_title, w.label))
                 .setContentText(context.getString(R.string.headsup_text, start, TimeFormat.time(context, w.end)))
                 .addAction(0, context.getString(R.string.action_skip_this), action(context, ActionReceiver.ACTION_SKIP_WINDOW, 24, w.end.toEpochMilli()))

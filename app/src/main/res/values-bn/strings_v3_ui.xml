@@ -188,10 +188,10 @@
     <string name="story_v3_text">পৃথিবীর যেকোনো জায়গার নামাজের সময়, মসজিদের জামাত ধরে সাইলেন্ট, ফোকাস টাইমার আর অটোমেশন।</string>
     <string name="story_v4_title">প্রতিবার ঠিক সময়ে</string>
     <string name="story_v4_text">নিজের ডু নট ডিস্টার্ব মোড, অ্যালার্মের মতো টাইমিং, অ্যাপ ঠিকঠাক চলছে কি না তার চেক, আর গরম-রমজানের মসজিদের সময়সূচি।</string>
-    <string name="story_v41_title">এই ভার্সন</string>
+    <string name="story_v41_title">সহজ বাংলা</string>
     <string name="story_v41_text">প্রতিটা স্ক্রিনে সহজ বাংলা, উইজেটে সেহরি-ইফতার, সাইলেন্ট দেরিতে হলে সতর্কতা, আর নতুন ডেভেলপার পেজ।</string>
     <string name="next_title">সামনে যা আসছে</string>
-    <string name="next_1">গাড়ি চালানোর সময় সাইলেন্ট</string>
+    <string name="next_1">আপনার সাহায্যে উর্দু, আরবি আর ইন্দোনেশিয়ান</string>
     <string name="next_2">QR কোডে পুরো সেটআপ পরিবারের সাথে শেয়ার</string>
     <string name="next_3">ট্যাবলেটের জন্য আলাদা ডিজাইন</string>
     <string name="thanks_title">ধন্যবাদ</string>

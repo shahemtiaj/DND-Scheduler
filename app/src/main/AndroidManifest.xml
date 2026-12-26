@@ -19,10 +19,22 @@
          v2 doesn't need either, which keeps the Play listing simpler. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" tools:node="remove" />
-    <!-- The QR scanner runs inside Google Play services; this app itself never goes online.
-         Removing these also stops the scanner library's usage reporting, so nothing is sent. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- 5.0: internet is used only when the user searches for mosques online (OpenStreetMap)
+         or shares a Google Maps link that has to be opened to read its location. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- 5.0: mosque auto-silence (geofences). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- 5.0: quiet while driving (Google Play services activity detection). -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- 5.0: last nights' sleep from the watch's app, through Health Connect. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
 
     <application
         android:name=".DndApp"
@@ -58,7 +70,71 @@
                 <action android:name="android.app.action.AUTOMATIC_ZEN_RULE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- 5.0: Health Connect (Android 13 and older) asks why the app reads sleep. -->
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
         </activity>
+
+        <!-- 5.0: Health Connect (Android 14+) asks why the app reads sleep. -->
+        <activity-alias
+            android:name=".HealthPermissionsUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- 5.0: "asleep" / "awake" from the Wear OS watch app. -->
+        <service android:name=".engine.WatchSleepService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/dnd-scheduler" />
+            </intent-filter>
+        </service>
+
+        <!-- 5.0 widgets -->
+        <receiver
+            android:name=".widget.TrackerWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_tracker_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tracker_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.HijriWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_hijri_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hijri_widget_info" />
+        </receiver>
+
+        <!-- 5.0: started / stopped driving. -->
+        <receiver android:name=".receiver.DrivingReceiver" android:exported="false" />
+        <!-- 5.0: counts what arrives while quiet, for one summary afterwards (counts only, never text). -->
+        <service
+            android:name=".engine.QuietListener"
+            android:exported="true"
+            android:label="@string/missed_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- 5.0: arrived at / left a saved mosque. -->
+        <receiver android:name=".receiver.GeofenceReceiver" android:exported="false" />
 
         <!-- 4.2: shares the mosque poster image. -->
         <provider

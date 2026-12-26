@@ -50,6 +50,8 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Watch
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -794,6 +796,9 @@ private val PrayerArc = Color(0xFF34D399)
 private fun sourceIcon(w: QuietWindow): ImageVector = when (w.source) {
     QuietSource.CALENDAR -> Icons.Rounded.Event
     QuietSource.CHARGING -> Icons.Rounded.Bolt
+    QuietSource.PLACE -> Icons.Rounded.Mosque
+    QuietSource.DRIVING -> Icons.Rounded.DirectionsCar
+    QuietSource.SLEEP_TRACK -> Icons.Rounded.Bedtime
     QuietSource.TIMER -> Icons.Rounded.Timer
     else -> scheduleIcon(w.icon)
 }
@@ -1119,13 +1124,13 @@ private fun AccessDialog(onDismiss: () -> Unit, onAllow: () -> Unit) {
 private fun WhatsNewDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val items = listOf(
-        Triple(Icons.Rounded.CheckCircle, R.string.wn42_6_title, R.string.wn42_6_text),
+        Triple(Icons.Rounded.Mosque, R.string.wn50_1_title, R.string.wn50_1_text),
+        Triple(Icons.Rounded.CalendarMonth, R.string.wn50_2_title, R.string.wn50_2_text),
+        Triple(Icons.Rounded.Watch, R.string.wn50_3_title, R.string.wn50_3_text),
+        Triple(Icons.Rounded.CheckCircle, R.string.wn50_4_title, R.string.wn50_4_text),
+        Triple(Icons.Rounded.DirectionsCar, R.string.wn50_5_title, R.string.wn50_5_text),
+        Triple(Icons.Rounded.Widgets, R.string.wn50_6_title, R.string.wn50_6_text),
         Triple(Icons.Rounded.Explore, R.string.wn42_7_title, R.string.wn42_7_text),
-        Triple(Icons.Rounded.Mosque, R.string.wn42_1_title, R.string.wn42_1_text),
-        Triple(Icons.Rounded.Bedtime, R.string.wn42_2_title, R.string.wn42_2_text),
-        Triple(Icons.Rounded.AutoAwesome, R.string.wn42_8_title, R.string.wn42_8_text),
-        Triple(Icons.Rounded.Print, R.string.wn42_9_title, R.string.wn42_9_text),
-        Triple(Icons.Rounded.TouchApp, R.string.wn42_3_title, R.string.wn42_3_text),
     )
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Column(

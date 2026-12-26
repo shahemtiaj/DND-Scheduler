@@ -124,8 +124,14 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
     val ext = AppTheme.ext
 
     Spacer(Modifier.height(8.dp))
+    val milestone = remember(version, minuteTick) { com.emtiaj.dndscheduler.engine.Milestones.pending(ctx) }
     GroupedCard(Modifier.testTag("tracker-card")) {
         Column(Modifier.padding(16.dp)) {
+            if (milestone != null) {
+                MilestoneBanner(milestone, onShare = { MosquePoster.share(ctx, MilestoneCard.render(ctx, milestone), "milestone.png") },
+                    onClose = { com.emtiaj.dndscheduler.engine.Milestones.clearPending(ctx); version++ })
+                Spacer(Modifier.height(14.dp))
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.tracker_title), style = MaterialTheme.typography.titleMedium)
@@ -156,6 +162,7 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
                         label = FocusEngine.prayerLabel(ctx, p, false), mark = marks[p.ordinal], tag = "tracker-${p.name.lowercase()}",
                     ) {
                         val m = PrayerTracker.cycle(ctx, date, p)
+                        com.emtiaj.dndscheduler.engine.Milestones.check(ctx, date)
                         if (m == Mark.PRAYED) Haptics.confirm(haptic) else Haptics.tick(haptic)
                         version++
                     }
@@ -187,9 +194,38 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
                         stringResource(R.string.tracker_made_up),
                         style = MaterialTheme.typography.labelLarge, color = Color.White,
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(MadeUp)
-                            .clickable(role = Role.Button) { if (PrayerTracker.makeUpOne(ctx)) { Haptics.confirm(haptic); version++ } }
+                            .clickable(role = Role.Button) { if (PrayerTracker.makeUpOne(ctx)) { com.emtiaj.dndscheduler.engine.Milestones.check(ctx, date); Haptics.confirm(haptic); version++ } }
                             .testTag("tracker-makeup").padding(horizontal = 12.dp, vertical = 8.dp),
                     )
+                }
+            }
+            if (stats.owed > 0) {
+                // Qaza planner: a small daily goal and how long it will take.
+                val goal = remember(version) { com.emtiaj.dndscheduler.engine.Milestones.goal(ctx) }
+                val doneToday = remember(version, minuteTick) { com.emtiaj.dndscheduler.engine.Milestones.madeUpOn(ctx, date) }
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (goal > 0) {
+                        val frac by animateFloatAsState((doneToday.toFloat() / goal).coerceIn(0f, 1f), label = "qz")
+                        Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                            Canvas(Modifier.size(38.dp)) {
+                                drawCircle(MadeUp.copy(alpha = 0.18f), style = Stroke(4.dp.toPx()))
+                                drawArc(MadeUp, -90f, 360f * frac, false, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
+                            }
+                            Text(TimeFormat.number(ctx, doneToday), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.qaza_goal), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            if (goal == 0) stringResource(R.string.qaza_goal_off)
+                            else stringResource(R.string.qaza_goal_sub, TimeFormat.number(ctx, doneToday), TimeFormat.number(ctx, goal),
+                                TimeFormat.number(ctx, com.emtiaj.dndscheduler.engine.Milestones.daysToClear(stats.owed, goal) ?: 0)),
+                            style = MaterialTheme.typography.labelSmall, color = ext.textSecondary,
+                        )
+                    }
+                    MiniStepper(goal, tag = "qaza-goal") { com.emtiaj.dndscheduler.engine.Milestones.setGoal(ctx, it); version++ }
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -201,6 +237,66 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
                 AppSwitch(ask, { ask = it; PrayerTracker.setAskAfter(ctx, it) }, tag = "tracker-ask")
             }
         }
+    }
+}
+
+@Composable
+private fun MiniStepper(value: Int, tag: String, onChange: (Int) -> Unit) {
+    val ext = AppTheme.ext
+    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(ext.separator.copy(alpha = 0.5f)), verticalAlignment = Alignment.CenterVertically) {
+        Text("−", Modifier.clickable(role = Role.Button) { onChange((value - 1).coerceAtLeast(0)) }.testTag("$tag-minus").padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.titleMedium)
+        Text(LocalContext.current.let { TimeFormat.number(it, value) }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        Text("+", Modifier.clickable(role = Role.Button) { onChange((value + 1).coerceAtMost(10)) }.testTag("$tag-plus").padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun MilestoneBanner(m: Int, onShare: () -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFFF5A524), Color(0xFFFF7A1A))))
+            .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp).testTag("milestone-banner"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.LocalFireDepartment, null, tint = Color.White, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (m == com.emtiaj.dndscheduler.engine.Milestones.QAZA_CLEAR) stringResource(R.string.ms_qaza_title)
+                else stringResource(R.string.ms_streak_title, TimeFormat.number(ctx, m)),
+                style = MaterialTheme.typography.titleSmall, color = Color.White,
+            )
+            Text(stringResource(R.string.ms_banner_sub), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
+        }
+        Text(stringResource(R.string.poster_share), style = MaterialTheme.typography.labelLarge, color = Color(0xFFB45309),
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White).clickable(role = Role.Button, onClick = onShare)
+                .testTag("milestone-share").padding(horizontal = 12.dp, vertical = 7.dp))
+        Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White,
+            modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClose).padding(8.dp).size(18.dp))
+    }
+}
+
+/** A 4:5 card for WhatsApp, Facebook or Instagram. */
+object MilestoneCard {
+    fun render(ctx: Context, m: Int): Bitmap {
+        val w = 1080; val h = 1350
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        c.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), 0xFF06261B.toInt(), 0xFF12704F.toInt(), Shader.TileMode.CLAMP) })
+        c.drawCircle(w / 2f, h * 0.38f, 420f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = android.graphics.RadialGradient(w / 2f, h * 0.38f, 420f, 0x55F5A524, 0x00F5A524, Shader.TileMode.CLAMP)
+        })
+        val bold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        fun p(color: Int, size: Float, tf: Typeface = Typeface.DEFAULT) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = tf; textAlign = Paint.Align.CENTER }
+        val qaza = m == com.emtiaj.dndscheduler.engine.Milestones.QAZA_CLEAR
+        c.drawText(if (qaza) "✓" else TimeFormat.number(ctx, m), w / 2f, h * 0.45f, p(0xFFFFD166.toInt(), if (qaza) 300f else 330f, bold))
+        c.drawText(ctx.getString(if (qaza) R.string.ms_card_qaza else R.string.ms_card_days), w / 2f, h * 0.56f, p(0xFFFFFFFF.toInt(), 64f, bold))
+        c.drawText(ctx.getString(R.string.ms_card_sub), w / 2f, h * 0.62f, p(0xCCFFFFFF.toInt(), 40f))
+        c.drawText(ctx.getString(R.string.ms_card_dua), w / 2f, h * 0.74f, p(0xFFE9C46A.toInt(), 46f, bold))
+        c.drawText(ctx.getString(R.string.app_name) + "  ·  Google Play", w / 2f, h - 80f, p(0x99FFFFFF.toInt(), 32f))
+        return bmp
     }
 }
 
@@ -293,6 +389,28 @@ private fun ToolTile(
         Spacer(Modifier.height(14.dp))
         Text(title, style = MaterialTheme.typography.titleSmall, color = Color.White)
         Text(sub, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 2)
+    }
+}
+
+/** 5.0: entry to mosque auto-silence, with its state at a glance. */
+@Composable
+fun MosqueAutoCard(onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    val s = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.settings(ctx) }
+    val list = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.mosques(ctx) }
+    val at = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.presence(ctx) }
+    Spacer(Modifier.height(8.dp))
+    GroupedCard {
+        com.emtiaj.dndscheduler.ui.components.ListRow(
+            stringResource(R.string.mosque_auto_title), modifier = Modifier.testTag("places-card"),
+            subtitle = when {
+                at != null && s.enabled -> stringResource(R.string.mosque_here_now_at, list.firstOrNull { it.id == at.mosqueId }?.name ?: "")
+                s.enabled && list.isNotEmpty() -> stringResource(R.string.mosque_auto_count, TimeFormat.number(ctx, list.size))
+                else -> stringResource(R.string.mosque_auto_card_sub)
+            },
+            leading = { com.emtiaj.dndscheduler.ui.components.IconTile(Icons.Rounded.Explore, Emerald) },
+            chevron = true, onClick = onOpen,
+        )
     }
 }
 
@@ -516,9 +634,9 @@ object MosquePoster {
         if (cur.isNotEmpty()) c.drawText(cur, x, y, p)
     }
 
-    fun share(ctx: Context, bmp: Bitmap) {
+    fun share(ctx: Context, bmp: Bitmap, name: String = "mosque_times.png") {
         val dir = File(ctx.cacheDir, "posters").apply { mkdirs() }
-        val f = File(dir, "mosque_times.png")
+        val f = File(dir, name)
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
         val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
