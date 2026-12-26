@@ -73,4 +73,5 @@
     <string name="sleep_live_sub_watch">ঘুমিয়ে পড়লে ঘড়ি জানিয়ে দেয়, আর ঘুম ভাঙলে ফোন আবার রিং হয়</string>
     <string name="sleep_live_sub_smart">ঘুমিয়ে পড়লে ফোন টের পায়, আর আপনার সাধারণ ঘুমের সময় জানে ঘড়ি থেকে</string>
     <string name="watch_choose_title">আপনার ঘড়ি বেছে নিন</string>
+    <string name="watch_step_share_xiaomi">Mi Fitness-এ: Profile › Third-party data › Health Connect › Connect, তারপর Sleep-এ অনুমতি দিন। লিস্টে না থাকলে আগে Profile › Settings › Sync with the cloud চালু করুন।</string>
 </resources>

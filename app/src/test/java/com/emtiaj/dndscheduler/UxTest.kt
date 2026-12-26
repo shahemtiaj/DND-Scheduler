@@ -171,7 +171,7 @@ class UxTest {
         assertEquals(com.emtiaj.dndscheduler.engine.WatchSleep.Watch.XIAOMI, com.emtiaj.dndscheduler.engine.WatchSleep.watch(ctx))
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-steps"))
         assertTrue(exists("step-open-app") && exists("step-allow") && exists("step-check"))
-        assertTrue(compose.onAllNodes(hasText(ctx.getString(R.string.watch_step_share, "Mi Fitness"))).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodes(hasText(ctx.getString(R.string.watch_step_share_xiaomi))).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test fun picking_wear_os_offers_the_watch_app() {

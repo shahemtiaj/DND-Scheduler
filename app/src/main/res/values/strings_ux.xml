@@ -80,4 +80,5 @@
     <string name="app_garmin" translatable="false">Garmin Connect</string>
     <string name="app_huawei_health" translatable="false">Huawei Health</string>
     <string name="watch_choose_title">Choose your watch</string>
+    <string name="watch_step_share_xiaomi">In Mi Fitness: Profile › Third-party data › Health Connect › Connect, and allow Sleep. Not listed? Turn on Profile › Settings › Sync with the cloud first.</string>
 </resources>

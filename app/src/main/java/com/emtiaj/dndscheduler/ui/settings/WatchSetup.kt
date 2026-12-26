@@ -162,7 +162,12 @@ fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onAllowHc: ()
                 }
             }
             if (appName != null) {
-                Step(n++, stringResource(R.string.watch_step_share, appName), stringResource(R.string.watch_open), "step-open-app") { openWatchApp(ctx, w) }
+                // Where the switch really is in each app, in the app's own words.
+                val share = when (w) {
+                    Watch.XIAOMI -> stringResource(R.string.watch_step_share_xiaomi)
+                    else -> stringResource(R.string.watch_step_share, appName)
+                }
+                Step(n++, share, stringResource(R.string.watch_open), "step-open-app") { openWatchApp(ctx, w) }
             }
             Step(n++, stringResource(R.string.watch_step_allow), if (hcGranted) null else stringResource(R.string.watch_allow), "step-allow", done = hcGranted, onClick = onAllowHc)
             Step(n, stringResource(R.string.watch_step_check), stringResource(R.string.watch_check), "step-check", enabled = hcGranted) {
