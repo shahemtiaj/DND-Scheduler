@@ -13,7 +13,7 @@
   ·
   <a href="https://play.google.com/store/apps/details?id=com.emtiaj.dndscheduler"><b>Google Play</b></a>
   <br>
-  Android 8.0+ · Wear OS watch app · English &amp; বাংলা · No ads, no account
+  Android 8.0+ · English &amp; বাংলা · No ads, no account
 </p>
 
 <p align="center">
@@ -34,8 +34,7 @@
 
 Every version is on the [Releases page](https://github.com/shahemtiaj/DND-Scheduler/releases), signed with the developer's own key. Google Play is usually a version or two behind.
 
-1. Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install unknown apps" if Android asks.
-2. For a Wear OS watch (5.0 and later), install `DND-Scheduler-Watch-<version>.apk` on the watch.
+Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install unknown apps" if Android asks.
 
 > **Coming from Google Play?** Uninstall the Play version first. Play signs its copy with Google's key, so Android won't install a GitHub APK over it. Back up your schedules in the app's settings first, then restore them. GitHub versions update each other normally.
 
@@ -47,12 +46,12 @@ Every version is on the [Releases page](https://github.com/shahemtiaj/DND-Schedu
 - **Auto-silence at mosques**: goes quiet when you come within about 120 m of a saved mosque and comes back on when you leave. 12,000+ Bangladesh mosques built in, online search anywhere, share a place from Google Maps, or tap "I'm at the mosque now".
 - **Islamic calendar**: Hijri months with Gregorian dates, Shab-e-Barat, Laylatul Qadr, Ashura, Arafah and more, with optional quiet on special nights and fasting reminders.
 - **Prayer tracker** with streaks, a qaza planner and milestones. **Qibla compass**. A printable **mosque poster** with a QR code.
-- Ramadan mode with Sehri and Iftar countdowns.
+- Ramadan mode with Sehri and Iftar countdowns and a Sehri alarm.
 
 **Focus and sleep**
 - Repeating schedules, each with its own level: Priority only, Alarms only or Total silence.
 - Quick Focus (30 min, 1 h, 2 h or until you stop it) and a Focus timer.
-- **Sleep from your watch**: reads your sleep from Health Connect (Mi Fitness, Zepp, Samsung Health, Fitbit and others) and keeps your Sleep schedule matched to when you really sleep.
+- **Quiet when you fall asleep**, using the phone's own sleep detection, no watch needed. And a Sleep schedule that follows your watch: it reads your nights from Health Connect (Mi Fitness, Zepp, Samsung Health, Fitbit and others).
 - Quiet while driving, while charging at night, during calendar meetings, and on vacation.
 - A summary of what came in while you were quiet. Choose who can still reach you.
 
@@ -76,7 +75,7 @@ Every version is on the [Releases page](https://github.com/shahemtiaj/DND-Schedu
 
 | Version | Highlights |
 |---|---|
-| [5.0.0 "Sukoon"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.0) | Auto-silence at mosques, Islamic calendar, sleep from your watch, driving mode, Wear OS app, Settings search, simpler Salah tab |
+| [5.0.0 "Sukoon"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.0) | Auto-silence at mosques, Islamic calendar, quiet when you fall asleep, Sehri alarm, driving mode, Settings search, simpler Salah tab |
 | [4.2.0 "Ramadan-ready"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.2.0) | Prayer tracker, Qibla, "I'm at the mosque", Tahajjud and Eid, mosque poster, travel prompt |
 | [4.1.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.1.0) | Xiaomi crash fix, working widget buttons, new widgets, everyday Bangla |
 | [4.0.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.0.0) | On-time prayer silence on every phone, Reliability screen, seasonal timetables |
@@ -95,19 +94,18 @@ The app is in English and Bangla. To add your language, see [TRANSLATING.md](TRA
 No ads, no tracking, no account. Your schedules, places and prayer history stay on your phone. The only time the app goes online is when you search for mosques online (OpenStreetMap). Details in the in-app privacy policy.
 
 Always needed: Do Not Disturb access, alarms and reminders, notifications.
-Only if you turn the feature on: location (prayer city, mosques; "all the time" for auto-silence at mosques), physical activity (driving), notification access (missed summary), Health Connect sleep (watch), calendar (meetings).
+Only if you turn the feature on: location (prayer city, mosques; "all the time" for auto-silence at mosques), physical activity (driving, quiet when you fall asleep), notification access (missed summary), Health Connect sleep (watch), calendar (meetings).
 
 ## Build
 
-Kotlin · Jetpack Compose · Material 3 · Room · Glance widgets · WorkManager · AlarmManager · Play services location · Health Connect · Wear OS Health Services
+Kotlin · Jetpack Compose · Material 3 · Room · Glance widgets · WorkManager · AlarmManager · Play services location and sleep · Health Connect
 
 ```
 app/src/main/java/com/emtiaj/dndscheduler/
-  engine/    FocusPlanner (pure logic), FocusEngine (applies DND), prayer times, mosques, calendar, watch sleep
+  engine/    FocusPlanner (pure logic), FocusEngine (applies DND), prayer times, mosques, calendar, sleep
   data/      Room database, settings, backup
   ui/        Compose screens: today, salah, insights, settings, reliability, onboarding, components, theme
   widget/    Glance widgets    tile/  Quick Settings tile    notify/  notifications
-wear/        Wear OS app (sleep detection with Health Services)
 ```
 
 1. Open the project in Android Studio and let Gradle sync.
