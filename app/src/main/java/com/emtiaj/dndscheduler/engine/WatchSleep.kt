@@ -69,12 +69,34 @@ object WatchSleep {
     /** Last night as the watch shared it, with the app that saved it. */
     data class Night(val start: Instant, val end: Instant, val fromApp: String)
 
-    suspend fun lastNight(c: Context, now: Instant = Instant.now()): Night? = runCatching {
-        HealthConnectClient.getOrCreate(c).readRecords(
-            ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minusSeconds(36 * 3600L), now))
-        ).records.filter { java.time.Duration.between(it.startTime, it.endTime).toMinutes() >= 120 }
-            .maxByOrNull { it.endTime }?.let { Night(it.startTime, it.endTime, it.metadata.dataOrigin.packageName) }
-    }.getOrNull()
+    suspend fun lastNight(c: Context, now: Instant = Instant.now()): Night? =
+        diagnose(c, now).nights.filter { it.end.isAfter(now.minusSeconds(36 * 3600L)) && java.time.Duration.between(it.start, it.end).toMinutes() >= 120 }
+            .maxByOrNull { it.end }
+
+    /** What Health Connect really holds: every sleep record of the last 30 days and the apps that wrote it. */
+    data class Report(val records: Int, val apps: List<String>, val nights: List<Night>, val error: String? = null)
+
+    suspend fun diagnose(c: Context, now: Instant = Instant.now()): Report = runCatching {
+        val recs = HealthConnectClient.getOrCreate(c).readRecords(
+            ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minusSeconds(30 * 86_400L), now), pageSize = 1000)
+        ).records
+        val pieces = recs.map { Night(it.startTime, it.endTime, it.metadata.dataOrigin.packageName) }
+        Report(recs.size, pieces.map { it.fromApp }.distinct(), merge(pieces))
+    }.getOrElse { Report(0, emptyList(), emptyList(), it.javaClass.simpleName) }
+
+    /**
+     * Some apps save one night as several short pieces (each stretch of sleep, or each sync).
+     * Pieces from the same app less than 45 minutes apart become one night. Pure, unit tested.
+     */
+    fun merge(pieces: List<Night>): List<Night> = pieces.groupBy { it.fromApp }.values.flatMap { mine ->
+        val out = mutableListOf<Night>()
+        for (p in mine.sortedBy { it.start }) {
+            val last = out.lastOrNull()
+            if (last != null && !p.start.isAfter(last.end.plusSeconds(45 * 60))) out[out.size - 1] = last.copy(end = maxOf(last.end, p.end))
+            else out += p
+        }
+        out
+    }.sortedBy { it.start }
 
     fun available(c: Context) = HealthConnectClient.getSdkStatus(c) == HealthConnectClient.SDK_AVAILABLE
 
@@ -86,11 +108,8 @@ object WatchSleep {
     fun setAutoMatch(c: Context, v: Boolean) = sp(c).edit { putBoolean("sleep_match", v) }
 
     /** Last two weeks of nights from Health Connect, as (fell asleep, woke up). */
-    suspend fun nights(c: Context, now: Instant = Instant.now()): List<Pair<Instant, Instant>> = runCatching {
-        HealthConnectClient.getOrCreate(c).readRecords(
-            ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minusSeconds(15 * 86_400L), now))
-        ).records.map { it.startTime to it.endTime }
-    }.getOrDefault(emptyList())
+    suspend fun nights(c: Context, now: Instant = Instant.now()): List<Pair<Instant, Instant>> =
+        diagnose(c, now).nights.filter { it.end.isAfter(now.minusSeconds(15 * 86_400L)) }.map { it.start to it.end }
 
     /**
      * The usual bedtime and wake-up, from nights of 3 hours or more, rounded to 15 minutes.

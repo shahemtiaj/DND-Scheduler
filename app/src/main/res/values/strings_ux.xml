@@ -81,4 +81,8 @@
     <string name="app_huawei_health" translatable="false">Huawei Health</string>
     <string name="watch_choose_title">Choose your watch</string>
     <string name="watch_step_share_xiaomi">In Mi Fitness: Profile › Third-party data › Health Connect › Connect, and allow Sleep. Not listed? Turn on Profile › Settings › Sync with the cloud first.</string>
+    <string name="watch_check_empty">Health Connect has no sleep yet, from any app. %1$s sends a night when the watch syncs after you’ve connected it, so nights from before won’t come. Wear the watch tonight, open %1$s in the morning to sync, then check again.</string>
+    <string name="watch_check_old">Health Connect has %1$s sleep records (from %2$s), but none from last night. The newest starts on %3$s. Open %4$s and sync the watch, then check again.</string>
+    <string name="watch_check_error">Couldn’t read Health Connect (%1$s). Open Health Connect and check that DND Scheduler is allowed to read Sleep.</string>
+    <string name="watch_open_hc">See what’s in Health Connect</string>
 </resources>
