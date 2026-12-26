@@ -88,6 +88,9 @@ class AuditShots {
     @Test fun a08_automations() = shoot("a08_automations", route = null, tab = 3) {
         compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle()
     }
+    @Test fun a18_more() = shoot("a18_more", route = Routes.MORE)
+    @Test fun a19_about() = shoot("a19_about", route = Routes.ABOUT)
+    @Test fun a20_insights_new() = shoot("a20_insights_new", setUp = false, tab = 2)
     @Test fun a16_search() = shoot("a16_search", tab = 3) { compose.onNodeWithTag("search-field").performTextInput("sleep") }
     @Test fun a17_reliability_gaps() = shoot("a17_reliability_gaps", route = Routes.RELIABILITY) { }
     @Test fun a09_reliability() = shoot("a09_reliability", route = Routes.RELIABILITY)

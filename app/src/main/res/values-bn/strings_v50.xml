@@ -132,7 +132,7 @@
     <!-- 5.0: sleep from the watch -->
     <string name="sleep_watch_label">ঘুমিয়ে আছেন</string>
     <string name="sleep_default_name">ঘুম</string>
-    <string name="sleep_watch_section">ঘড়ি থেকে ঘুমের হিসাব</string>
+    <string name="sleep_watch_section">ঘুম ট্র্যাকিং</string>
     <string name="sleep_hc_missing">Health Connect ইনস্টল করুন</string>
     <string name="sleep_hc_missing_sub">আপনার ঘড়ির অ্যাপ (Mi Fitness, Zepp, Samsung Health…) এটা দিয়েই ঘুমের তথ্য দেয়</string>
     <string name="sleep_connect">ঘড়ির ঘুমের তথ্য যুক্ত করুন</string>
@@ -157,7 +157,7 @@
     <string name="wn50_1_text">আপনার মসজিদ সেভ করুন (বাংলাদেশের ১২,০০০+ মসজিদ অ্যাপেই আছে, বা Google Maps থেকে শেয়ার করুন)। ঢুকলেই ফোন সাইলেন্ট, বের হলে আবার চালু।</string>
     <string name="wn50_2_title">ইসলামিক ক্যালেন্ডার</string>
     <string name="wn50_2_text">হিজরি মাস, শবে কদরের রাত, শবে বরাত, আশুরা আরও অনেক কিছু। ইবাদতের রাতে সাইলেন্ট, রোজার রিমাইন্ডার আর শুক্রবারের সূরা কাহফ।</string>
-    <string name="wn50_3_title">ঘড়ি থেকে ঘুমের হিসাব</string>
+    <string name="wn50_3_title">ঘুমালেই সাইলেন্ট</string>
     <string name="wn50_3_text">Mi Fitness, Zepp বা Samsung Health থেকে আপনার আসল ঘুমের সময় অনুযায়ী ঘুমের শিডিউল চলবে। চাইলে ঘুমিয়ে পড়লেই ফোন সাইলেন্ট, ঘড়ি ছাড়াই।</string>
     <string name="wn50_4_title">কাজার পরিকল্পনা আর মাইলফলক</string>
     <string name="wn50_4_text">রোজকার ছোট কাজার লক্ষ্য, প্রোগ্রেস রিংসহ। টানা ৭, ৪০ বা ১০০ দিন পাঁচ ওয়াক্ত হলে শেয়ার করার কার্ড।</string>

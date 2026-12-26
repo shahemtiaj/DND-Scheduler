@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
@@ -785,7 +786,56 @@ fun RamadanCard(cfg: PrayerConfig, today: com.emtiaj.dndscheduler.engine.DayPray
                 TimeTile(Icons.Rounded.LightMode, stringResource(R.string.iftar), TimeFormat.time(ctx, today.iftar), Modifier.weight(1f))
             }
         }
+        RowDivider(16.dp)
+        var alarm by remember { mutableStateOf(false) }
+        ListRow(
+            title = stringResource(R.string.sehri_alarm), subtitle = stringResource(R.string.sehri_alarm_sub),
+            leading = { IconTile(Icons.Rounded.Alarm, Emerald) }, chevron = true,
+            modifier = Modifier.testTag("sehri-alarm"), onClick = { alarm = true },
+        )
+        if (alarm) SehriAlarmDialog(cfg, date) { alarm = false }
     }
+}
+
+/** Pick how long before Sehri ends; the Clock app opens with the alarm filled in. */
+@Composable
+private fun SehriAlarmDialog(cfg: PrayerConfig, date: java.time.LocalDate, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    var before by remember { mutableStateOf(45) }
+    val at = remember(before, cfg, date) { com.emtiaj.dndscheduler.engine.SehriAlarm.time(cfg, date, before) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.sehri_alarm)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.sehri_alarm_how), style = MaterialTheme.typography.bodyMedium, color = AppTheme.ext.textSecondary)
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.emtiaj.dndscheduler.engine.SehriAlarm.CHOICES.forEach { m ->
+                        val on = m == before
+                        Text(
+                            TimeFormat.duration(ctx, m),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (on) Color.White else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Emerald else AppTheme.ext.groupedBackground)
+                                .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { before = m }
+                                .testTag("sehri-$m").padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(stringResource(R.string.sehri_alarm_at, TimeFormat.time(ctx, at)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("sehri-at"))
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                if (!com.emtiaj.dndscheduler.engine.SehriAlarm.open(ctx, at, ctx.getString(R.string.sehri_alarm_label)))
+                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.sehri_alarm_no_clock), android.widget.Toast.LENGTH_LONG).show()
+                onDismiss()
+            }, modifier = Modifier.testTag("sehri-set")) { Text(stringResource(R.string.sehri_alarm_set)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

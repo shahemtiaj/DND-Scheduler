@@ -20,4 +20,16 @@
     <string name="ux_gap_listener">Allow notification access, so it can count what came in</string>
     <string name="ux_gap_health">Allow Health Connect to read your sleep</string>
     <string name="ux_gap_footer">Tap one to open its screen and allow it.</string>
+    <string name="ux_more_nights">and %1$s more</string>
+    <string name="ux_insights_empty_title">Your quiet time will show up here</string>
+    <string name="ux_insights_empty_text">After your first schedule, prayer or Quick Focus, you’ll see how much calm time you get each day and your streak.</string>
+    <string name="wn50_7_title">Find anything</string>
+    <string name="wn50_7_text">Search at the top of Settings, in English or Bangla. Today’s prayer times now come first on the Salah tab.</string>
+    <string name="sehri_alarm">Sehri alarm</string>
+    <string name="sehri_alarm_sub">Wake up in time, every day of Ramadan</string>
+    <string name="sehri_alarm_how">How long before Sehri ends? The time covers every remaining day, as Sehri ends a little earlier each day.</string>
+    <string name="sehri_alarm_at">Alarm at %1$s every day</string>
+    <string name="sehri_alarm_set">Set in Clock</string>
+    <string name="sehri_alarm_label">Sehri</string>
+    <string name="sehri_alarm_no_clock">No clock app found to set the alarm</string>
 </resources>

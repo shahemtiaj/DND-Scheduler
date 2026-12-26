@@ -19,4 +19,16 @@
     <string name="ux_gap_listener">কী কী এসেছে গুনতে নোটিফিকেশন অ্যাক্সেস দিন</string>
     <string name="ux_gap_health">ঘুমের তথ্য পড়তে Health Connect পারমিশন দিন</string>
     <string name="ux_gap_footer">যেটা ঠিক করবেন, সেটায় ট্যাপ করুন।</string>
+    <string name="ux_more_nights">আরও %1$sটি</string>
+    <string name="ux_insights_empty_title">আপনার সাইলেন্ট সময় এখানে দেখা যাবে</string>
+    <string name="ux_insights_empty_text">প্রথম শিডিউল, নামাজ বা কুইক ফোকাসের পর এখানে দেখবেন প্রতিদিন কতটা সময় শান্ত ছিলেন, আর আপনার স্ট্রিক।</string>
+    <string name="wn50_7_title">যেকোনো কিছু খুঁজুন</string>
+    <string name="wn50_7_text">সেটিংসের ওপরে বাংলা বা ইংরেজিতে খুঁজুন। নামাজ ট্যাবে এখন আজকের নামাজের সময় সবার আগে।</string>
+    <string name="sehri_alarm">সেহরির অ্যালার্ম</string>
+    <string name="sehri_alarm_sub">রমজানের প্রতিদিন সময়মতো ঘুম ভাঙবে</string>
+    <string name="sehri_alarm_how">সেহরি শেষ হওয়ার কতক্ষণ আগে? প্রতিদিন সেহরি একটু আগে শেষ হয়, তাই বাকি সব দিনের হিসাব করেই সময় ঠিক করা হয়।</string>
+    <string name="sehri_alarm_at">প্রতিদিন %1$s-এ অ্যালার্ম</string>
+    <string name="sehri_alarm_set">ঘড়ি অ্যাপে সেট করুন</string>
+    <string name="sehri_alarm_label">সেহরি</string>
+    <string name="sehri_alarm_no_clock">অ্যালার্ম সেট করার মতো ঘড়ি অ্যাপ পাওয়া যায়নি</string>
 </resources>

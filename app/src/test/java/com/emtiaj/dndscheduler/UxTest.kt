@@ -140,4 +140,24 @@ class UxTest {
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("feature-gaps"))
         assertTrue(compose.onAllNodes(hasText(ctx.getString(R.string.missed_title)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
+
+    @Test fun sehri_alarm_is_early_enough_for_every_remaining_day() {
+        val cfg = PrayerConfig(enabled = true)
+        val start = java.time.LocalDate.of(2027, 2, 10)
+        assertEquals(9, cfg.hijri(start).month)
+        val at = com.emtiaj.dndscheduler.engine.SehriAlarm.time(cfg, start, 45)
+        var d = start.plusDays(1)
+        while (cfg.hijri(d).month == 9) {
+            val end = com.emtiaj.dndscheduler.engine.PrayerSilence.times(cfg, d).sehriEnd
+            assertTrue("alarm $at must be 45+ min before $end on $d", !at.isAfter(end.minusMinutes(45)))
+            d = d.plusDays(1)
+        }
+        val tomorrow = com.emtiaj.dndscheduler.engine.PrayerSilence.times(cfg, start.plusDays(1)).sehriEnd
+        assertTrue("not absurdly early", java.time.Duration.between(at, tomorrow).toMinutes() < 45 + 40)
+    }
+
+    @Test fun insights_greets_a_new_user() {
+        launch(); tab(2)
+        waitFor("empty card") { exists("insights-empty") }
+    }
 }

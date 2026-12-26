@@ -132,9 +132,9 @@ fun ListRow(
     ) {
         if (leading != null) { leading(); Spacer(Modifier.width(14.dp)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
         }
         if (trailing != null) {

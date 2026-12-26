@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emtiaj.dndscheduler.R
@@ -99,6 +100,19 @@ fun InsightsScreen(vm: MainViewModel, padding: PaddingValues) {
     } }
 
     LargeTitleList(title = stringResource(R.string.insights_title), subtitle = stringResource(R.string.last_7_days), contentPadding = padding) {
+        if (usage.isEmpty()) item(key = "empty") {
+            // A friendly start instead of a page of zeros.
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                    .background(AppTheme.ext.card).padding(20.dp).testTag("insights-empty"),
+            ) {
+                com.emtiaj.dndscheduler.ui.components.IconTile(Icons.Rounded.Bedtime, MaterialTheme.colorScheme.primary, size = 40.dp, corner = 12.dp)
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.ux_insights_empty_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.ux_insights_empty_text), style = MaterialTheme.typography.bodyMedium, color = AppTheme.ext.textSecondary)
+            }
+        }
         item {
             // The numbers count up and the tiles lift in one after another.
             val g = com.emtiaj.dndscheduler.ui.components.rememberGrow(900)

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Event
@@ -1143,10 +1144,11 @@ private fun WhatsNewDialog(onDismiss: () -> Unit) {
     val items = listOf(
         Triple(Icons.Rounded.Mosque, R.string.wn50_1_title, R.string.wn50_1_text),
         Triple(Icons.Rounded.CalendarMonth, R.string.wn50_2_title, R.string.wn50_2_text),
-        Triple(Icons.Rounded.Watch, R.string.wn50_3_title, R.string.wn50_3_text),
+        Triple(Icons.Rounded.Bedtime, R.string.wn50_3_title, R.string.wn50_3_text),
         Triple(Icons.Rounded.CheckCircle, R.string.wn50_4_title, R.string.wn50_4_text),
         Triple(Icons.Rounded.DirectionsCar, R.string.wn50_5_title, R.string.wn50_5_text),
         Triple(Icons.Rounded.Widgets, R.string.wn50_6_title, R.string.wn50_6_text),
+        Triple(Icons.Rounded.Search, R.string.wn50_7_title, R.string.wn50_7_text),
         Triple(Icons.Rounded.Explore, R.string.wn42_7_title, R.string.wn42_7_text),
     )
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {

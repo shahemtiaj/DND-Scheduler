@@ -95,7 +95,16 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
     var offset by remember { mutableIntStateOf(0) }
     var version by remember { mutableIntStateOf(0) }
     val cal = remember(version) { IslamicCalendar.settings(ctx) }
-    val upcoming = remember(cfg.hijriOffset) { IslamicCalendar.upcoming(cfg, today, 10) }
+    // The odd nights of the last ten come as one row ("5 nights"), so the list stays readable.
+    val upcoming = remember(cfg.hijriOffset) {
+        val all = IslamicCalendar.upcoming(cfg, today, 16)
+        val out = mutableListOf<Pair<IslamicCalendar.Event, Int>>()
+        for (e in all) {
+            val last = out.lastOrNull()
+            if (last != null && last.first.kind == e.kind) out[out.size - 1] = last.first to last.second + 1 else out += e to 1
+        }
+        out.take(8)
+    }
 
     fun set(s: IslamicCalendar.Settings) { IslamicCalendar.setSettings(ctx, s); version++; scope.launch { FocusEngine.reconcile(ctx, "calendar") } }
 
@@ -137,7 +146,7 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
         item {
             SectionHeader(stringResource(R.string.cal_upcoming))
             GroupedCard(Modifier.testTag("cal-upcoming")) {
-                upcoming.forEachIndexed { i, ev ->
+                upcoming.forEachIndexed { i, (ev, count) ->
                     if (i > 0) RowDivider()
                     // A special night is the evening before its day: show that evening.
                     val shown = if (ev.night) ev.date.minusDays(1) else ev.date
@@ -152,7 +161,8 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
                     ListRow(
                         FocusEngine.eventName(ctx, ev.kind),
                         subtitle = TimeFormat.hijri(ctx, cfg.hijri(ev.date)) + " · " + shown.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())) +
-                            (if (ev.night) ", " + stringResource(R.string.cal_night_word) else ""),
+                            (if (ev.night) ", " + stringResource(R.string.cal_night_word) else "") +
+                            (if (count > 1) " · " + stringResource(R.string.ux_more_nights, TimeFormat.number(ctx, count - 1)) else ""),
                         leading = { IconTile(if (ev.night) Icons.Rounded.NightsStay else if (ev.fasting) Icons.Rounded.Restaurant else Icons.Rounded.Mosque, if (ev.night) Color(0xFF6366F1) else Emerald) },
                         trailing = { Text(whenText, style = MaterialTheme.typography.labelLarge, color = if (days <= 1) Emerald else AppTheme.ext.textSecondary) },
                     )
@@ -221,7 +231,7 @@ private fun MonthGrid(cfg: PrayerConfig, start: LocalDate, today: LocalDate) {
             Row(Modifier.fillMaxWidth()) {
                 for (c in 0 until 7) {
                     val idx = r * 7 + c - lead
-                    Box(Modifier.weight(1f).aspectRatio(0.95f).padding(2.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).aspectRatio(0.9f).padding(2.dp), contentAlignment = Alignment.Center) {
                         if (idx in 0 until len) {
                             val d = start.plusDays(idx.toLong())
                             val evs = IslamicCalendar.on(cfg, d)
@@ -241,11 +251,11 @@ private fun MonthGrid(cfg: PrayerConfig, start: LocalDate, today: LocalDate) {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Text(
-                                    TimeFormat.number(ctx, idx + 1), fontSize = 16.sp, fontWeight = if (isToday || major != null) FontWeight.Bold else FontWeight.Medium,
+                                    TimeFormat.number(ctx, idx + 1), fontSize = 16.sp, lineHeight = 18.sp, fontWeight = if (isToday || major != null) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isToday) Color(0xFF06261B) else if (major != null) Gold else Color.White,
                                 )
                                 Text(
-                                    TimeFormat.number(ctx, d.dayOfMonth), fontSize = 10.sp,
+                                    TimeFormat.number(ctx, d.dayOfMonth), fontSize = 10.sp, lineHeight = 12.sp,
                                     color = if (isToday) Color(0xFF0F5A3F) else Color.White.copy(alpha = 0.55f),
                                 )
                             }
