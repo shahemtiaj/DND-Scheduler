@@ -32,7 +32,7 @@ object SettingsSearch {
         Entry(R.string.quiet_modes_title, R.string.settings_group_quiet, Target.CALLS, "calls contacts starred repeat callers messages alarms media priority কল কন্টাক্ট মেসেজ এলার্ম প্রায়োরিটি"),
         Entry(R.string.driving_title, R.string.automations, Target.AUTOMATIONS, "driving car bike vehicle drive গাড়ি ড্রাইভিং বাইক"),
         Entry(R.string.missed_title, R.string.automations, Target.AUTOMATIONS, "missed summary notifications calls messages মিস সামারি নোটিফিকেশন"),
-        Entry(R.string.sleep_watch_section, R.string.automations, Target.AUTOMATIONS, "watch health connect sleep tracking fall asleep detect smartwatch band mi fitness zepp samsung ঘড়ি ঘুম ওয়াচ ঘুমিয়ে"),
+        Entry(R.string.sleep_watch_section, R.string.automations, Target.AUTOMATIONS, "watch health connect sleep tracking fall asleep detect smartwatch band xiaomi redmi mi band amazfit galaxy pixel wear os garmin huawei honor fitbit রেডমি শাওমি mi fitness zepp samsung ঘড়ি ঘুম ওয়াচ ঘুমিয়ে"),
         Entry(R.string.charging_sleep, R.string.automations, Target.AUTOMATIONS, "charging charger night sleep চার্জ চার্জিং ঘুম"),
         Entry(R.string.meetings_title, R.string.automations, Target.AUTOMATIONS, "meeting calendar event office মিটিং ক্যালেন্ডার অফিস"),
         Entry(R.string.focus_timer, R.string.automations, Target.AUTOMATIONS, "focus timer pomodoro study ফোকাস টাইমার পড়া"),

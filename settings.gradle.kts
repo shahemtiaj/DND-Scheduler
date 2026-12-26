@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "DND Scheduler"
 include(":app")
 
+include(":wear")

@@ -117,6 +117,14 @@
         <!-- 5.0: started / stopped driving. -->
         <receiver android:name=".receiver.DrivingReceiver" android:exported="false" />
         <receiver android:name=".receiver.SleepReceiver" android:exported="false" />
+
+        <!-- 5.0: "asleep" / "awake" from the Wear OS watch app. -->
+        <service android:name=".engine.WatchSleepService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/dnd-scheduler" />
+            </intent-filter>
+        </service>
         <!-- 5.0: counts what arrives while quiet, for one summary afterwards (counts only, never text). -->
         <service
             android:name=".engine.QuietListener"

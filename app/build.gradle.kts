@@ -114,6 +114,7 @@ dependencies {
     implementation(libs.play.review.ktx)
     implementation(libs.zxing.core)
     implementation(libs.play.services.location)
+    implementation(libs.play.services.wearable)
     implementation(libs.health.connect)
 
     testImplementation(libs.junit)

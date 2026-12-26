@@ -32,7 +32,7 @@ PRAYER TRACKER
 FOCUS AND SLEEP
 • Repeating schedules for sleep, work and study, each with its own level: Priority only, Alarms only or Total silence
 • Quick Focus for 30 minutes, an hour, or until you stop it, and a Focus timer
-• Quiet when you fall asleep, using the phone's own sleep detection, and a Sleep schedule that follows your watch (Mi Fitness, Zepp, Samsung Health and others, through Health Connect)
+• Quiet when you fall asleep, smart for your watch: pick your watch and the app does the best it can. Wear OS watches report the moment you fall asleep through the DND Scheduler watch app; Xiaomi/Redmi, Amazfit, Samsung, Fitbit and Garmin teach it your usual hours through Health Connect; with no watch, the phone notices by itself
 • Quiet while driving, while charging at night, during calendar meetings and on vacation
 • A calm summary of calls and messages that came in while you were quiet
 
@@ -81,7 +81,7 @@ Your schedules, places and prayer history stay on your phone. Location, physical
 ফোকাস আর ঘুম
 • ঘুম, কাজ আর পড়ার জন্য রোজকার শিডিউল, প্রতিটার আলাদা লেভেল: জরুরি, শুধু অ্যালার্ম বা পুরো সাইলেন্ট
 • কুইক ফোকাস: ৩০ মিনিট, ১ ঘণ্টা বা যতক্ষণ চান, সাথে ফোকাস টাইমার
-• ঘুমিয়ে পড়লেই সাইলেন্ট (ফোন নিজেই টের পায়), আর ঘড়ি অনুযায়ী ঘুমের শিডিউল (Mi Fitness, Zepp, Samsung Health, Health Connect দিয়ে)
+• ঘুমিয়ে পড়লেই সাইলেন্ট, আপনার ঘড়ি অনুযায়ী: Wear OS ঘড়ি ঘুমিয়ে পড়ার সাথে সাথেই জানায়; Xiaomi/Redmi, Amazfit, Samsung, Fitbit, Garmin Health Connect দিয়ে আপনার ঘুমের সময় শেখায়; ঘড়ি না থাকলে ফোন নিজেই টের পায়
 • গাড়ি চালানোর সময়, রাতে চার্জে দিলে, মিটিংয়ে আর ছুটিতে সাইলেন্ট
 • সাইলেন্টের সময় কী কী কল আর মেসেজ এসেছে, তার ছোট্ট সারাংশ
 

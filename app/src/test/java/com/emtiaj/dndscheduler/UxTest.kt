@@ -160,4 +160,28 @@ class UxTest {
         launch(); tab(2)
         waitFor("empty card") { exists("insights-empty") }
     }
+
+    @Test fun picking_a_xiaomi_watch_shows_its_setup_steps() {
+        launch(); tab(3)
+        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-pick"))
+        compose.onNodeWithTag("watch-pick").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor("picker") { exists("watch-picker") }
+        compose.onNodeWithTag("watch-xiaomi").performClick(); compose.waitForIdle()
+        assertEquals(com.emtiaj.dndscheduler.engine.WatchSleep.Watch.XIAOMI, com.emtiaj.dndscheduler.engine.WatchSleep.watch(ctx))
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-steps"))
+        assertTrue(exists("step-open-app") && exists("step-allow") && exists("step-check"))
+        assertTrue(compose.onAllNodes(hasText(ctx.getString(R.string.watch_step_share, "Mi Fitness"))).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test fun picking_wear_os_offers_the_watch_app() {
+        launch(); tab(3)
+        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-pick"))
+        compose.onNodeWithTag("watch-pick").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor("picker") { exists("watch-picker") }
+        compose.onNodeWithTag("watch-wearos").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-steps"))
+        assertTrue(exists("step-install"))
+    }
 }

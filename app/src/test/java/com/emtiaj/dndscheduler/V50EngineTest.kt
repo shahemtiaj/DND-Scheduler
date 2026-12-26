@@ -179,6 +179,37 @@ class V50EngineTest {
         assertFalse(quiet)
     }
 
+    @Test fun watchHoursMakeThePhoneTrustReadingsSooner() {
+        WatchSleep.setLiveEnabled(ctx, true)
+        WatchSleep.saveUsual(ctx, WatchSleep.Pattern(21 * 60, 5 * 60, 10))      // usually asleep 9 pm to 5 am
+        val utc = java.time.ZoneOffset.UTC
+        val evening = java.time.ZonedDateTime.of(2026, 12, 26, 19, 45, 0, 0, utc).toInstant()   // before 8 pm, near bedtime
+        assertFalse(WatchSleep.onReading(ctx, 80, evening, utc))
+        assertTrue("80% twice near the usual bedtime is enough", WatchSleep.onReading(ctx, 80, evening.plusSeconds(600), utc))
+        WatchSleep.setAsleep(ctx, null)
+        val lateNight = java.time.ZonedDateTime.of(2026, 12, 26, 5, 30, 0, 0, utc).toInstant()  // after usual wake-up, still night
+        assertFalse(WatchSleep.onReading(ctx, 80, lateNight, utc)); assertFalse(WatchSleep.onReading(ctx, 80, lateNight, utc))
+        assertNull("outside the usual hours 80% isn't enough", WatchSleep.asleepSince(ctx))
+    }
+
+    @Test fun wearOsWatchSpeaksForItselfAndThePhoneStaysOut() {
+        WatchSleep.setLiveEnabled(ctx, true)
+        assertTrue(WatchSleep.onMessage(ctx, "asleep", Instant.now()))
+        assertEquals("a message means a Wear OS watch", WatchSleep.Watch.WEAR_OS, WatchSleep.watch(ctx))
+        assertTrue(WatchSleep.onMessage(ctx, "awake", Instant.now()))
+        val night = java.time.ZonedDateTime.of(2026, 12, 26, 23, 0, 0, 0, java.time.ZoneOffset.UTC).toInstant()
+        repeat(3) { assertFalse("phone readings are ignored with a Wear OS watch", WatchSleep.onReading(ctx, 99, night, java.time.ZoneOffset.UTC)) }
+    }
+
+    @Test fun usualHoursWindowWrapsMidnight() {
+        val p = WatchSleep.Pattern(23 * 60, 6 * 60, 7)
+        val z = java.time.ZoneOffset.UTC
+        fun at(h: Int, m: Int) = java.time.ZonedDateTime.of(2026, 12, 26, h, m, 0, 0, z).toInstant()
+        assertTrue(WatchSleep.nearUsual(p, at(21, 45), z)); assertTrue(WatchSleep.nearUsual(p, at(2, 0), z))
+        assertFalse(WatchSleep.nearUsual(p, at(21, 0), z)); assertFalse(WatchSleep.nearUsual(p, at(7, 0), z))
+        assertFalse(WatchSleep.nearUsual(null, at(23, 30), z))
+    }
+
     @Test fun phoneSleepDetectionIgnoresDaytime() {
         WatchSleep.setLiveEnabled(ctx, true)
         val noon = java.time.ZonedDateTime.of(2026, 12, 26, 13, 0, 0, 0, java.time.ZoneOffset.UTC).toInstant()
