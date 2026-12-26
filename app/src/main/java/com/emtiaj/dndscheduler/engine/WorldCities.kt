@@ -146,6 +146,50 @@ object LocationHelper {
         return fresh ?: last
     }
 
+    /**
+     * 5.0: a location fresh enough to save a mosque or list mosques around the user.
+     * Uses Google Play services' fused location ([highAccuracy] = GPS when saving the spot
+     * the user is standing on); falls back to the system's GPS. A reading older than
+     * [maxAgeMs] is never used, so a mosque is never saved where the user was hours ago.
+     */
+    @SuppressLint("MissingPermission")
+    suspend fun freshLocation(context: Context, maxAgeMs: Long, highAccuracy: Boolean): Location? {
+        if (!hasPermission(context)) return null
+        lastKnown(context)?.let { if (System.currentTimeMillis() - it.time <= maxAgeMs && (!highAccuracy || (it.hasAccuracy() && it.accuracy <= 50f))) return it }
+        val fused = withTimeoutOrNull(20_000) {
+            runCatching {
+                suspendCancellableCoroutine<Location?> { cont ->
+                    val cts = com.google.android.gms.tasks.CancellationTokenSource()
+                    cont.invokeOnCancellation { cts.cancel() }
+                    com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(context)
+                        .getCurrentLocation(
+                            if (highAccuracy) com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                            else com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                            cts.token,
+                        )
+                        .addOnSuccessListener { cont.resume(it) }
+                        .addOnFailureListener { cont.resume(null) }
+                }
+            }.getOrNull()
+        }
+        if (fused != null) return fused
+        val lm = context.getSystemService(LocationManager::class.java) ?: return null
+        val provider = if (highAccuracy && LocationManager.GPS_PROVIDER in lm.getProviders(true)) LocationManager.GPS_PROVIDER
+            else lm.getProviders(true).firstOrNull { it == LocationManager.NETWORK_PROVIDER || it == LocationManager.GPS_PROVIDER } ?: return null
+        return withTimeoutOrNull(20_000) {
+            suspendCancellableCoroutine<Location?> { cont ->
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val signal = CancellationSignal()
+                    cont.invokeOnCancellation { signal.cancel() }
+                    lm.getCurrentLocation(provider, signal, ContextCompat.getMainExecutor(context)) { cont.resume(it) }
+                } else {
+                    @Suppress("DEPRECATION")
+                    lm.requestSingleUpdate(provider, { cont.resume(it) }, context.mainLooper)
+                }
+            }
+        }
+    }
+
     /** A place for prayer times at the phone's position, named after the nearest city. */
     fun placeFor(context: Context, loc: Location): City {
         val near = WorldCities.nearest(context, loc.latitude, loc.longitude)

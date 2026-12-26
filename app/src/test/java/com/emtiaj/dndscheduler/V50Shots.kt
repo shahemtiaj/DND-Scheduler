@@ -184,6 +184,11 @@ class V50Shots {
     @Test @Config(qualifiers = "+bn") fun automationsBangla() = shoot("14_automations_bn") { automations() }
     @Test fun about() = shoot("15_about_translate") { settings(); val t = ctx.getString(R.string.about_developer); compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasText(t)); compose.onAllNodesWithText(t).onFirst().performClick(); compose.waitForIdle(); Thread.sleep(400); compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("help-translate")) }
 
+    @Test fun mosqueFromMaps() = shoot("16_mosque_from_maps", before = seedAll) {
+        com.emtiaj.dndscheduler.ui.salah.MosqueInbox.pending = "Baitul Mukarram National Mosque\nhttps://www.google.com/maps/place/B/@23.72,90.41,17z/data=!3d23.7296!4d90.4126"
+        salah(); scrollTo("places-card"); click("places-card"); compose.waitForIdle(); Thread.sleep(500)
+    }
+
     @Test fun milestoneCard() {
         val bmp = com.emtiaj.dndscheduler.ui.salah.MilestoneCard.render(ctx, 40)
         java.io.File("build/outputs/roborazzi/v50").mkdirs()

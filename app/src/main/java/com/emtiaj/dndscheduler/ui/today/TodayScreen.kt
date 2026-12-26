@@ -737,7 +737,7 @@ private fun HeroCard(
                     val sub = when {
                         !hasAccess -> ctx.getString(R.string.needs_access_hero)
                         st != null -> buildString {
-                            append(st.until?.let { ctx.getString(R.string.until_x, TimeFormat.time(ctx, it)) } ?: ctx.getString(R.string.until_off))
+                            append(st.until?.let { ctx.getString(R.string.until_x, TimeFormat.time(ctx, it)) } ?: com.emtiaj.dndscheduler.engine.FocusEngine.noEndText(ctx, st.primary.source))
                             append(" · ")
                             append(modeLabel(ctx, st.mode))
                         }

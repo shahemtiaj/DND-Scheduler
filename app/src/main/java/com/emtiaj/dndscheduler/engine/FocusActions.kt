@@ -104,6 +104,10 @@ object FocusActions {
         var pausedUntil: Instant? = null
         if (prefs.current.quick != null) prefs.setQuick(null)
         if (prefs.current.timer != null) prefs.setTimer(null)
+        // 5.0: turning it off at the mosque, in the car or in bed ends that stay until the next one.
+        MosquePlaces.presence(context)?.let { MosquePlaces.setPresence(context, null) }
+        SmartAuto.drivingSince(context)?.let { SmartAuto.setDriving(context, null) }
+        WatchSleep.asleepSince(context)?.let { WatchSleep.setAsleep(context, null) }
         // Ending a charging sleep keeps it off for the rest of the night (stored as a negative end time).
         if (prefs.chargingUntil > 0) { prefs.chargingUntil = -prefs.chargingUntil; prefs.chargingFrom = 0 }
         // If a schedule or prayer window is still running underneath, pause it until it ends.

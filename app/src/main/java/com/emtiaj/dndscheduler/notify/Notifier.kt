@@ -28,7 +28,8 @@ object Notifier {
     private const val ID_QUICK = 11
     private const val ID_REMINDER = 12
     private const val ID_TIMER = 13
-    const val ID_TRAVEL = 14
+    // 14 is the weekly summary (WeeklySummary.ID).
+    const val ID_TRAVEL = 18
     const val ID_CHECKIN = 15
     private const val ID_NOTICE_BASE = 20
     private const val ID_MILESTONE = 16
@@ -287,6 +288,7 @@ object Notifier {
             state.until?.toEpochMilli() ?: 0L,
             if (src == com.emtiaj.dndscheduler.engine.QuietSource.PRAYER) "mosque" else state.primary.icon,
             state.primary.marker?.toEpochMilli() ?: 0L,
+            src.name,
         ).joinToString("|")
         postWindowCard(context, java.time.Instant.now())
     }
@@ -307,7 +309,11 @@ object Notifier {
         val b = NotificationCompat.Builder(context, CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_stat_focus)
             .setContentTitle(context.getString(R.string.notif_started_title, parts[0]))
-            .setContentText(until?.let { context.getString(R.string.notif_until, TimeFormat.time(context, it)) } ?: context.getString(R.string.notif_no_end))
+            .setContentText(until?.let { context.getString(R.string.notif_until, TimeFormat.time(context, it)) }
+                ?: parts.getOrNull(5)?.let { n -> runCatching { com.emtiaj.dndscheduler.engine.QuietSource.valueOf(n) }.getOrNull() }
+                    ?.takeIf { it in com.emtiaj.dndscheduler.engine.FocusPlanner.OPEN_ENDED }
+                    ?.let { com.emtiaj.dndscheduler.engine.FocusEngine.noEndText(context, it) }
+                ?: context.getString(R.string.notif_no_end))
             .setContentIntent(openApp(context))
             .addAction(0, context.getString(R.string.action_turn_off_now), action(context, ActionReceiver.ACTION_END, 21))
             .setOngoing(true)

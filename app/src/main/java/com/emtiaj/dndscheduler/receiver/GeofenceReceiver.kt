@@ -17,10 +17,8 @@ class GeofenceReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         val ids = event.triggeringGeofences?.map { it.requestId }.orEmpty()
         when (event.geofenceTransition) {
-            Geofence.GEOFENCE_TRANSITION_ENTER -> ids.firstOrNull()?.let {
-                if (MosquePlaces.presence(app)?.mosqueId != it) MosquePlaces.setPresence(app, MosquePlaces.Presence(it, Instant.now()))
-            }
-            Geofence.GEOFENCE_TRANSITION_EXIT -> if (MosquePlaces.presence(app)?.mosqueId in ids) MosquePlaces.setPresence(app, null)
+            Geofence.GEOFENCE_TRANSITION_ENTER -> MosquePlaces.arrived(app, ids, Instant.now())
+            Geofence.GEOFENCE_TRANSITION_EXIT -> MosquePlaces.left(app, ids)
             else -> return
         }
         val pending = goAsync()

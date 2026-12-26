@@ -93,7 +93,7 @@ On the next screens, choose “Allow all the time”.</string>
     <string name="notice_jumuah_title">Jumu’ah soon</string>
     <string name="notice_jumuah_text">Time for ghusl and to head out early. Your phone will go quiet before the khutbah.</string>
     <string name="notice_night_title">Tonight is %1$s</string>
-    <string name="notice_night_text">A night for ibadah. Turn on “Quiet on special nights” in the Islamic calendar to keep your phone quiet until Fajr.</string>
+    <string name="notice_night_text">A night for ibadah. Your phone stays quiet from after Isha until Fajr.</string>
     <!-- 5.0: widgets, milestones, qaza -->
     <string name="widget_tracker_label">Prayer tracker</string>
     <string name="widget_tracker_desc">Tap to mark each prayer, with your streak</string>
@@ -171,4 +171,7 @@ On the next screens, choose “Allow all the time”.</string>
     <string name="story_v50_text">Silent at your mosque by itself, the Islamic calendar, sleep from your watch, qaza planner, driving mode and new widgets.</string>
     <string name="cal_tomorrow_night">Tomorrow night</string>
     <string name="cal_night_word">night</string>
+    <string name="until_leave">Until you leave the mosque</string>
+    <string name="while_driving">While you’re driving</string>
+    <string name="until_wake">Until you wake up</string>
 </resources>

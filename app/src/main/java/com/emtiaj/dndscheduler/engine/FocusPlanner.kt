@@ -130,8 +130,14 @@ object FocusPlanner {
                 }
             }
         }
-        return FocusState(mode, end, primary)
+        // 5.0: a mosque stay, a drive or watch sleep ends when the person leaves, stops or wakes;
+        // their end time is only a safety cap, so it isn't shown as a planned end.
+        val owner = windows.filter { it.end == end && !it.start.isAfter(end) }.maxByOrNull { it.start }
+        return FocusState(mode, if (owner != null && owner.source in OPEN_ENDED) null else end, primary)
     }
+
+    /** Sources whose window lasts until something happens, not until a clock time. */
+    val OPEN_ENDED = setOf(QuietSource.PLACE, QuietSource.DRIVING, QuietSource.SLEEP_TRACK)
 
     /** The next moment after [now] where anything starts or ends. */
     fun nextTransition(windows: List<QuietWindow>, now: Instant): Instant? =

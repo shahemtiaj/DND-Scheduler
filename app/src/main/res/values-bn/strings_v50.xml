@@ -93,7 +93,7 @@
     <string name="notice_jumuah_title">জুমা কাছে চলে এসেছে</string>
     <string name="notice_jumuah_text">গোসল করে আগে আগে বের হওয়ার সময়। খুতবার আগেই ফোন সাইলেন্ট হয়ে যাবে।</string>
     <string name="notice_night_title">আজ রাতে %1$s</string>
-    <string name="notice_night_text">ইবাদতের রাত। ফজর পর্যন্ত ফোন সাইলেন্ট রাখতে ইসলামিক ক্যালেন্ডারে “বিশেষ রাতে সাইলেন্ট” চালু করুন।</string>
+    <string name="notice_night_text">ইবাদতের রাত। ইশার পর থেকে ফজর পর্যন্ত ফোন সাইলেন্ট থাকবে।</string>
     <!-- 5.0: widgets, milestones, qaza -->
     <string name="widget_tracker_label">নামাজের হিসাব</string>
     <string name="widget_tracker_desc">চাপ দিয়ে প্রতিটা নামাজ মার্ক করুন, টানা দিনসহ</string>
@@ -171,4 +171,7 @@
     <string name="story_v50_text">মসজিদে গেলে নিজেই সাইলেন্ট, ইসলামিক ক্যালেন্ডার, ঘড়ি থেকে ঘুমের হিসাব, কাজার পরিকল্পনা, গাড়িতে সাইলেন্ট আর নতুন উইজেট।</string>
     <string name="cal_tomorrow_night">আগামীকাল রাতে</string>
     <string name="cal_night_word">রাত</string>
+    <string name="until_leave">মসজিদ থেকে বের হওয়া পর্যন্ত</string>
+    <string name="while_driving">গাড়ি চালানোর সময়</string>
+    <string name="until_wake">ঘুম ভাঙা পর্যন্ত</string>
 </resources>

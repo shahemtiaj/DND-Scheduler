@@ -111,7 +111,7 @@ object IslamicCalendar {
             for (ev in on(cfg, d)) {
                 val eve = ZonedDateTime.of(d.minusDays(1), LocalTime.of(20, 30), zone).toInstant()
                 if (ev.fasting && s.fastingReminders && (ev.kind != Kind.WHITE_DAY || s.whiteDays)) out += Notice(eve, "fast:$d:${ev.kind}", NoticeKind.FAST_EVE, ev.kind)
-                if (ev.night) out += Notice(ZonedDateTime.of(d.minusDays(1), LocalTime.of(17, 0), zone).toInstant(), "night:$d", NoticeKind.NIGHT_EVE, ev.kind)
+                if (ev.night && s.nightQuiet) out += Notice(ZonedDateTime.of(d.minusDays(1), LocalTime.of(17, 0), zone).toInstant(), "night:$d", NoticeKind.NIGHT_EVE, ev.kind)
             }
             if (d.dayOfWeek == DayOfWeek.FRIDAY) {
                 if (s.kahf) out += Notice(ZonedDateTime.of(d, LocalTime.of(8, 30), zone).toInstant(), "kahf:$d", NoticeKind.KAHF, null)

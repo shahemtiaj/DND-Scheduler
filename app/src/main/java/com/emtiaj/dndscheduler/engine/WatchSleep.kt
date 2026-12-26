@@ -99,6 +99,13 @@ object WatchSleep {
     fun liveEnabled(c: Context) = sp(c).getBoolean("sleep_live", true)
     fun setLiveEnabled(c: Context, v: Boolean) = sp(c).edit { putBoolean("sleep_live", v) }
 
+    /** "asleep" or "awake" from the watch. Returns true when it changed anything. */
+    fun onMessage(c: Context, msg: String, now: Instant): Boolean = when (msg) {
+        "asleep" -> if (liveEnabled(c) && asleepSince(c) == null) { setAsleep(c, now); true } else false
+        "awake" -> if (asleepSince(c) != null) { setAsleep(c, null); true } else false
+        else -> false
+    }
+
     /** Pure, unit tested. */
     fun liveWindow(enabled: Boolean, since: Instant?, now: Instant, label: String): QuietWindow? {
         if (!enabled || since == null) return null
@@ -113,11 +120,6 @@ class WatchSleepService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
         if (event.path != WatchSleep.PATH) return
         val app = applicationContext
-        when (String(event.data)) {
-            "asleep" -> if (WatchSleep.asleepSince(app) == null) WatchSleep.setAsleep(app, Instant.now())
-            "awake" -> WatchSleep.setAsleep(app, null)
-            else -> return
-        }
-        FocusEngine.reconcileAsync(app, "watch-sleep")
+        if (WatchSleep.onMessage(app, String(event.data), Instant.now())) FocusEngine.reconcileAsync(app, "watch-sleep")
     }
 }

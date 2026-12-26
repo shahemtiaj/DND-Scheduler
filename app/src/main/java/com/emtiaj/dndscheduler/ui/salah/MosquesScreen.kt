@@ -123,7 +123,8 @@ fun MosquesScreen(onBack: () -> Unit) {
 
     suspend fun locate(): Pair<Double, Double>? {
         here?.let { return it }
-        val loc = com.emtiaj.dndscheduler.engine.LocationHelper.lastKnown(ctx) ?: com.emtiaj.dndscheduler.engine.LocationHelper.currentLocation(ctx)
+        // A reading from the last 10 minutes, or a new one: never where the user was hours ago.
+        val loc = com.emtiaj.dndscheduler.engine.LocationHelper.freshLocation(ctx, 10 * 60_000L, highAccuracy = false)
         return loc?.let { (it.latitude to it.longitude).also { p -> here = p } }
     }
 
@@ -142,8 +143,10 @@ fun MosquesScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         val text = MosqueInbox.pending ?: return@LaunchedEffect
         MosqueInbox.pending = null
-        busy = true
-        val shared = runCatching { MosqueDirectory.fromShare(text) }.getOrNull()
+        // Most shares carry the location in the link itself: no waiting. Short links are opened online.
+        val direct = MosqueDirectory.coordsIn(text)?.let { MosqueDirectory.Shared(MosqueDirectory.nameIn(text), it.first, it.second) }
+        if (direct == null) busy = true
+        val shared = direct ?: runCatching { MosqueDirectory.fromShare(text) }.getOrNull()
         busy = false
         if (shared != null) confirm = shared
         else {
@@ -260,7 +263,8 @@ fun MosquesScreen(onBack: () -> Unit) {
                     if (!fine) { disclosure = true; return@ListRow }
                     scope.launch {
                         busy = true
-                        val loc = com.emtiaj.dndscheduler.engine.LocationHelper.currentLocation(ctx)
+                        // The exact spot: a GPS reading from the last minute.
+                        val loc = com.emtiaj.dndscheduler.engine.LocationHelper.freshLocation(ctx, 60_000L, highAccuracy = true)
                         busy = false
                         if (loc == null) message = ctx.getString(R.string.mosque_no_location)
                         else {
@@ -331,21 +335,26 @@ fun MosquesScreen(onBack: () -> Unit) {
 
     confirm?.let { c ->
         var name by remember(c) { mutableStateOf(c.name) }
-        AlertDialog(
-            onDismissRequest = { confirm = null },
-            icon = { Icon(Icons.Rounded.Mosque, null, tint = Emerald) },
-            title = { Text(stringResource(R.string.mosque_confirm_title)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.mosque_confirm_text, "%.5f, %.5f".format(c.lat, c.lng)), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.mosque_name)) }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("places-name"))
+        // Built like the mosque-code paste dialog: a plain dialog, so the name field behaves everywhere.
+        androidx.compose.ui.window.Dialog(onDismissRequest = { confirm = null }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Column(
+                Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                    .background(AppTheme.ext.card).padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 10.dp),
+            ) {
+                Icon(Icons.Rounded.Mosque, null, tint = Emerald, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.mosque_confirm_title), style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.mosque_confirm_text, "%.5f, %.5f".format(c.lat, c.lng)), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().testTag("places-name"),
+                    placeholder = { Text(stringResource(R.string.mosque_name)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = { add(name, c.lat, c.lng); confirm = null }, modifier = Modifier.testTag("places-confirm")) { Text(stringResource(R.string.add)) }
                 }
-            },
-            confirmButton = { TextButton(onClick = { add(name, c.lat, c.lng); confirm = null }, modifier = Modifier.testTag("places-confirm")) { Text(stringResource(R.string.add)) } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+            }
+        }
     }
 
     if (mapsHelp) AlertDialog(

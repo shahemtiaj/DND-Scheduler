@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Mosque
@@ -138,6 +139,9 @@ fun InsightsScreen(vm: MainViewModel, padding: PaddingValues) {
                     Triple(DndUsage.KIND_TIMER, R.string.focus_timer, Icons.Rounded.HourglassBottom),
                     Triple(DndUsage.KIND_CALENDAR, R.string.meetings, Icons.Rounded.Event),
                     Triple(DndUsage.KIND_CHARGING, R.string.charging_sleep, Icons.Rounded.Bolt),
+                    Triple(DndUsage.KIND_PLACE, R.string.mosque_auto_switch, Icons.Rounded.Mosque),
+                    Triple(DndUsage.KIND_DRIVING, R.string.driving_label, Icons.Rounded.DirectionsCar),
+                    Triple(DndUsage.KIND_SLEEP_WATCH, R.string.sleep_watch_section, Icons.Rounded.Bedtime),
                 ).filterIndexed { i, (kind, _, _) -> i < 3 || (bySource[kind] ?: 0) > 0 } // newer sources show once used
                 val total = bySource.values.sum().coerceAtLeast(1)
                 rows.forEachIndexed { i, (kind, label, icon) ->

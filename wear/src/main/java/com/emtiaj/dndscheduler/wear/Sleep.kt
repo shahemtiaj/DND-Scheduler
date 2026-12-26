@@ -52,6 +52,7 @@ class SleepListenerService : PassiveListenerService() {
 /** Health Services forgets the registration after a reboot or an update; put it back. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         if (Sleep.enabled(context)) runCatching { Sleep.register(context, true) }
     }
 }

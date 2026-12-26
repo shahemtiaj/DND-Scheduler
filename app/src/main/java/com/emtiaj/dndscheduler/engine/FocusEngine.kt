@@ -64,6 +64,16 @@ object FocusEngine {
         }
     }
 
+    private fun s0MasterEnabled(prefs: Prefs) = prefs.current.masterEnabled
+
+    /** What to say instead of an end time, for windows that end when something happens. */
+    fun noEndText(context: Context, source: QuietSource?): String = context.getString(when (source) {
+        QuietSource.PLACE -> R.string.until_leave
+        QuietSource.DRIVING -> R.string.while_driving
+        QuietSource.SLEEP_TRACK -> R.string.until_wake
+        else -> R.string.until_off
+    })
+
     /** The name of an Islamic calendar day, for labels and notifications. */
     fun eventName(context: Context, k: IslamicCalendar.Kind): String = context.getString(when (k) {
         IslamicCalendar.Kind.NEW_YEAR -> R.string.ev_new_year
@@ -100,7 +110,7 @@ object FocusEngine {
             MosquePlaces.presence(context)?.let { p ->
                 val m = MosquePlaces.mosques(context).firstOrNull { it.id == p.mosqueId }
                 val pw = if (places.onlyPrayerTimes && prayerWindows.isEmpty())
-                    PrayerSilence.windows(s.prayer.copy(enabled = true), from, to) { pr, j -> prayerLabel(context, pr, j) } else prayerWindows
+                    PrayerSilence.windows(s.prayer.copy(enabled = true, enabledPrayers = Prayer.entries.toSet()), from, to) { pr, j -> prayerLabel(context, pr, j) } else prayerWindows
                 extra += MosquePlaces.windows(places, p, m?.name ?: "", context.getString(R.string.at_mosque), pw, now)
             }
             extra += CalendarSource.windows(context, s.calendar, from, to, context.getString(R.string.calendar_event_untitled))
@@ -177,7 +187,7 @@ object FocusEngine {
         val reminders = Reminders.upcoming(app, prefs.current, windows, now)
         // 5.0: calendar reminders (fasting days, Surah Al-Kahf, Jumu'ah, special nights).
         val cal = prefs.current.prayer
-        val notices = if (cal.enabled || IslamicCalendar.settings(app).let { it.kahf || it.fastingReminders })
+        val notices = if (cal.enabled && s0MasterEnabled(prefs))
             IslamicCalendar.notices(cal, IslamicCalendar.settings(app), now) { d ->
                 java.time.ZonedDateTime.of(d, java.time.LocalTime.of(cal.jumuahTime(d) / 60, cal.jumuahTime(d) % 60), cal.zone).toInstant()
             } else emptyList()
@@ -445,9 +455,9 @@ object FocusEngine {
             QuietSource.TIMER -> DndUsage.KIND_TIMER
             QuietSource.CALENDAR -> DndUsage.KIND_CALENDAR
             QuietSource.CHARGING -> DndUsage.KIND_CHARGING
-            QuietSource.PLACE -> DndUsage.KIND_PRAYER
-            QuietSource.DRIVING -> DndUsage.KIND_QUICK
-            QuietSource.SLEEP_TRACK -> DndUsage.KIND_SCHEDULE
+            QuietSource.PLACE -> DndUsage.KIND_PLACE
+            QuietSource.DRIVING -> DndUsage.KIND_DRIVING
+            QuietSource.SLEEP_TRACK -> DndUsage.KIND_SLEEP_WATCH
         }
     }
 

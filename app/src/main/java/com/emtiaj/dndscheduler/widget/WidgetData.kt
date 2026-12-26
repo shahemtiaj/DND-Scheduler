@@ -51,7 +51,7 @@ data class WidgetData(
             }
             val subtitle = when {
                 state != null -> state.until?.let { context.getString(R.string.until_x, TimeFormat.time(context, it)) }
-                    ?: context.getString(R.string.until_off)
+                    ?: com.emtiaj.dndscheduler.engine.FocusEngine.noEndText(context, state.primary.source)
                 st.systemDndOn -> context.getString(R.string.dnd_on_outside)
                 st.pausedUntil != null -> context.getString(R.string.paused_until_x, TimeFormat.time(context, st.pausedUntil))
                 next != null -> context.getString(R.string.starts_at_x, TimeFormat.time(context, next.start))

@@ -117,6 +117,8 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
     val ctx = LocalContext.current
     val haptic = rememberHapticView()
     var version by remember { mutableIntStateOf(0) }
+    // Keep the home-screen tracker widget in step with taps here.
+    androidx.compose.runtime.LaunchedEffect(version) { if (version > 0) runCatching { com.emtiaj.dndscheduler.widget.WidgetSync.updateAll(ctx) } }
     val marks = remember(date, version, minuteTick) { PrayerTracker.day(ctx, date) }
     val stats = remember(date, version, minuteTick) { PrayerTracker.stats(ctx, date) }
     val history = remember(date, version, minuteTick) { PrayerTracker.history(ctx) }

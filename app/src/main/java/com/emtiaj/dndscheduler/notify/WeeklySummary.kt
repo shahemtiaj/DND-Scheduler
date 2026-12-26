@@ -39,8 +39,8 @@ object WeeklySummary {
     suspend fun load(context: Context): Week {
         val since = System.currentTimeMillis() - 7 * 86_400_000L
         val usage = DndDatabase.get(context).usageDao().getSince(since)
-        val prayers = usage.count { it.kind == DndUsage.KIND_PRAYER }
-        val focus = usage.filter { it.kind != DndUsage.KIND_PRAYER && it.kind != DndUsage.KIND_CHARGING }
+        val prayers = usage.count { it.kind == DndUsage.KIND_PRAYER || it.kind == DndUsage.KIND_PLACE }
+        val focus = usage.filter { it.kind !in setOf(DndUsage.KIND_PRAYER, DndUsage.KIND_CHARGING, DndUsage.KIND_PLACE, DndUsage.KIND_DRIVING, DndUsage.KIND_SLEEP_WATCH) }
             .sumOf { it.durationMillis } / 60_000
         val (onTime, planned) = ReliabilityLog.score(ReliabilityLog(context).recent(7))
         return Week(prayers, focus.toInt(), onTime, planned)

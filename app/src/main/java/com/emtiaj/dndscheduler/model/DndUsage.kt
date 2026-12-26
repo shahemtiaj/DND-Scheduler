@@ -23,5 +23,8 @@ data class DndUsage(
         const val KIND_TIMER = 4
         const val KIND_CALENDAR = 5
         const val KIND_CHARGING = 6
+        const val KIND_DRIVING = 7
+        const val KIND_SLEEP_WATCH = 8
+        const val KIND_PLACE = 9
     }
 }

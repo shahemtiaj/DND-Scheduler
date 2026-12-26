@@ -90,7 +90,10 @@ object Backup {
     val EXTRA_FILES = listOf("v42_tracker", "v42_suggest", "v50_places", "v50_islamic", "v50_milestones", "v50_auto")
 
     /** Keys that describe this phone or this moment, never copied. */
-    private val SKIP = setOf("at", "since", "shown", "pending", "drive_since")
+    private val SKIP = setOf(
+        "at", "since", "shown", "pending", "drive_since", "asleep_since", "sleep_checked", "owed",
+        "missed_calls", "missed_msgs", "missed_other", "missed_apps", "missed_keys",
+    )
 
     fun dumpFile(context: Context, file: String): JSONObject {
         val o = JSONObject()

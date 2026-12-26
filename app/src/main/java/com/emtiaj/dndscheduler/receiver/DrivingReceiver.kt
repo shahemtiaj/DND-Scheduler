@@ -18,8 +18,8 @@ class DrivingReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         val last = result.transitionEvents.lastOrNull { it.activityType == DetectedActivity.IN_VEHICLE } ?: return
         when (last.transitionType) {
-            ActivityTransition.ACTIVITY_TRANSITION_ENTER -> if (SmartAuto.drivingSince(app) == null) SmartAuto.setDriving(app, Instant.now())
-            ActivityTransition.ACTIVITY_TRANSITION_EXIT -> SmartAuto.setDriving(app, null)
+            ActivityTransition.ACTIVITY_TRANSITION_ENTER -> SmartAuto.onDriving(app, true, Instant.now())
+            ActivityTransition.ACTIVITY_TRANSITION_EXIT -> SmartAuto.onDriving(app, false, Instant.now())
         }
         val pending = goAsync()
         FocusEngine.reconcileAsync(app, "driving") { pending.finish() }

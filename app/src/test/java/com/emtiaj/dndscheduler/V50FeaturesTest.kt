@@ -202,4 +202,22 @@ class V50FeaturesTest {
         assertTrue(MosquePlaces.mosques(ctx).any { it.id == "z" })
         assertNull(MosquePlaces.presence(ctx))   // "I'm here now" belongs to the old phone
     }
+
+    @Test fun sharedMapsTextWithCoordinatesNeedsNoInternet() = runBlocking {
+        val t0 = System.currentTimeMillis()
+        val r = MosqueDirectory.fromShare("Baitul Mukarram National Mosque\nhttps://www.google.com/maps/place/Baitul/@23.72,90.41,17z/data=!3d23.7296!4d90.4126")!!
+        assertEquals("Baitul Mukarram National Mosque", r.name)
+        assertEquals(23.7296, r.lat, 1e-6)
+        assertTrue(System.currentTimeMillis() - t0 < 2000)
+    }
+
+    @Test fun posterFileCanBeShared() {
+        // FileProvider caches folder paths statically; clear what earlier tests' simulated phones left.
+        runCatching { androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() } }
+        val dir = java.io.File(ctx.cacheDir, "posters").apply { mkdirs() }
+        val f = java.io.File(dir, "probe.png").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+        assertEquals("content", uri.scheme)
+        assertTrue(uri.toString(), uri.toString().contains("posters"))
+    }
 }

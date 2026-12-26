@@ -40,6 +40,12 @@ object SmartAuto {
     fun drivingSince(c: Context): Instant? = sp(c).getLong("drive_since", 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
     fun setDriving(c: Context, since: Instant?) = sp(c).edit { if (since == null) remove("drive_since") else putLong("drive_since", since.toEpochMilli()) }
 
+    /** Started (true) or stopped driving. Ignored while the feature is off. */
+    fun onDriving(c: Context, started: Boolean, now: Instant) {
+        if (!started) { setDriving(c, null); return }
+        if (settings(c).driving && drivingSince(c) == null) setDriving(c, now)
+    }
+
     /** Pure, unit tested. */
     fun drivingWindow(s: Settings, since: Instant?, now: Instant, label: String): QuietWindow? {
         if (!s.driving || since == null) return null

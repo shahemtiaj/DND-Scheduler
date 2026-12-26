@@ -86,6 +86,18 @@ object MosquePlaces {
         if (p == null) { remove("at"); remove("since") } else { putString("at", p.mosqueId); putLong("since", p.since.toEpochMilli()) }
     }
 
+    /** A geofence said the phone arrived at one of [ids]. A stay already running keeps its start. */
+    fun arrived(c: Context, ids: List<String>, now: Instant) {
+        val known = mosques(c).map { it.id }.toSet()
+        val id = ids.firstOrNull { it in known } ?: return
+        if (presence(c)?.mosqueId != id) setPresence(c, Presence(id, now))
+    }
+
+    /** A geofence said the phone left [ids]. Leaving another mosque doesn't end this stay. */
+    fun left(c: Context, ids: List<String>) {
+        if (presence(c)?.mosqueId in ids) setPresence(c, null)
+    }
+
     // ---- the quiet window ----
 
     /**
