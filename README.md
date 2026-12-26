@@ -5,95 +5,118 @@
 <h1 align="center">DND Scheduler: Focus &amp; Sleep</h1>
 
 <p align="center">
-  Puts your phone into Do Not Disturb on a schedule (for sleep, work, study and prayer) and turns it back off on its own.
+  Silences your phone on time for every prayer, for sleep, work and study, and when you walk into a mosque. Then it turns the sound back on by itself.
 </p>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.emtiaj.dndscheduler"><b>Get it on Google Play</b></a>
+  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.0)</b></a>
   ·
-  <b>v3.0.0</b> · Android 7.0+ · English &amp; বাংলা · Works offline
+  <a href="https://play.google.com/store/apps/details?id=com.emtiaj.dndscheduler"><b>Google Play</b></a>
+  <br>
+  Android 8.0+ · Wear OS watch app · English &amp; বাংলা · No ads, no account
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/v3/01_home.png" width="19%">
-  <img src="docs/screenshots/v3/02_salah.png" width="19%">
-  <img src="docs/screenshots/v3/03_ramadan.png" width="19%">
-  <img src="docs/screenshots/v3/04_automations.png" width="19%">
-  <img src="docs/screenshots/v3/05_about.png" width="19%">
+  <img src="docs/screenshots/v5/1_today.png" width="19%" alt="Today">
+  <img src="docs/screenshots/v5/2_salah.png" width="19%" alt="Salah tab">
+  <img src="docs/screenshots/v5/3_salah_tools.png" width="19%" alt="Prayer tracker and tools">
+  <img src="docs/screenshots/v5/4_mosques.png" width="19%" alt="Auto-silence at mosques">
+  <img src="docs/screenshots/v5/5_calendar.png" width="19%" alt="Islamic calendar">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/v3/07_widgets.png" width="96%" alt="The seven home screen widgets">
+  <img src="docs/screenshots/v5/widgets.png" width="96%" alt="Home screen widgets">
 </p>
 
 ---
 
-## What's new in 3.0
+## Download
 
-The biggest update yet. Full list in [CHANGELOG.md](CHANGELOG.md).
+Every version is on the [Releases page](https://github.com/shahemtiaj/DND-Scheduler/releases), signed with the developer's own key. Google Play is usually a version or two behind.
 
-**Salah, anywhere**
-- A new Salah tab with a live "next prayer" ring and today's five times.
-- Search about 7,000 cities worldwide (offline) or use the phone's location once.
-- Bangladesh follows the **Islamic Foundation** timetable (18° Fajr and Isha, Hanafi Asr, 3 minutes of caution on Fajr, Dhuhr and Maghrib). Other countries get their own method automatically: Umm al-Qura, Diyanet, JAKIM, MUIS, Kemenag, ISNA, MWL and more.
-- Quiet at your **mosque's jamaat time**: set each jamaat as a fixed time or minutes after adhan, and the phone goes quiet 15 minutes before until 15 minutes after (adjustable). Or quiet from adhan for 30 minutes. Heads-up 5 minutes before, with "Skip this one".
-- Ramadan mode: Sehri and Iftar countdown, extra quiet for Taraweeh. Hijri date everywhere.
+1. Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install unknown apps" if Android asks.
+2. For a Wear OS watch (5.0 and later), install `DND-Scheduler-Watch-<version>.apk` on the watch.
 
-**Focus and automations**
-- Focus timer (25/5 × 4, adjustable).
-- Sleep when charging at night, quiet during calendar meetings, bedtime wind-down nudge.
-- Vacation pause that can keep Salah Silence running.
-- Important calls: choose who still gets through in Priority only.
+> **Coming from Google Play?** Uninstall the Play version first. Play signs its copy with Google's key, so Android won't install a GitHub APK over it. Back up your schedules in the app's settings first, then restore them. GitHub versions update each other normally.
 
-**Everyday**
-- New home screen with Quick start, live status chips and a Salah card.
-- Live notifications with a progress bar for Quick Focus, the timer and every quiet window (promoted live updates on Android 16).
-- Missing permissions are asked for when the app opens. Rate and More apps open Google Play directly.
-- A short, skippable tour for new users. Google Play in-app updates and a "What's new" sheet.
-- Backup and restore. 7 home screen widgets. Every home screen button fixed and covered by tests.
+## What it does
 
-## What was new in 2.0
+**Salah**
+- **Salah Silence**: quiet at each jamaat time (for example 15 minutes before to 15 minutes after) or from adhan. Jumu'ah, Tahajjud, Eid and Taraweeh included.
+- Prayer times for about 7,000 cities, offline. Bangladesh follows the **Islamic Foundation** timetable with Hanafi Asr. Other countries get their own method (Umm al-Qura, Diyanet, JAKIM, MUIS, ISNA, MWL and more).
+- **Auto-silence at mosques**: goes quiet when you come within about 120 m of a saved mosque and comes back on when you leave. 12,000+ Bangladesh mosques built in, online search anywhere, share a place from Google Maps, or tap "I'm at the mosque now".
+- **Islamic calendar**: Hijri months with Gregorian dates, Shab-e-Barat, Laylatul Qadr, Ashura, Arafah and more, with optional quiet on special nights and fasting reminders.
+- **Prayer tracker** with streaks, a qaza planner and milestones. **Qibla compass**. A printable **mosque poster** with a QR code.
+- Ramadan mode with Sehri and Iftar countdowns.
 
-The app was rebuilt from scratch with a new design, a new Moon Dial icon and many new features.
+**Focus and sleep**
+- Repeating schedules, each with its own level: Priority only, Alarms only or Total silence.
+- Quick Focus (30 min, 1 h, 2 h or until you stop it) and a Focus timer.
+- **Sleep from your watch**: reads your sleep from Health Connect (Mi Fitness, Zepp, Samsung Health, Fitbit and others) and keeps your Sleep schedule matched to when you really sleep.
+- Quiet while driving, while charging at night, during calendar meetings, and on vacation.
+- A summary of what came in while you were quiet. Choose who can still reach you.
 
-- **Repeating schedules**, each with its own focus level (Priority only / Alarms only / Total silence), day presets and "skip next"
-- **Salah Silence**: prayer times are calculated offline (38 cities), with a longer window for Jumu'ah
-- **Quick Focus**: 15 min to 2 h, until your next alarm, or no end, with a live countdown notification
-- **24-hour dial** on the Today screen to see your whole day at a glance
-- **Insights**: weekly chart and focus streaks
-- **Home screen widgets** (Quick Focus, Status dial, Up next) and a **Quick Settings tile**
-- **English and Bangla**, light and dark themes
-- **Respects manual changes**: it never turns DND off unless it was the one that turned it on
+**Made to be reliable**
+- Its own Do Not Disturb modes, so phones like Xiaomi can't confuse it, and alarm-clock timing that Android never delays.
+- A Reliability screen with a setup score, the exact battery and autostart steps for Xiaomi, Oppo, realme, Vivo, Samsung, Huawei, OnePlus and Transsion phones, and a list of features that still need a permission.
+- Never turns Do Not Disturb off unless it turned it on.
 
-## Tech stack
+**Easy to use**
+- Search at the top of Settings finds anything, in English or Bangla ("qibla", "কিবলা", "battery", "গাড়ি").
+- 11 home screen widgets, a Quick Settings tile, app-icon shortcuts and live notifications with a countdown.
+- Everyday Bangla throughout, light and dark themes, backup and restore.
 
-Kotlin · Jetpack Compose · Material 3 · Room · Glance widgets · WorkManager · AlarmManager
+<p align="center">
+  <img src="docs/screenshots/v5/6_search.png" width="24%" alt="Settings search">
+  <img src="docs/screenshots/v5/8_today_bn.png" width="24%" alt="Today in Bangla">
+  <img src="docs/screenshots/v5/9_salah_bn.png" width="24%" alt="Salah in Bangla">
+</p>
 
-```
-app/src/main/java/com/emtiaj/dndscheduler/
-  engine/    FocusPlanner (pure logic), FocusEngine (applies DND), PrayerTimes, alarms, safety worker
-  data/      Room database (v5, with migration from older versions), settings
-  ui/        Compose screens: today, editor, insights, settings, onboarding, components, theme
-  widget/    7 Glance widgets    tile/  Quick Settings tile      notify/  notifications
-```
+## Versions
+
+| Version | Highlights |
+|---|---|
+| [5.0.0 "Sukoon"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.0) | Auto-silence at mosques, Islamic calendar, sleep from your watch, driving mode, Wear OS app, Settings search, simpler Salah tab |
+| [4.2.0 "Ramadan-ready"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.2.0) | Prayer tracker, Qibla, "I'm at the mosque", Tahajjud and Eid, mosque poster, travel prompt |
+| [4.1.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.1.0) | Xiaomi crash fix, working widget buttons, new widgets, everyday Bangla |
+| [4.0.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.0.0) | On-time prayer silence on every phone, Reliability screen, seasonal timetables |
+| [3.0.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v3.0.0) | Jamaat times, 7,000 cities, Ramadan mode, Focus timer, 7 widgets |
+| [2.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v2.0) | Rebuilt from scratch: schedules, Salah Silence, Quick Focus |
+| [1.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/App) | First release |
+
+Full details in [CHANGELOG.md](CHANGELOG.md).
+
+## Help translate
+
+The app is in English and Bangla. To add your language, see [TRANSLATING.md](TRANSLATING.md) or reply on [issue #5](https://github.com/shahemtiaj/DND-Scheduler/issues/5).
+
+## Privacy and permissions
+
+No ads, no tracking, no account. Your schedules, places and prayer history stay on your phone. The only time the app goes online is when you search for mosques online (OpenStreetMap). Details in the in-app privacy policy.
+
+Always needed: Do Not Disturb access, alarms and reminders, notifications.
+Only if you turn the feature on: location (prayer city, mosques; "all the time" for auto-silence at mosques), physical activity (driving), notification access (missed summary), Health Connect sleep (watch), calendar (meetings).
 
 ## Build
 
+Kotlin · Jetpack Compose · Material 3 · Room · Glance widgets · WorkManager · AlarmManager · Play services location · Health Connect · Wear OS Health Services
+
+```
+app/src/main/java/com/emtiaj/dndscheduler/
+  engine/    FocusPlanner (pure logic), FocusEngine (applies DND), prayer times, mosques, calendar, watch sleep
+  data/      Room database, settings, backup
+  ui/        Compose screens: today, salah, insights, settings, reliability, onboarding, components, theme
+  widget/    Glance widgets    tile/  Quick Settings tile    notify/  notifications
+wear/        Wear OS app (sleep detection with Health Services)
+```
+
 1. Open the project in Android Studio and let Gradle sync.
-2. Run the `app` configuration on a device or emulator (Android 7.0 / API 24 or newer).
+2. Run the `app` configuration on a device or emulator (Android 8.0 / API 26 or newer).
 3. Unit tests: `./gradlew testDebugUnitTest`
-4. Screenshots: `./gradlew testDebugUnitTest --tests '*ScreenshotTest*' -Proborazzi.record=true`
-5. Widget renders: `./gradlew testDebugUnitTest --tests '*WidgetRenderTest*' -Proborazzi.record=true` (written to `app/build/outputs/widgets`)
-6. Release bundle: `./gradlew bundleRelease`, then sign it in Android Studio (Build → Generate Signed Bundle)
-7. Test build that installs next to the Play version: `./gradlew assemblePreview` (package `com.emtiaj.dndscheduler.preview`, debug-signed)
+4. Screenshots: `./gradlew testDebugUnitTest --tests '*ReadmeShots*' -Proborazzi.record=true`
+5. A test build that installs next to the real app: `./gradlew assemblePreview` (package `com.emtiaj.dndscheduler.preview`)
 
-Release builds must be signed with the original upload key. The keystore is not part of this repository.
-
-## Permissions
-
-Do Not Disturb access · Alarms & reminders · Notifications (and promoted live updates on Android 16) · Run at startup · Approximate location and Calendar (optional, only if you turn those features on)
-
-The app has no internet access, no ads and no tracking. Your schedules stay on your phone.
+**Releases** are built by GitHub Actions: add the version to [`docs/releases/versions.txt`](docs/releases/versions.txt) with its notes, then run **Actions › Release APK**. It builds, signs with the upload key kept in repository secrets, and publishes the release. The keystore is never part of this repository.
 
 ## Author
 
@@ -101,4 +124,4 @@ The app has no internet access, no ads and no tracking. Your schedules stay on y
 
 ## License
 
-MIT. Inter typeface © The Inter Project Authors, SIL Open Font License 1.1.
+MIT. Inter typeface © The Inter Project Authors, SIL Open Font License 1.1. Kalpurush Bangla typeface. Mosque locations © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
