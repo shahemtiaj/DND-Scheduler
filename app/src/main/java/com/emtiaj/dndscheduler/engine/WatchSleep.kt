@@ -45,8 +45,9 @@ object WatchSleep {
     enum class Link { WATCH_APP, HEALTH_CONNECT, MAYBE_HEALTH_CONNECT, NONE }
 
     /** The watches people pick from, each with the app that saves its sleep. */
-    enum class Watch(val id: String, val app: String?, val link: Link) {
-        XIAOMI("xiaomi", "com.xiaomi.wearable", Link.HEALTH_CONNECT),
+    enum class Watch(val id: String, val app: String?, val link: Link, val alsoApps: List<String> = emptyList()) {
+        // Mi Fitness; "com.mi.health" is the older Mi Health / Xiaomi Wear name on some phones.
+        XIAOMI("xiaomi", "com.xiaomi.wearable", Link.HEALTH_CONNECT, listOf("com.mi.health")),
         WEAR_OS("wearos", "com.google.android.wearable.app", Link.WATCH_APP),
         SAMSUNG("samsung", "com.sec.android.app.shealth", Link.HEALTH_CONNECT),
         AMAZFIT("amazfit", "com.huami.watch.hmwatchmanager", Link.HEALTH_CONNECT),

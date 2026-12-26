@@ -81,12 +81,23 @@ fun watchGets(w: Watch): Int = when (w.link) {
 private fun open(ctx: android.content.Context, uri: String) =
     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
 
-/** Opens the brand's app, or its Play Store page when it isn't installed. */
+/**
+ * Opens the brand's app. If it isn't installed, opens its page in Google Play itself, not the
+ * phone maker's store (Xiaomi's GetApps can't show Play links), then the Play website.
+ */
 fun openWatchApp(ctx: android.content.Context, w: Watch) {
     val pkg = w.app ?: return
-    val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
-    if (launch != null) runCatching { ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    else if (!open(ctx, "market://details?id=$pkg")) open(ctx, "https://play.google.com/store/apps/details?id=$pkg")
+    val pm = ctx.packageManager
+    val launch = (listOf(pkg) + w.alsoApps).firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
+    if (launch != null && runCatching { ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+    openInPlay(ctx, pkg)
+}
+
+/** A Play Store page, always in Google Play when it's there. */
+fun openInPlay(ctx: android.content.Context, pkg: String): Boolean {
+    val play = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).setPackage("com.android.vending").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (runCatching { ctx.startActivity(play) }.isSuccess) return true
+    return open(ctx, "https://play.google.com/store/apps/details?id=$pkg")
 }
 
 @Composable
@@ -140,14 +151,14 @@ fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onAllowHc: ()
         if (w == Watch.WEAR_OS) {
             Step(n++, stringResource(R.string.watch_step_install), stringResource(R.string.watch_step_install_btn), "step-install") {
                 // The watch app ships in the same Play listing; its page offers "Install on watch".
-                if (!open(ctx, "market://details?id=${ctx.packageName.removeSuffix(".preview")}")) open(ctx, "https://github.com/shahemtiaj/DND-Scheduler/releases/latest")
+                if (!openInPlay(ctx, ctx.packageName.removeSuffix(".preview"))) open(ctx, "https://github.com/shahemtiaj/DND-Scheduler/releases/latest")
             }
             Step(n++, stringResource(R.string.watch_step_turn_on), null, "step-turn-on") {}
         }
         if (w.readsHealthConnect) {
             if (!hcAvailable) {
                 Step(n++, stringResource(R.string.sleep_hc_missing), stringResource(R.string.watch_get), "step-hc-get") {
-                    open(ctx, "market://details?id=com.google.android.apps.healthdata")
+                    openInPlay(ctx, "com.google.android.apps.healthdata")
                 }
             }
             if (appName != null) {

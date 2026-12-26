@@ -184,4 +184,24 @@ class UxTest {
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-steps"))
         assertTrue(exists("step-install"))
     }
+
+    @Test fun open_mi_fitness_launches_the_app_not_a_store() {
+        val app = ctx as Application
+        val spm = shadowOf(app.packageManager)
+        val launcher = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER).setPackage("com.xiaomi.wearable")
+        val info = android.content.pm.ResolveInfo().apply {
+            activityInfo = android.content.pm.ActivityInfo().apply { packageName = "com.xiaomi.wearable"; name = "com.xiaomi.wearable.Main" }
+        }
+        spm.addResolveInfoForIntent(launcher, info)
+        com.emtiaj.dndscheduler.ui.settings.openWatchApp(app, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.XIAOMI)
+        assertEquals("com.xiaomi.wearable", shadowOf(app).nextStartedActivity?.component?.packageName ?: shadowOf(app).nextStartedActivity?.`package`)
+    }
+
+    @Test fun missing_app_opens_google_play_not_the_makers_store() {
+        val app = ctx as Application
+        com.emtiaj.dndscheduler.ui.settings.openWatchApp(app, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.AMAZFIT)
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals("com.android.vending", started.`package`)
+        assertTrue(started.dataString!!.contains("com.huami.watch.hmwatchmanager"))
+    }
 }
