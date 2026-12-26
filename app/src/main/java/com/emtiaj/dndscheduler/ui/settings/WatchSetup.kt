@@ -144,6 +144,7 @@ fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onAllowHc: ()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var check by remember(w) { mutableStateOf<String?>(null) }
+    var showHc by remember(w) { mutableStateOf(false) }
     val appName = watchAppName(w)?.let { stringResource(it) }
     Column(Modifier.padding(16.dp).testTag("watch-steps"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(watchHow(w)), style = MaterialTheme.typography.bodyMedium, color = AppTheme.ext.textSecondary)
@@ -172,19 +173,41 @@ fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onAllowHc: ()
             Step(n++, stringResource(R.string.watch_step_allow), if (hcGranted) null else stringResource(R.string.watch_allow), "step-allow", done = hcGranted, onClick = onAllowHc)
             Step(n, stringResource(R.string.watch_step_check), stringResource(R.string.watch_check), "step-check", enabled = hcGranted) {
                 scope.launch {
-                    val night = WatchSleep.lastNight(ctx)
-                    check = if (night == null) ctx.getString(R.string.watch_check_none, appName ?: ctx.getString(R.string.watch_your_app))
-                    else ctx.getString(
-                        R.string.watch_check_ok,
-                        TimeFormat.time(ctx, night.start.atZone(java.time.ZoneId.systemDefault()).toLocalTime()),
-                        TimeFormat.time(ctx, night.end.atZone(java.time.ZoneId.systemDefault()).toLocalTime()),
-                        appLabel(ctx, night.fromApp),
-                    )
+                    // Say exactly what Health Connect holds, so a missing night has a clear reason.
+                    val now = java.time.Instant.now()
+                    val r = WatchSleep.diagnose(ctx, now)
+                    val night = WatchSleep.lastNight(ctx, now)
+                    val zone = java.time.ZoneId.systemDefault()
+                    fun t(i: java.time.Instant) = TimeFormat.time(ctx, i.atZone(zone).toLocalTime())
+                    val app = appName ?: ctx.getString(R.string.watch_your_app)
+                    check = when {
+                        r.error != null -> ctx.getString(R.string.watch_check_error, r.error)
+                        night != null -> ctx.getString(R.string.watch_check_ok, t(night.start), t(night.end), appLabel(ctx, night.fromApp))
+                        r.records == 0 -> ctx.getString(R.string.watch_check_empty, app)
+                        else -> {
+                            val latest = r.nights.maxBy { it.end }
+                            ctx.getString(R.string.watch_check_old, TimeFormat.number(ctx, r.records), r.apps.joinToString { appLabel(ctx, it) },
+                                latest.start.atZone(zone).toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("d MMM")).let { TimeFormat.digits(ctx, it) }, app)
+                        }
+                    }
+                    showHc = night == null
                 }
             }
             check?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("watch-check-result")) }
+            if (showHc) Text(
+                stringResource(R.string.watch_open_hc), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(AppTheme.ext.groupedBackground)
+                    .clickable(role = Role.Button) { openHealthConnect(ctx) }.testTag("watch-open-hc").padding(horizontal = 14.dp, vertical = 8.dp),
+            )
         }
     }
+}
+
+/** Health Connect's own screen, where people can see the sleep data that arrived and from which app. */
+fun openHealthConnect(ctx: android.content.Context) {
+    val actions = listOf("android.health.connect.action.HEALTH_HOME_SETTINGS", androidx.health.connect.client.HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
+    for (a in actions) if (runCatching { ctx.startActivity(Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+    openInPlay(ctx, "com.google.android.apps.healthdata")
 }
 
 private fun watchHow(w: Watch): Int = when (w) {

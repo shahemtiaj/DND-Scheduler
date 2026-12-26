@@ -74,4 +74,8 @@
     <string name="sleep_live_sub_smart">ঘুমিয়ে পড়লে ফোন টের পায়, আর আপনার সাধারণ ঘুমের সময় জানে ঘড়ি থেকে</string>
     <string name="watch_choose_title">আপনার ঘড়ি বেছে নিন</string>
     <string name="watch_step_share_xiaomi">Mi Fitness-এ: Profile › Third-party data › Health Connect › Connect, তারপর Sleep-এ অনুমতি দিন। লিস্টে না থাকলে আগে Profile › Settings › Sync with the cloud চালু করুন।</string>
+    <string name="watch_check_empty">Health Connect-এ এখনো কোনো অ্যাপ থেকেই ঘুমের তথ্য আসেনি। %1$s কানেক্ট করার পর ঘড়ি সিঙ্ক হলে তবেই রাতের তথ্য পাঠায়, আগের রাতগুলো আসবে না। আজ রাতে ঘড়ি পরে ঘুমান, সকালে %1$s খুলে সিঙ্ক করে আবার দেখুন।</string>
+    <string name="watch_check_old">Health Connect-এ %1$sটি ঘুমের রেকর্ড আছে (%2$s থেকে), কিন্তু গত রাতের নেই। সবচেয়ে নতুনটা %3$s তারিখের। %4$s খুলে ঘড়ি সিঙ্ক করে আবার দেখুন।</string>
+    <string name="watch_check_error">Health Connect পড়া যায়নি (%1$s)। Health Connect খুলে দেখুন DND Scheduler-কে Sleep পড়ার অনুমতি দেওয়া আছে কিনা।</string>
+    <string name="watch_open_hc">Health Connect-এ কী আছে দেখুন</string>
 </resources>

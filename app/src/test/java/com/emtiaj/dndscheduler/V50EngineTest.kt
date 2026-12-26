@@ -201,6 +201,17 @@ class V50EngineTest {
         repeat(3) { assertFalse("phone readings are ignored with a Wear OS watch", WatchSleep.onReading(ctx, 99, night, java.time.ZoneOffset.UTC)) }
     }
 
+    @Test fun nightSavedInPiecesBecomesOneNight() {
+        val t0 = Instant.parse("2026-12-26T17:30:00Z")   // 11:30 pm in Dhaka
+        fun n(startMin: Long, endMin: Long, app: String = "com.xiaomi.wearable") = WatchSleep.Night(t0.plusSeconds(startMin * 60), t0.plusSeconds(endMin * 60), app)
+        val merged = WatchSleep.merge(listOf(n(200, 420), n(0, 110), n(130, 190), n(30, 60, "com.other")))
+        val mi = merged.filter { it.fromApp == "com.xiaomi.wearable" }
+        assertEquals("gaps under 45 minutes join", 1, mi.size)
+        assertEquals(t0, mi[0].start); assertEquals(t0.plusSeconds(420 * 60), mi[0].end)
+        assertEquals("another app stays separate", 1, merged.count { it.fromApp == "com.other" })
+        assertEquals("a 2-hour gap is a new night", 2, WatchSleep.merge(listOf(n(0, 100), n(220, 400))).size)
+    }
+
     @Test fun usualHoursWindowWrapsMidnight() {
         val p = WatchSleep.Pattern(23 * 60, 6 * 60, 7)
         val z = java.time.ZoneOffset.UTC
