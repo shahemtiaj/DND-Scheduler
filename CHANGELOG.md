@@ -3,11 +3,12 @@
 ## 5.0.0 (versionCode 8) "Sukoon"
 - New: Auto-silence at mosques. Geofences (Google Play services, 80–250 m, default 120 m) around up to 30 saved mosques; arriving turns quiet on (Priority by default), leaving turns it off, with a 3-hour safety cap. Option "Only around prayer times" for homes and shops next to a mosque. Mosques come from 12,246 Bangladesh mosques built in (OpenStreetMap, ODbL, assets/mosques_bd.tsv, about 0.2 MB once compressed in the APK), an online OpenStreetMap search anywhere, a place shared from Google Maps (coordinates read from the link, short links opened), or "I'm at the mosque now". Needs precise + background location, behind a prominent disclosure. Geofences come back after reboot and update.
 - New: Islamic calendar screen (Hijri month grid with Gregorian dates, upcoming days): New Year, Ashura, Shab-e-Miraj, Shab-e-Barat, Ramadan, Laylatul Qadr odd nights, Eid ul-Fitr, Arafah, Eid ul-Adha, white days. Optional quiet on special nights (after Isha until Fajr). Reminders: fasting the evening before (Ashura, Arafah, optional white days), Surah Al-Kahf on Friday at 8:30, "get ready for Jumu'ah" 75 minutes before, and a note on the evening of special nights.
-- New: Sleep from your watch. Health Connect sleep sessions (Mi Fitness, Zepp, Samsung Health, Fitbit…) give the usual bedtime and wake-up (median of the last two weeks, 3+ hour nights); one tap or "Keep it matched" (daily) moves the Sleep schedule. Wear OS watch app (new :wear module) uses Health Services' asleep state and tells the phone, which goes quiet until "awake" (14-hour cap).
+- New: Sleep from your watch. Health Connect sleep sessions (Mi Fitness, Zepp, Samsung Health, Fitbit…) give the usual bedtime and wake-up (median of the last two weeks, 3+ hour nights); one tap or "Keep it matched" (daily) moves the Sleep schedule. "Quiet when I fall asleep" uses the phone's own sleep detection (Google Play services Sleep API, activity recognition): two readings of 85%+ confidence in a row between 8 pm and 6 am turn quiet on, a reading of 30% or less turns it off (14-hour cap). No watch app needed, so there is no Wear OS module.
 - New: Qaza planner (daily goal 0–10, progress ring, days to finish) and milestones (3, 7, 21, 40, 100, 365-day streaks; all qaza made up) with a notification and a shareable 4:5 card.
 - New: Quiet while driving (Activity Recognition transitions, IN_VEHICLE; 4-hour cap).
 - New: Summary after quiet time (notification listener): counts of calls, messages and other notifications and the top apps, shown once when quiet ends. Only counts are kept.
 - New: Prayer tracker widget (tap to mark) and Hijri date widget.
+- New: Sehri alarm in the Ramadan card: pick 30, 45, 60 or 90 minutes before Sehri ends; the Clock app opens with a daily alarm early enough for every remaining day of Ramadan.
 - Heads-up before a prayer is now a live countdown (chronometer; promoted on Android 16).
 - Backup now also includes the tracker, saved mosques, calendar, milestones and automation choices.
 - Privacy policy updated for location, activity, Health Connect, notification access and the two online features. INTERNET permission added (online mosque search and Google Maps links only).
@@ -19,6 +20,7 @@
 - "Ask after each prayer" moved to Salah › Setup with the other Salah settings.
 - Settings lists Auto-silence at mosques and the Islamic calendar under Prayer and quiet.
 - Home: "Coming up" shows the next three (always including the next prayer), with "Show all".
+- Insights greets new users with a short note instead of a page of zeros. The Islamic calendar groups the Laylatul Qadr nights into one row, shows Bangla digits in dates, and its day grid no longer clips the small Gregorian dates. Saved mosques open on the map instead of showing coordinates. Rows show their whole description.
 - Reliability: a new list of features that are on but still miss a permission (location, physical activity, notification access, Health Connect), each one tap from its fix.
 
 ## 4.2.0 (versionCode 7) "Ramadan-ready"

@@ -3,14 +3,16 @@
 • Auto-silence at your mosque: walk in, phone goes quiet
 • 12,000+ Bangladesh mosques built in, or share from Google Maps
 • Islamic calendar: Qadr nights, Shab-e-Barat, Ashura, Surah Kahf
-• Sleep schedule follows your watch (Mi Fitness, Zepp, Wear OS)
-• Qaza planner, milestones, driving mode, new widgets, backup
+• Quiet when you fall asleep, and a Sleep schedule that follows your watch
+• Sehri alarm, qaza planner, driving mode, new widgets
+• Search in Settings and a simpler Salah tab
 </en-US>
 <bn-BD>
 ৫.০ আমাদের সবচেয়ে বড় আপডেট:
 • মসজিদে ঢুকলেই ফোন নিজে সাইলেন্ট
 • বাংলাদেশের ১২,০০০+ মসজিদ অ্যাপেই, বা Google Maps থেকে শেয়ার
 • ইসলামিক ক্যালেন্ডার: শবে কদর, শবে বরাত, আশুরা, সূরা কাহফ
-• ঘড়ি অনুযায়ী ঘুমের শিডিউল (Mi Fitness, Zepp, Wear OS)
-• কাজার পরিকল্পনা, মাইলফলক, গাড়িতে সাইলেন্ট, নতুন উইজেট, ব্যাকআপ
+• ঘুমিয়ে পড়লেই সাইলেন্ট, ঘড়ি অনুযায়ী ঘুমের শিডিউল
+• সেহরির অ্যালার্ম, কাজার হিসাব, গাড়িতে সাইলেন্ট, নতুন উইজেট
+• সেটিংসে খোঁজার সুবিধা, আরও সহজ নামাজ ট্যাব
 </bn-BD>
