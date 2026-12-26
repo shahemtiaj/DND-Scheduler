@@ -109,6 +109,12 @@ fun AutomationsScreen(vm: MainViewModel, onBack: () -> Unit) {
         scope.launch { loadPattern() }
     }
     val activityPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) setAuto(auto.copy(driving = true)) }
+    fun setLive(on: Boolean) {
+        liveSleep = on; com.emtiaj.dndscheduler.engine.WatchSleep.setLiveEnabled(ctx, on)
+        com.emtiaj.dndscheduler.engine.WatchSleep.syncLive(ctx)
+        scope.launch { com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "auto") }
+    }
+    val sleepPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) setLive(true) }
 
     LargeTitleList(title = stringResource(R.string.automations), onBack = onBack, backLabel = stringResource(R.string.tab_settings)) {
         // ---- 5.0: Smart ----
@@ -182,7 +188,10 @@ fun AutomationsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
                 RowDivider()
                 ListRow(stringResource(R.string.sleep_live), subtitle = stringResource(R.string.sleep_live_sub),
-                    trailing = { AppSwitch(liveSleep, { liveSleep = it; com.emtiaj.dndscheduler.engine.WatchSleep.setLiveEnabled(ctx, it); scope.launch { com.emtiaj.dndscheduler.engine.FocusEngine.reconcile(ctx, "auto") } }, tag = "sleep-live") })
+                    trailing = { AppSwitch(liveSleep, { on ->
+                        if (!on || com.emtiaj.dndscheduler.engine.SmartAuto.hasActivityPermission(ctx)) setLive(on)
+                        else if (Build.VERSION.SDK_INT >= 29) sleepPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+                    }, tag = "sleep-live") })
             }
             SectionFooter(stringResource(R.string.sleep_watch_footer))
         }

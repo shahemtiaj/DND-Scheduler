@@ -115,7 +115,6 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.play.services.location)
     implementation(libs.health.connect)
-    implementation(libs.play.services.wearable)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

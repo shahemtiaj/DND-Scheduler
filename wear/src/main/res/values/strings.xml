@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name" translatable="false">DND Scheduler</string>
-    <string name="title">Quiet when I fall asleep</string>
-    <string name="on_text">On. Your phone goes quiet when this watch sees you’re asleep, and comes back when you wake.</string>
-    <string name="off_text">Your watch tells your phone the moment you fall asleep.</string>
-    <string name="turn_on">Turn on</string>
-    <string name="turn_off">Turn off</string>
-</resources>

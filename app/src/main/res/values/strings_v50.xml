@@ -145,11 +145,11 @@ On the next screens, choose “Allow all the time”.</string>
     <string name="sleep_matched">Sleep schedule set to %1$s to %2$s</string>
     <string name="sleep_auto">Keep it matched</string>
     <string name="sleep_auto_sub">Every day, move the Sleep schedule to when you really sleep</string>
-    <string name="sleep_live">Wear OS watch: quiet when I fall asleep</string>
-    <string name="sleep_live_sub">With the DND Scheduler watch app on a Galaxy Watch or Pixel Watch, the phone goes quiet the moment the watch sees you’re asleep</string>
-    <string name="sleep_watch_footer">Xiaomi, Amazfit and Huawei watches don’t tell other apps the moment you fall asleep, so the app learns your usual times from the nights they share instead. Sleep data is read on the phone and never leaves it.</string>
+    <string name="sleep_live">Quiet when I fall asleep</string>
+    <string name="sleep_live_sub">The phone notices when you’ve fallen asleep at night (no watch needed) and rings again when you wake</string>
+    <string name="sleep_watch_footer">Watches don’t tell other apps the moment you fall asleep, so the app learns your usual times from the nights your watch shares. “Quiet when I fall asleep” uses the phone’s own sleep detection instead, only between 8 pm and 6 am. Sleep data stays on the phone.</string>
     <string name="pp_h7">Location, sleep and notifications (5.0)</string>
-    <string name="pp_b7">Precise location, including in the background, is used only if you turn on “Auto-silence at mosques”: Google Play services tells the app when you arrive at or leave a mosque you saved, and the phone goes quiet. Your location is not stored, tracked as a route, or sent anywhere. Physical activity is used only if you turn on “Quiet while driving”, to notice when you’re in a vehicle. Sleep is read from Health Connect only if you connect it, to set your Sleep schedule to when you really sleep; it is read on the phone and never stored or shared. Notification access is used only if you turn on “Summary after quiet time”: the app counts calls, messages and which apps sent them while the phone was quiet, never what they say, and clears the counts after showing the summary. A Wear OS watch app, if you install it, only tells your phone “asleep” or “awake”.</string>
+    <string name="pp_b7">Precise location, including in the background, is used only if you turn on “Auto-silence at mosques”: Google Play services tells the app when you arrive at or leave a mosque you saved, and the phone goes quiet. Your location is not stored, tracked as a route, or sent anywhere. Physical activity is used only if you turn on “Quiet while driving”, to notice when you’re in a vehicle. Sleep is read from Health Connect only if you connect it, to set your Sleep schedule to when you really sleep; it is read on the phone and never stored or shared. Notification access is used only if you turn on “Summary after quiet time”: the app counts calls, messages and which apps sent them while the phone was quiet, never what they say, and clears the counts after showing the summary. Physical activity is also used for “Quiet when I fall asleep”, through the sleep detection in Google Play services, only to know whether you’re asleep.</string>
     <string name="help_translate">Help translate the app</string>
     <string name="help_translate_sub">Speak Urdu, Arabic, Indonesian or another language? Volunteers welcome</string>
     <!-- 5.0 What's new -->
@@ -158,7 +158,7 @@ On the next screens, choose “Allow all the time”.</string>
     <string name="wn50_2_title">Islamic calendar</string>
     <string name="wn50_2_text">Hijri months, Laylatul Qadr nights, Shab-e-Barat, Ashura and more, with quiet nights for ibadah, fasting reminders and Friday’s Surah Al-Kahf.</string>
     <string name="wn50_3_title">Sleep from your watch</string>
-    <string name="wn50_3_text">Your Sleep schedule follows when you really sleep, from Mi Fitness, Zepp or Samsung Health. Wear OS watches go quiet the moment you fall asleep.</string>
+    <string name="wn50_3_text">Your Sleep schedule follows when you really sleep, from Mi Fitness, Zepp or Samsung Health. Or let the phone go quiet the moment you fall asleep, no watch needed.</string>
     <string name="wn50_4_title">Qaza planner and milestones</string>
     <string name="wn50_4_text">A small daily qaza goal with a progress ring, and a card to share when you reach 7, 40 or 100 days of all five prayers.</string>
     <string name="wn50_5_title">Driving, and what you missed</string>

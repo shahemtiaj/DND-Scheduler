@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="title">ঘুমিয়ে পড়লেই সাইলেন্ট</string>
-    <string name="on_text">চালু আছে। ঘড়ি টের পেলেই ফোন সাইলেন্ট হবে, ঘুম ভাঙলে আবার চালু।</string>
-    <string name="off_text">ঘুমিয়ে পড়ার সাথে সাথে ঘড়ি আপনার ফোনকে জানিয়ে দেবে।</string>
-    <string name="turn_on">চালু করুন</string>
-    <string name="turn_off">বন্ধ করুন</string>
-</resources>

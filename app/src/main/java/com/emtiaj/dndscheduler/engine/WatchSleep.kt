@@ -8,8 +8,10 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.emtiaj.dndscheduler.data.DndDatabase
-import com.google.android.gms.wearable.MessageEvent
-import com.google.android.gms.wearable.WearableListenerService
+import android.app.PendingIntent
+import android.os.Build
+import com.google.android.gms.location.ActivityRecognition
+import com.google.android.gms.location.SleepSegmentRequest
 import java.time.Instant
 import java.time.ZoneId
 
@@ -19,8 +21,9 @@ import java.time.ZoneId
  *  - Any watch whose app saves sleep to Health Connect (Mi Fitness for Xiaomi, Zepp for Amazfit,
  *    Samsung Health, Fitbit, Pixel Watch…): the app reads the last two weeks of nights and keeps
  *    the Sleep schedule matched to when you really fall asleep and wake up.
- *  - Wear OS watches with the DND Scheduler watch app: the watch says "asleep" the moment it
- *    notices, and the phone goes quiet until it says "awake".
+ *  - Live, with no watch app: the phone's own sleep detection (Google Play services) reports
+ *    every 10 minutes how likely it is that you're asleep. Two sure readings in a row at night
+ *    and the phone goes quiet; a clearly awake reading brings the sound back.
  */
 object WatchSleep {
     private const val FILE = "v50_auto"
@@ -89,21 +92,53 @@ object WatchSleep {
         pattern(nights(c), ZoneId.systemDefault())?.let { applyPattern(c, it, name) }
     }
 
-    // ---- live, from a Wear OS watch ----
+    // ---- live, from the phone's own sleep detection ----
 
-    const val PATH = "/dnd-scheduler/sleep"
     const val MAX_HOURS = 14L
+    /** Confidence (0 to 100) that counts as asleep, and as awake again. */
+    const val SURE_ASLEEP = 85
+    const val SURE_AWAKE = 30
 
     fun asleepSince(c: Context): Instant? = sp(c).getLong("asleep_since", 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
     fun setAsleep(c: Context, since: Instant?) = sp(c).edit { if (since == null) remove("asleep_since") else putLong("asleep_since", since.toEpochMilli()) }
-    fun liveEnabled(c: Context) = sp(c).getBoolean("sleep_live", true)
-    fun setLiveEnabled(c: Context, v: Boolean) = sp(c).edit { putBoolean("sleep_live", v) }
+    fun liveEnabled(c: Context) = sp(c).getBoolean("sleep_live2", false)
+    fun setLiveEnabled(c: Context, v: Boolean) = sp(c).edit { putBoolean("sleep_live2", v) }
 
-    /** "asleep" or "awake" from the watch. Returns true when it changed anything. */
-    fun onMessage(c: Context, msg: String, now: Instant): Boolean = when (msg) {
-        "asleep" -> if (liveEnabled(c) && asleepSince(c) == null) { setAsleep(c, now); true } else false
-        "awake" -> if (asleepSince(c) != null) { setAsleep(c, null); true } else false
-        else -> false
+    /** Only between 8 pm and 6 am, so a nap on the sofa at noon doesn't silence the day. */
+    fun isNight(t: Instant, zone: ZoneId = ZoneId.systemDefault()) = t.atZone(zone).hour.let { it >= 20 || it < 6 }
+
+    /**
+     * One reading from the sleep detector. Returns true when it changed anything.
+     * Asleep needs two sure readings in a row (about 20 minutes) at night; awake needs one clear one.
+     */
+    fun onReading(c: Context, confidence: Int, now: Instant, zone: ZoneId = ZoneId.systemDefault()): Boolean {
+        if (!liveEnabled(c)) return false
+        val sure = sp(c).getInt("sure_count", 0)
+        return if (asleepSince(c) == null) {
+            if (confidence >= SURE_ASLEEP && isNight(now, zone)) {
+                if (sure + 1 >= 2) { sp(c).edit { putInt("sure_count", 0) }; setAsleep(c, now); true }
+                else { sp(c).edit { putInt("sure_count", sure + 1) }; false }
+            } else { if (sure != 0) sp(c).edit { putInt("sure_count", 0) }; false }
+        } else if (confidence <= SURE_AWAKE) { setAsleep(c, null); true } else false
+    }
+
+    private fun intent(c: Context) = PendingIntent.getBroadcast(
+        c, 51, android.content.Intent(c, com.emtiaj.dndscheduler.receiver.SleepReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0),
+    )
+
+    /** Starts or stops the sleep readings to match the switch and the permission. */
+    fun syncLive(c: Context) {
+        val app = c.applicationContext
+        val client = ActivityRecognition.getClient(app)
+        if (!liveEnabled(app) || !SmartAuto.hasActivityPermission(app)) {
+            runCatching { client.removeSleepSegmentUpdates(intent(app)) }
+            if (asleepSince(app) != null) setAsleep(app, null)
+            return
+        }
+        runCatching {
+            client.requestSleepSegmentUpdates(intent(app), SleepSegmentRequest(SleepSegmentRequest.CLASSIFY_EVENTS_ONLY))
+        }
     }
 
     /** Pure, unit tested. */
@@ -112,14 +147,5 @@ object WatchSleep {
         val end = since.plusSeconds(MAX_HOURS * 3600)
         if (!end.isAfter(now)) return null
         return QuietWindow(since, end, com.emtiaj.dndscheduler.model.FocusMode.PRIORITY, QuietSource.SLEEP_TRACK, label, icon = "moon", color = 1)
-    }
-}
-
-/** Receives "asleep" / "awake" from the DND Scheduler watch app. */
-class WatchSleepService : WearableListenerService() {
-    override fun onMessageReceived(event: MessageEvent) {
-        if (event.path != WatchSleep.PATH) return
-        val app = applicationContext
-        if (WatchSleep.onMessage(app, String(event.data), Instant.now())) FocusEngine.reconcileAsync(app, "watch-sleep")
     }
 }

@@ -1,0 +1,199 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.emtiaj.dndscheduler.preview"
+4    android:versionCode="1000008"
+5    android:versionName="5.0.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="30"
+8-->INJECTED
+9        android:targetSdkVersion="35" />
+9-->INJECTED
+10
+11    <uses-feature android:name="android.hardware.type.watch" />
+11-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:4:5-64
+11-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:4:19-61
+12    <!-- Health Services' asleep/awake state. -->
+13    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+13-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:6:5-79
+13-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:6:22-76
+14    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+14-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:7:5-81
+14-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:7:22-78
+15
+16    <queries>
+16-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:19:5-21:15
+17        <package android:name="com.google.android.wearable.healthservices" />
+17-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:20:9-78
+17-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:20:18-75
+18    </queries>
+19
+20    <permission
+20-->[androidx.core:core:1.17.0] /root/.gradle/caches/9.4.1/transforms/5ec3ef80bf93a1bb42ab7bb584b3ea4d/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+21        android:name="com.emtiaj.dndscheduler.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+21-->[androidx.core:core:1.17.0] /root/.gradle/caches/9.4.1/transforms/5ec3ef80bf93a1bb42ab7bb584b3ea4d/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+22        android:protectionLevel="signature" />
+22-->[androidx.core:core:1.17.0] /root/.gradle/caches/9.4.1/transforms/5ec3ef80bf93a1bb42ab7bb584b3ea4d/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+23
+24    <uses-permission android:name="com.emtiaj.dndscheduler.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+24-->[androidx.core:core:1.17.0] /root/.gradle/caches/9.4.1/transforms/5ec3ef80bf93a1bb42ab7bb584b3ea4d/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+24-->[androidx.core:core:1.17.0] /root/.gradle/caches/9.4.1/transforms/5ec3ef80bf93a1bb42ab7bb584b3ea4d/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+25
+26    <application
+26-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:9:5-36:19
+27        android:allowBackup="true"
+27-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:10:9-35
+28        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+28-->[androidx.core:core:1.17.0] /root/.gradle/caches/9.4.1/transforms/5ec3ef80bf93a1bb42ab7bb584b3ea4d/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
+29        android:extractNativeLibs="false"
+29-->INJECTED
+30        android:icon="@drawable/ic_watch_app"
+30-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:11:9-46
+31        android:label="@string/app_name"
+31-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:12:9-41
+32        android:theme="@android:style/Theme.DeviceDefault" >
+32-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:13:9-59
+33
+34        <!-- Needs the phone app to do anything, so not standalone. -->
+35        <meta-data
+35-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:16:9-98
+36            android:name="com.google.android.wearable.standalone"
+36-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:16:20-73
+37            android:value="false" />
+37-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:16:74-95
+38
+39        <activity
+39-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:18:9-23:20
+40            android:name="com.emtiaj.dndscheduler.wear.MainActivity"
+40-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:18:19-47
+41            android:exported="true"
+41-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:18:48-71
+42            android:taskAffinity="" >
+42-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:18:72-95
+43            <intent-filter>
+43-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:19:13-22:29
+44                <action android:name="android.intent.action.MAIN" />
+44-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:20:17-69
+44-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:20:25-66
+45
+46                <category android:name="android.intent.category.LAUNCHER" />
+46-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:21:17-77
+46-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:21:27-74
+47            </intent-filter>
+48        </activity>
+49
+50        <service
+50-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:25:9-28:111
+51            android:name="com.emtiaj.dndscheduler.wear.SleepListenerService"
+51-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:26:13-49
+52            android:exported="true"
+52-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:27:13-36
+53            android:permission="com.google.android.wearable.healthservices.permission.PASSIVE_DATA_BINDING" />
+53-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:28:13-108
+54
+55        <receiver
+55-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:30:9-35:20
+56            android:name="com.emtiaj.dndscheduler.wear.BootReceiver"
+56-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:30:19-47
+57            android:exported="false" >
+57-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:30:48-72
+58            <intent-filter>
+58-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:31:13-34:29
+59                <action android:name="android.intent.action.BOOT_COMPLETED" />
+59-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:32:17-79
+59-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:32:25-76
+60                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+60-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:33:17-84
+60-->/home/claude/dnd-scheduler/wear/src/main/AndroidManifest.xml:33:25-81
+61            </intent-filter>
+62        </receiver>
+63
+64        <service
+64-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:24:9-31:19
+65            android:name="androidx.health.services.client.VersionApiService"
+65-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:25:13-77
+66            android:exported="true"
+66-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:26:13-36
+67            android:permission="com.google.android.wearable.healthservices.permission.PASSIVE_DATA_BINDING" >
+67-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:27:13-108
+68            <intent-filter>
+68-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:28:13-30:29
+69                <action android:name="hs.versionclient.BIND" />
+69-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:29:17-64
+69-->[androidx.health:health-services-client:1.1.0-rc02] /root/.gradle/caches/9.4.1/transforms/ee6a3ec67f00f2ab92ad2589ffd9ba0b/transformed/health-services-client-1.1.0-rc02/AndroidManifest.xml:29:25-61
+70            </intent-filter>
+71        </service>
+72
+73        <activity
+73-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/9.4.1/transforms/96f8cdf390f772a98f66aa13c8b3b02a/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+74            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+74-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/9.4.1/transforms/96f8cdf390f772a98f66aa13c8b3b02a/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+75            android:exported="false"
+75-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/9.4.1/transforms/96f8cdf390f772a98f66aa13c8b3b02a/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+76            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+76-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/9.4.1/transforms/96f8cdf390f772a98f66aa13c8b3b02a/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+77
+78        <meta-data
+78-->[com.google.android.gms:play-services-basement:18.4.0] /root/.gradle/caches/9.4.1/transforms/c1e0bd263cfe9553127b2d4f30fd9900/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+79            android:name="com.google.android.gms.version"
+79-->[com.google.android.gms:play-services-basement:18.4.0] /root/.gradle/caches/9.4.1/transforms/c1e0bd263cfe9553127b2d4f30fd9900/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+80            android:value="@integer/google_play_services_version" />
+80-->[com.google.android.gms:play-services-basement:18.4.0] /root/.gradle/caches/9.4.1/transforms/c1e0bd263cfe9553127b2d4f30fd9900/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+81
+82        <provider
+82-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:24:9-32:20
+83            android:name="androidx.startup.InitializationProvider"
+83-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:25:13-67
+84            android:authorities="com.emtiaj.dndscheduler.preview.androidx-startup"
+84-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:26:13-68
+85            android:exported="false" >
+85-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:27:13-37
+86            <meta-data
+86-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:29:13-31:52
+87                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+87-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:30:17-85
+88                android:value="androidx.startup" />
+88-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:31:17-49
+89        </provider>
+90
+91        <receiver
+91-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:34:9-52:20
+92            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+92-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:35:13-76
+93            android:directBootAware="false"
+93-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:36:13-44
+94            android:enabled="true"
+94-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:37:13-35
+95            android:exported="true"
+95-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:38:13-36
+96            android:permission="android.permission.DUMP" >
+96-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:39:13-57
+97            <intent-filter>
+97-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:40:13-42:29
+98                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+98-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:17-91
+98-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:25-88
+99            </intent-filter>
+100            <intent-filter>
+100-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:43:13-45:29
+101                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+101-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:17-85
+101-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:25-82
+102            </intent-filter>
+103            <intent-filter>
+103-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:46:13-48:29
+104                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+104-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:17-88
+104-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:25-85
+105            </intent-filter>
+106            <intent-filter>
+106-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:49:13-51:29
+107                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+107-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:17-95
+107-->[androidx.profileinstaller:profileinstaller:1.3.0] /root/.gradle/caches/9.4.1/transforms/5966194c72b6f3e03ed69e7dc3848e5d/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:25-92
+108            </intent-filter>
+109        </receiver>
+110    </application>
+111
+112</manifest>

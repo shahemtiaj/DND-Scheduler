@@ -1,0 +1,196 @@
+string:common_google_play_services_enable_title:2131230731 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_enable_title
+string:common_google_play_services_updating_text:2131230742 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_updating_text
+string:common_google_play_services_notification_channel_name:2131230735 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_notification_channel_name
+string:on_text:2131230748 reachable from Field int com.emtiaj.dndscheduler.wear.R$string.on_text
+string:androidx_startup:2131230720 reachable from Field int androidx.startup.R$string.androidx_startup
+id:accessibility_custom_action_10:2131034115 reachable from Field int androidx.core.R$id.accessibility_custom_action_10
+id:accessibility_custom_action_11:2131034116 reachable from Field int androidx.core.R$id.accessibility_custom_action_11
+id:accessibility_custom_action_12:2131034117 reachable from Field int androidx.core.R$id.accessibility_custom_action_12
+integer:google_play_services_version:2131099648 reachable from AndroidManifest.xml
+string:common_google_play_services_update_text:2131230740 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_update_text
+id:accessibility_custom_action_13:2131034118 reachable from Field int androidx.core.R$id.accessibility_custom_action_13
+id:accessibility_custom_action_14:2131034119 reachable from Field int androidx.core.R$id.accessibility_custom_action_14
+string:common_google_play_services_install_button:2131230732 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_install_button
+id:accessibility_custom_action_15:2131034120 reachable from Field int androidx.core.R$id.accessibility_custom_action_15
+string:common_open_on_phone:2131230744 reachable from Field int com.google.android.gms.base.R$string.common_open_on_phone
+id:accessibility_custom_action_16:2131034121 reachable from Field int androidx.core.R$id.accessibility_custom_action_16
+id:accessibility_custom_action_17:2131034122 reachable from Field int androidx.core.R$id.accessibility_custom_action_17
+id:accessibility_custom_action_18:2131034123 reachable from Field int androidx.core.R$id.accessibility_custom_action_18
+id:accessibility_custom_action_19:2131034124 reachable from Field int androidx.core.R$id.accessibility_custom_action_19
+string:turn_off:2131230751 reachable from Field int com.emtiaj.dndscheduler.wear.R$string.turn_off
+string:common_google_play_services_enable_text:2131230730 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_enable_text
+string:common_google_play_services_unsupported_text:2131230738 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_unsupported_text
+string:common_google_play_services_install_title:2131230734 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_install_title
+string:turn_on:2131230752 reachable from Field int com.emtiaj.dndscheduler.wear.R$string.turn_on
+string:common_google_play_services_wear_update_text:2131230743 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_wear_update_text
+id:accessibility_custom_action_20:2131034126 reachable from Field int androidx.core.R$id.accessibility_custom_action_20
+id:accessibility_custom_action_21:2131034127 reachable from Field int androidx.core.R$id.accessibility_custom_action_21
+id:accessibility_custom_action_22:2131034128 reachable from Field int androidx.core.R$id.accessibility_custom_action_22
+id:accessibility_custom_action_23:2131034129 reachable from Field int androidx.core.R$id.accessibility_custom_action_23
+id:accessibility_custom_action_24:2131034130 reachable from Field int androidx.core.R$id.accessibility_custom_action_24
+id:accessibility_custom_action_25:2131034131 reachable from Field int androidx.core.R$id.accessibility_custom_action_25
+id:accessibility_custom_action_26:2131034132 reachable from Field int androidx.core.R$id.accessibility_custom_action_26
+id:accessibility_custom_action_27:2131034133 reachable from Field int androidx.core.R$id.accessibility_custom_action_27
+id:accessibility_custom_action_28:2131034134 reachable from Field int androidx.core.R$id.accessibility_custom_action_28
+id:accessibility_custom_action_29:2131034135 reachable from Field int androidx.core.R$id.accessibility_custom_action_29
+string:common_google_play_services_notification_ticker:2131230736 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_notification_ticker
+string:off_text:2131230747 reachable from Field int com.emtiaj.dndscheduler.wear.R$string.off_text
+id:accessibility_custom_action_7:2131034142 reachable from Field int androidx.core.R$id.accessibility_custom_action_7
+id:accessibility_custom_action_6:2131034141 reachable from Field int androidx.core.R$id.accessibility_custom_action_6
+string:common_google_play_services_update_title:2131230741 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_update_title
+id:accessibility_custom_action_5:2131034140 reachable from Field int androidx.core.R$id.accessibility_custom_action_5
+id:accessibility_custom_action_4:2131034139 reachable from Field int androidx.core.R$id.accessibility_custom_action_4
+id:accessibility_custom_action_3:2131034136 reachable from Field int androidx.core.R$id.accessibility_custom_action_3
+id:accessibility_custom_action_2:2131034125 reachable from Field int androidx.core.R$id.accessibility_custom_action_2
+id:accessibility_custom_action_30:2131034137 reachable from Field int androidx.core.R$id.accessibility_custom_action_30
+string:app_name:2131230721 reachable from AndroidManifest.xml
+id:accessibility_custom_action_1:2131034114 reachable from Field int androidx.core.R$id.accessibility_custom_action_1
+id:accessibility_custom_action_31:2131034138 reachable from Field int androidx.core.R$id.accessibility_custom_action_31
+id:accessibility_custom_action_0:2131034113 reachable from Field int androidx.core.R$id.accessibility_custom_action_0
+id:accessibility_custom_action_9:2131034144 reachable from Field int androidx.core.R$id.accessibility_custom_action_9
+string:title:2131230750 reachable from Field int com.emtiaj.dndscheduler.wear.R$string.title
+id:accessibility_custom_action_8:2131034143 reachable from Field int androidx.core.R$id.accessibility_custom_action_8
+string:common_google_play_services_unknown_issue:2131230737 reachable from Field int com.google.android.gms.common.R$string.common_google_play_services_unknown_issue
+string:common_google_play_services_update_button:2131230739 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_update_button
+drawable:ic_watch_app:2130968603 reachable from AndroidManifest.xml
+drawable:common_full_open_on_phone:2130968576 reachable from Field int com.google.android.gms.base.R$drawable.common_full_open_on_phone
+string:common_google_play_services_install_text:2131230733 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_install_text
+string:common_google_play_services_enable_button:2131230729 reachable from Field int com.google.android.gms.base.R$string.common_google_play_services_enable_button
+attr:alpha:2130771968 is not reachable.
+attr:buttonSize:2130771969 is not reachable.
+attr:circleCrop:2130771970 is not reachable.
+attr:colorScheme:2130771971 is not reachable.
+attr:font:2130771972 is not reachable.
+attr:fontProviderAuthority:2130771973 is not reachable.
+attr:fontProviderCerts:2130771974 is not reachable.
+attr:fontProviderFallbackQuery:2130771975 is not reachable.
+attr:fontProviderFetchStrategy:2130771976 is not reachable.
+attr:fontProviderFetchTimeout:2130771977 is not reachable.
+attr:fontProviderPackage:2130771978 is not reachable.
+attr:fontProviderQuery:2130771979 is not reachable.
+attr:fontProviderSystemFontFamily:2130771980 is not reachable.
+attr:fontStyle:2130771981 is not reachable.
+attr:fontVariationSettings:2130771982 is not reachable.
+attr:fontWeight:2130771983 is not reachable.
+attr:imageAspectRatio:2130771984 is not reachable.
+attr:imageAspectRatioAdjust:2130771985 is not reachable.
+attr:lStar:2130771986 is not reachable.
+attr:nestedScrollViewStyle:2130771987 is not reachable.
+attr:queryPatterns:2130771988 is not reachable.
+attr:scopeUris:2130771989 is not reachable.
+attr:shortcutMatchRequired:2130771990 is not reachable.
+attr:ttcIndex:2130771991 is not reachable.
+color:androidx_core_ripple_material_light:2130837504 is not reachable.
+color:androidx_core_secondary_text_default_material_light:2130837505 is not reachable.
+color:call_notification_answer_color:2130837506 is not reachable.
+color:call_notification_decline_color:2130837507 is not reachable.
+color:common_google_signin_btn_text_dark:2130837508 is not reachable.
+color:common_google_signin_btn_text_dark_default:2130837509 is not reachable.
+color:common_google_signin_btn_text_dark_disabled:2130837510 is not reachable.
+color:common_google_signin_btn_text_dark_focused:2130837511 is not reachable.
+color:common_google_signin_btn_text_dark_pressed:2130837512 is not reachable.
+color:common_google_signin_btn_text_light:2130837513 is not reachable.
+color:common_google_signin_btn_text_light_default:2130837514 is not reachable.
+color:common_google_signin_btn_text_light_disabled:2130837515 is not reachable.
+color:common_google_signin_btn_text_light_focused:2130837516 is not reachable.
+color:common_google_signin_btn_text_light_pressed:2130837517 is not reachable.
+color:common_google_signin_btn_tint:2130837518 is not reachable.
+color:notification_action_color_filter:2130837519 is not reachable.
+color:notification_icon_bg_color:2130837520 is not reachable.
+dimen:compat_button_inset_horizontal_material:2130903040 is not reachable.
+dimen:compat_button_inset_vertical_material:2130903041 is not reachable.
+dimen:compat_button_padding_horizontal_material:2130903042 is not reachable.
+dimen:compat_button_padding_vertical_material:2130903043 is not reachable.
+dimen:compat_control_corner_material:2130903044 is not reachable.
+dimen:compat_notification_large_icon_max_height:2130903045 is not reachable.
+dimen:compat_notification_large_icon_max_width:2130903046 is not reachable.
+dimen:notification_action_icon_size:2130903047 is not reachable.
+dimen:notification_action_text_size:2130903048 is not reachable.
+dimen:notification_big_circle_margin:2130903049 is not reachable.
+dimen:notification_content_margin_start:2130903050 is not reachable.
+dimen:notification_large_icon_height:2130903051 is not reachable.
+dimen:notification_large_icon_width:2130903052 is not reachable.
+dimen:notification_main_column_padding_top:2130903053 is not reachable.
+dimen:notification_media_narrow_margin:2130903054 is not reachable.
+dimen:notification_right_icon_size:2130903055 is not reachable.
+dimen:notification_right_side_padding_top:2130903056 is not reachable.
+dimen:notification_small_icon_background_padding:2130903057 is not reachable.
+dimen:notification_small_icon_size_as_large:2130903058 is not reachable.
+dimen:notification_subtext_size:2130903059 is not reachable.
+dimen:notification_top_pad:2130903060 is not reachable.
+dimen:notification_top_pad_large_text:2130903061 is not reachable.
+drawable:common_google_signin_btn_icon_dark:2130968577 is not reachable.
+drawable:common_google_signin_btn_icon_dark_focused:2130968578 is not reachable.
+drawable:common_google_signin_btn_icon_dark_normal:2130968579 is not reachable.
+drawable:common_google_signin_btn_icon_dark_normal_background:2130968580 is not reachable.
+drawable:common_google_signin_btn_icon_disabled:2130968581 is not reachable.
+drawable:common_google_signin_btn_icon_light:2130968582 is not reachable.
+drawable:common_google_signin_btn_icon_light_focused:2130968583 is not reachable.
+drawable:common_google_signin_btn_icon_light_normal:2130968584 is not reachable.
+drawable:common_google_signin_btn_icon_light_normal_background:2130968585 is not reachable.
+drawable:common_google_signin_btn_text_dark:2130968586 is not reachable.
+drawable:common_google_signin_btn_text_dark_focused:2130968587 is not reachable.
+drawable:common_google_signin_btn_text_dark_normal:2130968588 is not reachable.
+drawable:common_google_signin_btn_text_dark_normal_background:2130968589 is not reachable.
+drawable:common_google_signin_btn_text_disabled:2130968590 is not reachable.
+drawable:common_google_signin_btn_text_light:2130968591 is not reachable.
+drawable:common_google_signin_btn_text_light_focused:2130968592 is not reachable.
+drawable:common_google_signin_btn_text_light_normal:2130968593 is not reachable.
+drawable:common_google_signin_btn_text_light_normal_background:2130968594 is not reachable.
+drawable:googleg_disabled_color_18:2130968595 is not reachable.
+drawable:googleg_standard_color_18:2130968596 is not reachable.
+drawable:ic_call_answer:2130968597 is not reachable.
+drawable:ic_call_answer_low:2130968598 is not reachable.
+drawable:ic_call_answer_video:2130968599 is not reachable.
+drawable:ic_call_answer_video_low:2130968600 is not reachable.
+drawable:ic_call_decline:2130968601 is not reachable.
+drawable:ic_call_decline_low:2130968602 is not reachable.
+drawable:notification_action_background:2130968604 is not reachable.
+drawable:notification_bg:2130968605 is not reachable.
+drawable:notification_bg_low:2130968606 is not reachable.
+drawable:notification_bg_low_normal:2130968607 is not reachable.
+drawable:notification_bg_low_pressed:2130968608 is not reachable.
+drawable:notification_bg_normal:2130968609 is not reachable.
+drawable:notification_bg_normal_pressed:2130968610 is not reachable.
+drawable:notification_icon_background:2130968611 is not reachable.
+drawable:notification_oversize_large_icon_bg:2130968612 is not reachable.
+drawable:notification_template_icon_bg:2130968613 is not reachable.
+drawable:notification_template_icon_low_bg:2130968614 is not reachable.
+drawable:notification_tile_bg:2130968615 is not reachable.
+drawable:notify_panel_notification_icon_bg:2130968616 is not reachable.
+integer:status_bar_notification_info_maxnum:2131099649 is not reachable.
+layout:custom_dialog:2131165184 is not reachable.
+layout:ime_base_split_test_activity:2131165185 is not reachable.
+layout:ime_secondary_split_test_activity:2131165186 is not reachable.
+layout:notification_action:2131165187 is not reachable.
+layout:notification_action_tombstone:2131165188 is not reachable.
+layout:notification_template_custom_big:2131165189 is not reachable.
+layout:notification_template_icon_group:2131165190 is not reachable.
+layout:notification_template_part_chronometer:2131165191 is not reachable.
+layout:notification_template_part_time:2131165192 is not reachable.
+string:call_notification_answer_action:2131230722 is not reachable.
+string:call_notification_answer_video_action:2131230723 is not reachable.
+string:call_notification_decline_action:2131230724 is not reachable.
+string:call_notification_hang_up_action:2131230725 is not reachable.
+string:call_notification_incoming_text:2131230726 is not reachable.
+string:call_notification_ongoing_text:2131230727 is not reachable.
+string:call_notification_screening_text:2131230728 is not reachable.
+string:common_signin_button_text:2131230745 is not reachable.
+string:common_signin_button_text_long:2131230746 is not reachable.
+string:status_bar_notification_info_overflow:2131230749 is not reachable.
+style:TextAppearance_Compat_Notification:2131296256 is not reachable.
+style:TextAppearance_Compat_Notification_Info:2131296257 is not reachable.
+style:TextAppearance_Compat_Notification_Line2:2131296258 is not reachable.
+style:TextAppearance_Compat_Notification_Time:2131296259 is not reachable.
+style:TextAppearance_Compat_Notification_Title:2131296260 is not reachable.
+style:Widget_Compat_NotificationActionContainer:2131296261 is not reachable.
+style:Widget_Compat_NotificationActionText:2131296262 is not reachable.
+styleable:Capability:2131361792 is not reachable.
+styleable:ColorStateListItem:2131361793 is not reachable.
+styleable:FontFamily:2131361794 is not reachable.
+styleable:FontFamilyFont:2131361795 is not reachable.
+styleable:FontFamilyProviderFallback:2131361796 is not reachable.
+styleable:GradientColor:2131361797 is not reachable.
+styleable:GradientColorItem:2131361798 is not reachable.
+styleable:LoadingImageView:2131361799 is not reachable.
+styleable:SignInButton:2131361800 is not reachable.

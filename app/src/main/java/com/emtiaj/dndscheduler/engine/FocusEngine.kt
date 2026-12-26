@@ -114,7 +114,7 @@ object FocusEngine {
                 extra += MosquePlaces.windows(places, p, m?.name ?: "", context.getString(R.string.at_mosque), pw, now)
             }
             extra += CalendarSource.windows(context, s.calendar, from, to, context.getString(R.string.calendar_event_untitled))
-            // 5.0: asleep, as a Wear OS watch says.
+            // 5.0: asleep, as the phone's sleep detection says.
             WatchSleep.liveWindow(WatchSleep.liveEnabled(context), WatchSleep.asleepSince(context), now, context.getString(R.string.sleep_watch_label))?.let { extra += it }
             // 5.0: driving.
             SmartAuto.drivingWindow(SmartAuto.settings(context), SmartAuto.drivingSince(context), now, context.getString(R.string.driving_label))?.let { extra += it }
@@ -152,7 +152,7 @@ object FocusEngine {
         if (reason == AlarmScheduler.KIND_CHECK) prefs.verifyAt = 0
         // 5.0: geofences don't survive a reboot or an update; put them back.
         if (reason == "boot" || reason == "updated" || reason == "places") runCatching { MosquePlaces.sync(app) }
-        if (reason == "boot" || reason == "updated" || reason == "auto") runCatching { SmartAuto.syncDriving(app) }
+        if (reason == "boot" || reason == "updated" || reason == "auto") { runCatching { SmartAuto.syncDriving(app) }; runCatching { WatchSleep.syncLive(app) } }
         WatchSleep.asleepSince(app)?.let { if (!it.plusSeconds(WatchSleep.MAX_HOURS * 3600).isAfter(now)) WatchSleep.setAsleep(app, null) }
         SmartAuto.drivingSince(app)?.let { if (!it.plusSeconds(SmartAuto.DRIVE_MAX_HOURS * 3600).isAfter(now)) SmartAuto.setDriving(app, null) }
         // A stay that ran past the safety cap ends here, so the next arrival counts fresh.

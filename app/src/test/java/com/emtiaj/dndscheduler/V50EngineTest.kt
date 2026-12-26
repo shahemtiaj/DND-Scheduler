@@ -154,18 +154,36 @@ class V50EngineTest {
         assertFalse(quiet)
     }
 
-    // ---- Watch sleep ----
+    // ---- Sleep detection (phone only) ----
 
-    @Test fun watchSaysAsleepThenAwake() = runBlocking {
-        assertTrue(WatchSleep.onMessage(ctx, "asleep", Instant.now())); reconcile("watch-sleep")
+    /** A time zone in which "now" is 11 pm, so the night rule passes whatever time the test runs. */
+    private fun nightZone(): java.time.ZoneId {
+        val h = Instant.now().atZone(java.time.ZoneOffset.UTC).hour
+        var off = 23 - h; if (off > 14) off -= 24; if (off < -12) off += 24
+        return java.time.ZoneOffset.ofHours(off)
+    }
+
+    @Test fun phoneSleepDetectionNeedsTwoSureReadingsAtNight() = runBlocking {
+        val z = nightZone()
+        assertFalse("off by default", WatchSleep.onReading(ctx, 95, Instant.now(), z))
+        WatchSleep.setLiveEnabled(ctx, true)
+        assertFalse("one sure reading is not enough", WatchSleep.onReading(ctx, 95, Instant.now(), z))
+        assertFalse("an unsure reading resets", WatchSleep.onReading(ctx, 60, Instant.now(), z))
+        assertFalse(WatchSleep.onReading(ctx, 90, Instant.now(), z))
+        assertTrue(WatchSleep.onReading(ctx, 92, Instant.now(), z)); reconcile("sleep-detect")
         assertTrue(quiet)
         assertEquals(QuietSource.SLEEP_TRACK, state()!!.primary.source)
-        assertFalse("a second 'asleep' changes nothing", WatchSleep.onMessage(ctx, "asleep", Instant.now()))
-        assertTrue(WatchSleep.onMessage(ctx, "awake", Instant.now())); reconcile("watch-sleep")
+        assertNull("open-ended until you wake", state()!!.until)
+        assertFalse("still asleep", WatchSleep.onReading(ctx, 70, Instant.now(), z))
+        assertTrue(WatchSleep.onReading(ctx, 10, Instant.now(), z)); reconcile("sleep-detect")
         assertFalse(quiet)
-        assertFalse(WatchSleep.onMessage(ctx, "garbage", Instant.now()))
-        WatchSleep.setLiveEnabled(ctx, false)
-        assertFalse(WatchSleep.onMessage(ctx, "asleep", Instant.now()))
+    }
+
+    @Test fun phoneSleepDetectionIgnoresDaytime() {
+        WatchSleep.setLiveEnabled(ctx, true)
+        val noon = java.time.ZonedDateTime.of(2026, 12, 26, 13, 0, 0, 0, java.time.ZoneOffset.UTC).toInstant()
+        repeat(4) { assertFalse(WatchSleep.onReading(ctx, 99, noon, java.time.ZoneOffset.UTC)) }
+        assertNull(WatchSleep.asleepSince(ctx))
     }
 
     // ---- Summary after quiet time ----

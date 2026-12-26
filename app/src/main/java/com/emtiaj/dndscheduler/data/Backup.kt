@@ -91,7 +91,7 @@ object Backup {
 
     /** Keys that describe this phone or this moment, never copied. */
     private val SKIP = setOf(
-        "at", "since", "shown", "pending", "drive_since", "asleep_since", "sleep_checked", "owed",
+        "at", "since", "shown", "pending", "drive_since", "asleep_since", "sure_count", "sleep_checked", "owed",
         "missed_calls", "missed_msgs", "missed_other", "missed_apps", "missed_keys",
     )
 

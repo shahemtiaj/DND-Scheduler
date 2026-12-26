@@ -1,0 +1,8 @@
+com.emtiaj.dndscheduler.wear
+drawable ic_watch_app
+string app_name
+string off_text
+string on_text
+string title
+string turn_off
+string turn_on
