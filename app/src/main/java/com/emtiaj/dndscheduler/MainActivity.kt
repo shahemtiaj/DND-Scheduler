@@ -239,7 +239,10 @@ fun AppRoot(
         composable(Routes.AUTOMATIONS) { AutomationsScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.CALLS) { com.emtiaj.dndscheduler.ui.settings.QuietModesScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.RELIABILITY) {
-            com.emtiaj.dndscheduler.ui.reliability.ReliabilityScreen(vm, onBack = { nav.popBackStack() }, onOpenLog = { nav.navigate(Routes.LOG) })
+            com.emtiaj.dndscheduler.ui.reliability.ReliabilityScreen(
+                vm, onBack = { nav.popBackStack() }, onOpenLog = { nav.navigate(Routes.LOG) },
+                onOpenMosques = { nav.navigate(Routes.MOSQUES) }, onOpenAutomations = { nav.navigate(Routes.AUTOMATIONS) },
+            )
         }
         composable(Routes.TIMETABLES) { com.emtiaj.dndscheduler.ui.salah.MosqueTimetablesScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.CALENDAR) { com.emtiaj.dndscheduler.ui.salah.IslamicCalendarScreen(vm, onBack = { nav.popBackStack() }) }
@@ -342,6 +345,8 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                             onReplayTutorial = { tutorialStep = 0; vm.replayTutorial(); tab = Tabs.TODAY },
                             onOpenReliability = { nav.navigate(Routes.RELIABILITY) },
                             onOpenMore = { nav.navigate(Routes.MORE) },
+                            onOpenMosques = { nav.navigate(Routes.MOSQUES) },
+                            onOpenCalendar = { nav.navigate(Routes.CALENDAR) },
                         )
                     }
                 }

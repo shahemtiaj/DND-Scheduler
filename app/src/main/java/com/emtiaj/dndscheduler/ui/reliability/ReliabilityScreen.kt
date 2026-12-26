@@ -41,6 +41,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,7 +102,7 @@ private val Blue = Color(0xFF2F6BFF)
 fun brandName(): String = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
 
 @Composable
-fun ReliabilityScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Unit) {
+fun ReliabilityScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Unit, onOpenMosques: () -> Unit = {}, onOpenAutomations: () -> Unit = {}) {
     val ctx = LocalContext.current
     val health by vm.health.collectAsStateWithLifecycle()
     val log by vm.reliabilityLog.collectAsStateWithLifecycle()
@@ -132,6 +135,9 @@ fun ReliabilityScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Un
             }
             SectionFooter(stringResource(if (score == 100) R.string.rel_setup_footer_ok else R.string.rel_setup_footer))
         }
+
+        // 5.0 features that are switched on but still miss a permission, each with the way to fix it.
+        item(key = "features") { FeatureGaps(onOpenMosques, onOpenAutomations) }
 
         item(key = "timing") {
             SectionHeader(stringResource(R.string.rel_timing))
@@ -458,4 +464,44 @@ fun ReliabilityLogScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
         item { Spacer(Modifier.height(8.dp)); SectionFooter(stringResource(R.string.rel_log_footer)) }
     }
+}
+
+
+/** One place that lists every switched-on feature that can't work yet, and why. */
+@Composable
+private fun FeatureGaps(onOpenMosques: () -> Unit, onOpenAutomations: () -> Unit) {
+    val ctx = LocalContext.current
+    var tick by remember { mutableStateOf(0) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose { } }
+    val watchMissing by androidx.compose.runtime.produceState(false, tick) {
+        value = com.emtiaj.dndscheduler.engine.WatchSleep.autoMatch(ctx) && com.emtiaj.dndscheduler.engine.WatchSleep.available(ctx) &&
+            !com.emtiaj.dndscheduler.engine.WatchSleep.granted(ctx)
+    }
+    val gaps = remember(tick, watchMissing) {
+        val P = com.emtiaj.dndscheduler.engine.MosquePlaces
+        val A = com.emtiaj.dndscheduler.engine.SmartAuto
+        val auto = A.settings(ctx)
+        buildList {
+            if (P.settings(ctx).enabled && !(P.hasFine(ctx) && P.hasBackground(ctx)))
+                add(Triple(R.string.mosque_auto_title, R.string.ux_gap_location, onOpenMosques))
+            if (auto.driving && !A.hasActivityPermission(ctx))
+                add(Triple(R.string.driving_title, R.string.ux_gap_activity, onOpenAutomations))
+            if (auto.summary && !A.listenerEnabled(ctx))
+                add(Triple(R.string.missed_title, R.string.ux_gap_listener, onOpenAutomations))
+            if (watchMissing) add(Triple(R.string.sleep_watch_section, R.string.ux_gap_health, onOpenAutomations))
+        }
+    }
+    if (gaps.isEmpty()) return
+    SectionHeader(stringResource(R.string.ux_gap_title))
+    GroupedCard(Modifier.testTag("feature-gaps")) {
+        gaps.forEachIndexed { i, (title, why, open) ->
+            if (i > 0) RowDivider(16.dp)
+            ListRow(
+                title = stringResource(title), subtitle = stringResource(why),
+                trailing = { StatusChip(false, "", stringResource(R.string.fix)) },
+                onClick = open,
+            )
+        }
+    }
+    SectionFooter(stringResource(R.string.ux_gap_footer))
 }

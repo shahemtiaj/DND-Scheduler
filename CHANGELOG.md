@@ -13,6 +13,14 @@
 - Privacy policy updated for location, activity, Health Connect, notification access and the two online features. INTERNET permission added (online mosque search and Google Maps links only).
 - TRANSLATING.md and a "Help translate" row in About.
 
+### Easier to use
+- Search at the top of Settings finds any setting or feature in English or Bangla ("qibla", "কিবলা", "battery", "গাড়ি") and goes straight to it.
+- Salah tab: today's times now come right after the next prayer. The tracker shows today's five prayers and the streak; history, stats and the qaza goal open with one tap. Qibla, mosques, the Islamic calendar and the poster sit together in one Tools grid.
+- "Ask after each prayer" moved to Salah › Setup with the other Salah settings.
+- Settings lists Auto-silence at mosques and the Islamic calendar under Prayer and quiet.
+- Home: "Coming up" shows the next three (always including the next prayer), with "Show all".
+- Reliability: a new list of features that are on but still miss a permission (location, physical activity, notification access, Health Connect), each one tap from its fix.
+
 ## 4.2.0 (versionCode 7) "Ramadan-ready"
 - New: Prayer tracker on the Salah tab. Tap a prayer to mark it prayed, missed, or clear it. A streak counts whole days with all five done (an unfinished today doesn't break it). A 30-day grid, the best streak, 30-day percentage, and qaza still owed with "Made one up" (clears the oldest first). Optional quiet "Did you pray Asr?" notification with Prayed / Missed when each prayer's silence ends (not for Tahajjud or Eid). Kept on the phone only.
 - New: Qibla compass (rotation sensor plus magnetic declination, so it points to true north) with "Turn left/right N°", a vibration when facing the Qibla, a calibration hint, and the distance to the Kaaba. Phones with no compass get the bearing in degrees.

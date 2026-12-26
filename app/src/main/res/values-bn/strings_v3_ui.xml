@@ -100,7 +100,7 @@
     <string name="method_russia">রাশিয়া</string>
 
     <string name="automations">অটোমেশন</string>
-    <string name="automations_sub">চার্জ, মিটিং, ঘুম, ফোকাস টাইমার, ছুটি</string>
+    <string name="automations_sub">গাড়ি চালানো, ঘড়ি দিয়ে ঘুম, চার্জ, মিটিং, ছুটি</string>
     <string name="charging_sleep">চার্জে দিলে ঘুম মোড</string>
     <string name="charging_sleep_sub">%1$s-এর পর চার্জে দিলে %2$s পর্যন্ত সাইলেন্ট</string>
     <string name="from_time">কখন থেকে</string>

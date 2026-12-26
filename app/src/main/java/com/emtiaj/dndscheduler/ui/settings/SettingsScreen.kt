@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Restore
@@ -65,6 +66,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.emtiaj.dndscheduler.BuildConfig
 import com.emtiaj.dndscheduler.R
 import com.emtiaj.dndscheduler.data.ThemeMode
@@ -135,14 +137,63 @@ fun SettingsScreen(
     onReplayTutorial: () -> Unit = {},
     onOpenReliability: () -> Unit = {},
     onOpenMore: () -> Unit = {},
+    onOpenMosques: () -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
     val health by vm.health.collectAsStateWithLifecycle()
     var langDialog by remember { mutableStateOf(false) }
     var tileDialog by remember { mutableStateOf(false) }
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val results = remember(query) { SettingsSearch.find(query) { ctx.getString(it) } }
+    fun go(t: SettingsSearch.Target) {
+        focus.clearFocus(); query = ""
+        when (t) {
+            SettingsSearch.Target.SALAH -> onOpenPrayer()
+            SettingsSearch.Target.SALAH_SETUP -> { vm.requestSalahSetup(); onOpenPrayer() }
+            SettingsSearch.Target.MOSQUES -> onOpenMosques()
+            SettingsSearch.Target.CALENDAR -> onOpenCalendar()
+            SettingsSearch.Target.CALLS -> onOpenCalls()
+            SettingsSearch.Target.AUTOMATIONS -> onOpenAutomations()
+            SettingsSearch.Target.RELIABILITY -> onOpenReliability()
+            SettingsSearch.Target.MORE -> onOpenMore()
+            SettingsSearch.Target.ABOUT -> onOpenAbout()
+            SettingsSearch.Target.PRIVACY -> onOpenPrivacy()
+            SettingsSearch.Target.TOUR -> onReplayTutorial()
+            // Items on this screen: list order is title, search, reliability, prayer, automations, app.
+            SettingsSearch.Target.HERE_QUIET -> scope.launch { listState.animateScrollToItem(4) }
+            SettingsSearch.Target.HERE_APP -> scope.launch { listState.animateScrollToItem(5) }
+        }
+    }
 
-    LargeTitleList(title = stringResource(R.string.tab_settings), contentPadding = padding) {
+    LargeTitleList(title = stringResource(R.string.tab_settings), contentPadding = padding, state = listState) {
+        item(key = "search") {
+            Box(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(AppTheme.ext.card).padding(4.dp).testTag("settings-search")) {
+                com.emtiaj.dndscheduler.ui.components.SearchField(query, { query = it }, stringResource(R.string.ux_search_hint))
+            }
+        }
+        if (query.isNotBlank()) {
+            item(key = "results") {
+                if (results.isEmpty()) {
+                    SectionFooter(stringResource(R.string.ux_search_none))
+                } else {
+                    GroupedCard(Modifier.padding(top = 12.dp)) {
+                        results.forEachIndexed { i, e ->
+                            if (i > 0) RowDivider(16.dp)
+                            ListRow(
+                                title = stringResource(e.title), subtitle = stringResource(e.where), chevron = true,
+                                modifier = Modifier.testTag("search-result-$i"), onClick = { go(e.target) },
+                            )
+                        }
+                    }
+                }
+            }
+            return@LargeTitleList
+        }
         item(key = "reliability") {
             val score = Health.score(health)
             val left = health.count { !it.ok }
@@ -177,6 +228,20 @@ fun SettingsScreen(
                     subtitle = if (s.prayer.enabled) stringResource(R.string.on_for_city, com.emtiaj.dndscheduler.ui.salah.placeName(ctx, s.prayer.place))
                     else stringResource(R.string.salah_sub_off),
                     leading = { IconTile(Icons.Rounded.Mosque, Green) }, chevron = true, onClick = onOpenPrayer,
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.mosque_auto_title),
+                    subtitle = stringResource(R.string.mosque_auto_card_sub),
+                    leading = { IconTile(Icons.Rounded.Place, Green) }, chevron = true, onClick = onOpenMosques,
+                    modifier = Modifier.testTag("open-mosques"),
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.cal_title),
+                    subtitle = stringResource(R.string.ux_calendar_sub),
+                    leading = { IconTile(Icons.Rounded.CalendarMonth, Indigo) }, chevron = true, onClick = onOpenCalendar,
+                    modifier = Modifier.testTag("open-calendar"),
                 )
                 RowDivider()
                 ListRow(

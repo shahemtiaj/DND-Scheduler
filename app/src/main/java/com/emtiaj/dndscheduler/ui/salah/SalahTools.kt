@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +41,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Undo
@@ -122,7 +125,7 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
     val marks = remember(date, version, minuteTick) { PrayerTracker.day(ctx, date) }
     val stats = remember(date, version, minuteTick) { PrayerTracker.stats(ctx, date) }
     val history = remember(date, version, minuteTick) { PrayerTracker.history(ctx) }
-    var ask by remember { mutableStateOf(PrayerTracker.askAfter(ctx)) }
+    var showHistory by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val ext = AppTheme.ext
 
     Spacer(Modifier.height(8.dp))
@@ -170,18 +173,6 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            MonthGrid(history, date)
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    listOf(
-                        stringResource(R.string.tracker_best, TimeFormat.number(ctx, stats.best)),
-                        stringResource(R.string.tracker_month, TimeFormat.number(ctx, stats.last30Pct)),
-                    ).joinToString("  ·  "),
-                    style = MaterialTheme.typography.labelMedium, color = ext.textSecondary, modifier = Modifier.weight(1f),
-                )
-            }
             if (stats.owed > 0) {
                 Spacer(Modifier.height(12.dp))
                 Row(
@@ -201,7 +192,7 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
                     )
                 }
             }
-            if (stats.owed > 0) {
+            if (stats.owed > 0 && showHistory) {
                 // Qaza planner: a small daily goal and how long it will take.
                 val goal = remember(version) { com.emtiaj.dndscheduler.engine.Milestones.goal(ctx) }
                 val doneToday = remember(version, minuteTick) { com.emtiaj.dndscheduler.engine.Milestones.madeUpOn(ctx, date) }
@@ -230,15 +221,99 @@ fun PrayerTrackerCard(date: LocalDate, minuteTick: Long) {
                     MiniStepper(goal, tag = "qaza-goal") { com.emtiaj.dndscheduler.engine.Milestones.setGoal(ctx, it); version++ }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.tracker_ask), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.tracker_ask_sub), style = MaterialTheme.typography.labelSmall, color = ext.textSecondary)
+            androidx.compose.animation.AnimatedVisibility(showHistory) {
+                Column {
+                    Spacer(Modifier.height(16.dp))
+                    MonthGrid(history, date)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        listOf(
+                            stringResource(R.string.tracker_best, TimeFormat.number(ctx, stats.best)),
+                            stringResource(R.string.tracker_month, TimeFormat.number(ctx, stats.last30Pct)),
+                        ).joinToString("  ·  "),
+                        style = MaterialTheme.typography.labelMedium, color = ext.textSecondary,
+                    )
                 }
-                AppSwitch(ask, { ask = it; PrayerTracker.setAskAfter(ctx, it) }, tag = "tracker-ask")
             }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                stringResource(if (showHistory) R.string.ux_less else if (stats.owed > 0) R.string.ux_tracker_more_qaza else R.string.ux_tracker_more),
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { showHistory = !showHistory }
+                    .testTag("tracker-more").padding(vertical = 6.dp, horizontal = 2.dp),
+            )
         }
+    }
+}
+
+/** The "Ask after each prayer" switch, now kept with the other Salah settings. */
+@Composable
+fun TrackerAskRow() {
+    val ctx = LocalContext.current
+    var ask by remember { mutableStateOf(PrayerTracker.askAfter(ctx)) }
+    com.emtiaj.dndscheduler.ui.components.ListRow(
+        title = stringResource(R.string.tracker_ask), subtitle = stringResource(R.string.tracker_ask_sub),
+        trailing = { AppSwitch(ask, { ask = it; PrayerTracker.setAskAfter(ctx, it) }, tag = "tracker-ask") },
+    )
+}
+
+/**
+ * The Salah tools in one 2 by 2 grid: Qibla, mosques, the Islamic calendar and the poster.
+ * Each tile says its state at a glance, so nothing needs a card of its own.
+ */
+@Composable
+fun SalahToolsGrid(cfg: PrayerConfig, date: LocalDate, onOpenMosques: () -> Unit, onOpenCalendar: () -> Unit) {
+    val ctx = LocalContext.current
+    var qibla by remember { mutableStateOf(false) }
+    var poster by remember { mutableStateOf(false) }
+    val bearing = remember(cfg.place) { Qibla.bearing(cfg.place.lat, cfg.place.lng) }
+    val places = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.settings(ctx) }
+    val saved = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.mosques(ctx) }
+    val at = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.presence(ctx) }
+    val next = remember(date, cfg.hijriOffset) { com.emtiaj.dndscheduler.engine.IslamicCalendar.upcoming(cfg, date, 1).firstOrNull() }
+    val mosqueSub = when {
+        at != null && places.enabled -> stringResource(R.string.ux_tile_mosque_here)
+        places.enabled && saved.isNotEmpty() -> stringResource(R.string.mosque_auto_count, TimeFormat.number(ctx, saved.size))
+        else -> stringResource(R.string.ux_tile_mosque_off)
+    }
+    val calSub = next?.let {
+        val days = java.time.temporal.ChronoUnit.DAYS.between(date, if (it.night) it.date.minusDays(1) else it.date).toInt()
+        val name = FocusEngine.eventName(ctx, it.kind)
+        when (days) {
+            0 -> stringResource(R.string.cal_next_today, name)
+            1 -> stringResource(R.string.cal_next_tomorrow, name)
+            else -> stringResource(R.string.cal_next_in, name, TimeFormat.number(ctx, days))
+        }
+    } ?: TimeFormat.hijri(ctx, cfg.hijri(date))
+    com.emtiaj.dndscheduler.ui.components.SectionHeader(stringResource(R.string.ux_tools))
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GridTile(Icons.Rounded.Explore, Emerald, stringResource(R.string.qibla),
+                stringResource(R.string.qibla_tile_sub, TimeFormat.number(ctx, bearing.toInt())), "tool-qibla", Modifier.weight(1f)) { qibla = true }
+            GridTile(Icons.Rounded.Mosque, Color(0xFF0E9F6E), stringResource(R.string.ux_tile_mosques), mosqueSub, "places-card", Modifier.weight(1f), onOpenMosques)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GridTile(Icons.Rounded.CalendarMonth, Color(0xFF6366F1), stringResource(R.string.cal_title), calSub, "cal-card", Modifier.weight(1f), onOpenCalendar)
+            GridTile(Icons.Rounded.Print, Color(0xFF2F6BFF), stringResource(R.string.poster), stringResource(R.string.ux_tile_poster), "tool-poster", Modifier.weight(1f)) { poster = true }
+        }
+    }
+    if (qibla) QiblaSheet(cfg) { qibla = false }
+    if (poster) PosterDialog(cfg) { poster = false }
+}
+
+@Composable
+private fun GridTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, title: String, sub: String, tag: String,
+    modifier: Modifier, onClick: () -> Unit,
+) {
+    Column(
+        modifier.heightIn(min = 112.dp).clip(RoundedCornerShape(22.dp)).background(AppTheme.ext.card)
+            .clickable(role = Role.Button, onClick = onClick).testTag(tag).padding(14.dp),
+    ) {
+        com.emtiaj.dndscheduler.ui.components.IconTile(icon, tint, size = 34.dp, corner = 10.dp)
+        Spacer(Modifier.height(12.dp))
+        Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(sub, style = MaterialTheme.typography.labelSmall, color = AppTheme.ext.textSecondary, maxLines = 2)
     }
 }
 
@@ -348,71 +423,6 @@ private fun MonthGrid(history: Map<LocalDate, List<Mark>>, today: LocalDate) {
                 )
             }
         }
-    }
-}
-
-// ---------------------------------------------------------------------------------
-// Qibla and poster tiles
-// ---------------------------------------------------------------------------------
-
-@Composable
-fun SalahToolTiles(cfg: PrayerConfig) {
-    var qibla by remember { mutableStateOf(false) }
-    var poster by remember { mutableStateOf(false) }
-    val bearing = remember(cfg.place) { Qibla.bearing(cfg.place.lat, cfg.place.lng) }
-    val ctx = LocalContext.current
-    Spacer(Modifier.height(8.dp))
-    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ToolTile(
-            Icons.Rounded.Explore, stringResource(R.string.qibla), stringResource(R.string.qibla_tile_sub, TimeFormat.number(ctx, bearing.toInt())),
-            listOf(Color(0xFF0B3D2E), Color(0xFF12704F)), "tool-qibla", Modifier.weight(1f),
-        ) { qibla = true }
-        ToolTile(
-            Icons.Rounded.Print, stringResource(R.string.poster), stringResource(R.string.poster_tile_sub),
-            listOf(Color(0xFF13285E), Color(0xFF2F6BFF)), "tool-poster", Modifier.weight(1f),
-        ) { poster = true }
-    }
-    if (qibla) QiblaSheet(cfg) { qibla = false }
-    if (poster) PosterDialog(cfg) { poster = false }
-}
-
-@Composable
-private fun ToolTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, colors: List<Color>, tag: String,
-    modifier: Modifier, onClick: () -> Unit,
-) {
-    Column(
-        modifier.clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(colors))
-            .clickable(role = Role.Button, onClick = onClick).testTag(tag).padding(16.dp),
-    ) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(title, style = MaterialTheme.typography.titleSmall, color = Color.White)
-        Text(sub, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 2)
-    }
-}
-
-/** 5.0: entry to mosque auto-silence, with its state at a glance. */
-@Composable
-fun MosqueAutoCard(onOpen: () -> Unit) {
-    val ctx = LocalContext.current
-    val s = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.settings(ctx) }
-    val list = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.mosques(ctx) }
-    val at = remember { com.emtiaj.dndscheduler.engine.MosquePlaces.presence(ctx) }
-    Spacer(Modifier.height(8.dp))
-    GroupedCard {
-        com.emtiaj.dndscheduler.ui.components.ListRow(
-            stringResource(R.string.mosque_auto_title), modifier = Modifier.testTag("places-card"),
-            subtitle = when {
-                at != null && s.enabled -> stringResource(R.string.mosque_here_now_at, list.firstOrNull { it.id == at.mosqueId }?.name ?: "")
-                s.enabled && list.isNotEmpty() -> stringResource(R.string.mosque_auto_count, TimeFormat.number(ctx, list.size))
-                else -> stringResource(R.string.mosque_auto_card_sub)
-            },
-            leading = { com.emtiaj.dndscheduler.ui.components.IconTile(Icons.Rounded.Explore, Emerald) },
-            chevron = true, onClick = onOpen,
-        )
     }
 }
 

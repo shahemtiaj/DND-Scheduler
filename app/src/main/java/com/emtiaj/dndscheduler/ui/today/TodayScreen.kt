@@ -888,6 +888,14 @@ private fun Banner(icon: ImageVector, tint: Color, title: String, text: String, 
 @Composable
 private fun ComingUp(items: List<QuietWindow>, now: Instant, masterEnabled: Boolean, onOpenPrayer: () -> Unit = {}) {
     val ctx = LocalContext.current
+    // The next three at a glance; the rest one tap away, so the home screen stays short.
+    var all by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // The next prayer always stays in the short list.
+    val shown = if (all) items else {
+        val firstPrayer = items.firstOrNull { it.source == QuietSource.PRAYER }
+        val top = items.take(3)
+        if (firstPrayer == null || firstPrayer in top) top else items.filter { it in top || it == firstPrayer }
+    }
     GroupedCard {
         if (items.isEmpty()) {
             Text(
@@ -896,10 +904,10 @@ private fun ComingUp(items: List<QuietWindow>, now: Instant, masterEnabled: Bool
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
             )
         }
-        items.forEachIndexed { i, w ->
+        shown.forEachIndexed { i, w ->
             if (i > 0) RowDivider(60.dp)
             val active = now in w
-            val firstPrayer = w.source == QuietSource.PRAYER && items.indexOfFirst { it.source == QuietSource.PRAYER } == i
+            val firstPrayer = w.source == QuietSource.PRAYER && shown.indexOfFirst { it.source == QuietSource.PRAYER } == i
             Row(
                 Modifier.fillMaxWidth()
                     .then(if (w.source == QuietSource.PRAYER) Modifier.clickable(role = Role.Button, onClick = onOpenPrayer) else Modifier)
@@ -916,6 +924,15 @@ private fun ComingUp(items: List<QuietWindow>, now: Instant, masterEnabled: Bool
                 if (active) Pill(stringResource(R.string.now_label), MaterialTheme.colorScheme.primary)
                 else Text(TimeFormat.durationBetween(ctx, now, w.start), style = MaterialTheme.typography.labelMedium, color = AppTheme.ext.textSecondary)
             }
+        }
+        if (items.size > shown.size || all && items.size > 3) {
+            RowDivider(16.dp)
+            Text(
+                if (all) stringResource(R.string.ux_less) else stringResource(R.string.ux_show_all, TimeFormat.number(ctx, items.size)),
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { all = !all }.testTag("coming-more")
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            )
         }
     }
 }

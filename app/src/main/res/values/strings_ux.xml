@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 5.0 usability pass -->
+    <string name="ux_less">Show less</string>
+    <string name="ux_show_all">Show all (%1$s)</string>
+    <string name="ux_tracker_more">History and stats</string>
+    <string name="ux_tracker_more_qaza">History, stats and qaza goal</string>
+    <string name="ux_tools">Tools</string>
+    <string name="ux_tile_mosques">Mosques</string>
+    <string name="ux_tile_mosque_here">At a mosque now · quiet</string>
+    <string name="ux_tile_mosque_off">Goes quiet when you arrive</string>
+    <string name="ux_tile_poster">Print the jamaat times</string>
+    <string name="ux_search_hint">Search settings and features</string>
+    <string name="ux_search_none">Nothing found. Try another word, like “qibla” or “battery”.</string>
+    <string name="ux_where_salah_setup">Salah › Setup</string>
+    <string name="ux_calendar_sub">Special days, fasting reminders, quiet nights</string>
+    <string name="ux_gap_title">Turned on, but needs a permission</string>
+    <string name="ux_gap_location">Allow location “All the time”, so it works when the app is closed</string>
+    <string name="ux_gap_activity">Allow physical activity, so the phone knows you’re driving</string>
+    <string name="ux_gap_listener">Allow notification access, so it can count what came in</string>
+    <string name="ux_gap_health">Allow Health Connect to read your sleep</string>
+    <string name="ux_gap_footer">Tap one to open its screen and allow it.</string>
+</resources>

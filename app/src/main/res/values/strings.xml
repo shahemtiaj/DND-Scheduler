@@ -9,7 +9,7 @@
 
     <!-- State -->
     <string name="focus_on">On</string>
-    <string name="focus_off">Focus is off</string>
+    <string name="focus_off">Ringing normally</string>
     <string name="state_off_short">Off</string>
     <string name="state_quiet_now">Quiet now</string>
     <string name="state_paused">Paused by you</string>

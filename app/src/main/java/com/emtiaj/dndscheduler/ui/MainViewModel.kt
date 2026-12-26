@@ -230,6 +230,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val pendingSalahWizard = _pendingSalahWizard.asStateFlow()
     fun requestSalahWizard() { _pendingSalahWizard.value = true }
     fun consumeSalahWizard() { _pendingSalahWizard.value = false }
+    /** Opens the Salah tab on its Setup part (from Settings search). */
+    private val _pendingSalahSetup = MutableStateFlow(false)
+    val pendingSalahSetup = _pendingSalahSetup.asStateFlow()
+    fun requestSalahSetup() { _pendingSalahSetup.value = true }
+    fun consumeSalahSetup() { _pendingSalahSetup.value = false }
 
     fun finishOnboarding() {
         prefs.setOnboardingDone()

@@ -105,7 +105,7 @@
 
     <!-- Settings and automations -->
     <string name="automations">Automations</string>
-    <string name="automations_sub">Charging, meetings, bedtime, focus timer, vacation</string>
+    <string name="automations_sub">Driving, sleep from your watch, charging, meetings, bedtime, vacation</string>
     <string name="charging_sleep">Sleep when charging</string>
     <string name="charging_sleep_sub">Plug in after %1$s, quiet until %2$s</string>
     <string name="from_time">From</string>

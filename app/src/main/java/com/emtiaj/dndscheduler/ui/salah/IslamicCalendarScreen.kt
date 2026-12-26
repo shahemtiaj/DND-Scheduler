@@ -256,27 +256,3 @@ private fun MonthGrid(cfg: PrayerConfig, start: LocalDate, today: LocalDate) {
         }
     }
 }
-
-/** 5.0: entry card on the Salah tab, with the next big day. */
-@Composable
-fun IslamicCalendarCard(cfg: PrayerConfig, today: LocalDate, onOpen: () -> Unit) {
-    val ctx = LocalContext.current
-    val next = remember(today, cfg.hijriOffset) { IslamicCalendar.upcoming(cfg, today, 1).firstOrNull() }
-    Spacer(Modifier.height(8.dp))
-    GroupedCard {
-        ListRow(
-            stringResource(R.string.cal_title), modifier = Modifier.testTag("cal-card"),
-            subtitle = next?.let {
-                val days = ChronoUnit.DAYS.between(today, if (it.night) it.date.minusDays(1) else it.date).toInt()
-                val name = FocusEngine.eventName(ctx, it.kind)
-                when (days) {
-                    0 -> stringResource(R.string.cal_next_today, name)
-                    1 -> stringResource(R.string.cal_next_tomorrow, name)
-                    else -> stringResource(R.string.cal_next_in, name, TimeFormat.number(ctx, days))
-                }
-            } ?: TimeFormat.hijri(ctx, cfg.hijri(today)),
-            leading = { IconTile(Icons.Rounded.CalendarMonth, Color(0xFF6366F1)) },
-            chevron = true, onClick = onOpen,
-        )
-    }
-}

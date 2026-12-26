@@ -214,6 +214,10 @@ fun SalahScreen(
     androidx.compose.runtime.LaunchedEffect(pendingWizard) {
         if (pendingWizard) { vm.consumeSalahWizard(); part = SalahPart.SETUP; wizard = true }
     }
+    val pendingSetup by vm.pendingSalahSetup.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(pendingSetup) {
+        if (pendingSetup) { vm.consumeSalahSetup(); part = SalahPart.SETUP }
+    }
 
     LargeTitleList(
         title = stringResource(R.string.tab_salah),
@@ -262,11 +266,6 @@ fun SalahScreen(
                 }
             }
 
-            // 4.2: tracker, Qibla and the mosque poster.
-            item(key = "tracker") { PrayerTrackerCard(date, now.epochSecond / 60) }
-            item(key = "tools") { SalahToolTiles(cfg) }
-            item(key = "places") { MosqueAutoCard(onOpenMosques) }
-            item(key = "calendar") { IslamicCalendarCard(cfg, date, onOpenCalendar) }
             item(key = "times") {
                 SectionHeader(stringResource(R.string.todays_times)) {
                     if (jamaatMode && hasSeasons) Pill(seasonLabel(ctx, season, cfg).cap(), Emerald)
@@ -311,6 +310,9 @@ fun SalahScreen(
                     )
                 }
             }
+            // Today's times come first; the tracker and the tools follow.
+            item(key = "tracker") { PrayerTrackerCard(date, now.epochSecond / 60) }
+            item(key = "tools") { SalahToolsGrid(cfg, date, onOpenMosques, onOpenCalendar) }
         } else {
             // ---- Setup: the same three steps as the guided setup ----
             item(key = "guided") {
@@ -414,6 +416,11 @@ fun SalahScreen(
                     }
                 }
                 if (!jamaatMode) SectionFooter(stringResource(R.string.jumuah_footer))
+            }
+
+            item(key = "tracker-settings") {
+                SectionHeader(stringResource(R.string.tracker_title))
+                GroupedCard { TrackerAskRow() }
             }
 
             item(key = "ramadan-settings") {
