@@ -29,7 +29,7 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: m
         env:
           WANT: ${{ github.event.inputs.tags }}
@@ -64,24 +64,25 @@ jobs:
       SHA: ${{ matrix.sha }}
     steps:
       - name: Release notes from main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ci
 
       - name: Source at ${{ matrix.tag }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ matrix.sha }}
           path: src
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Build release APKs
         working-directory: src
@@ -114,7 +115,7 @@ jobs:
           sign() {  # $1 = input apk, $2 = output name
             "$BT/zipalign" -f -p 4 "$1" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" sign --ks "$RUNNER_TEMP/upload.jks" --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false \
               --out "out/$2" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" verify "out/$2"
           }
@@ -136,9 +137,20 @@ jobs:
           newest=$(grep -v '^#' ci/docs/releases/versions.txt | awk 'NF==2{t=$1} END{print t}')
           latest=false; [ "$TAG" = "$newest" ] && latest=true
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # A rebuilt version: move its tag to the commit now listed in versions.txt.
+            cur=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" -q .object.sha 2>/dev/null || true)
+            if [ -n "$cur" ] && [ "$cur" != "$SHA" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$SHA" -F force=true > /dev/null
+            fi
             gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$title" --notes-file "$notes" --latest=$latest
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
               --notes-file "$notes" --latest=$latest
           fi
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/* --clobber
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk out/SHA256SUMS.txt --clobber
+          # Drop files this build didn't make (an old .idsig, a watch APK from an earlier build).
+          keep=" $(cd out && ls *.apk SHA256SUMS.txt | tr '\n' ' ') "
+          for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); do
+            case "$keep" in *" $a "*) continue ;; esac
+            gh release delete-asset "$TAG" "$a" -R "$GITHUB_REPOSITORY" -y
+          done
