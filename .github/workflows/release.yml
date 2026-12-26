@@ -137,12 +137,20 @@ jobs:
           newest=$(grep -v '^#' ci/docs/releases/versions.txt | awk 'NF==2{t=$1} END{print t}')
           latest=false; [ "$TAG" = "$newest" ] && latest=true
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # A rebuilt version: move its tag to the commit now listed in versions.txt.
+            cur=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" -q .object.sha 2>/dev/null || true)
+            if [ -n "$cur" ] && [ "$cur" != "$SHA" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$SHA" -F force=true > /dev/null
+            fi
             gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$title" --notes-file "$notes" --latest=$latest
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
               --notes-file "$notes" --latest=$latest
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk out/SHA256SUMS.txt --clobber
-          for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '\.idsig$' || true); do
+          # Drop files this build didn't make (an old .idsig, a watch APK from an earlier build).
+          keep=" $(cd out && ls *.apk SHA256SUMS.txt | tr '\n' ' ') "
+          for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); do
+            case "$keep" in *" $a "*) continue ;; esac
             gh release delete-asset "$TAG" "$a" -R "$GITHUB_REPOSITORY" -y
           done
