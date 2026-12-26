@@ -133,10 +133,12 @@ jobs:
           notes="ci/docs/releases/$TAG.md"
           [ -f "$notes" ] || { echo "See CHANGELOG.md" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
           title="DND Scheduler ${TAG#v}"
+          newest=$(grep -v '^#' ci/docs/releases/versions.txt | awk 'NF==2{t=$1} END{print t}')
+          latest=false; [ "$TAG" = "$newest" ] && latest=true
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$title" --notes-file "$notes"
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$title" --notes-file "$notes" --latest=$latest
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
-              --notes-file "$notes" --latest=false
+              --notes-file "$notes" --latest=$latest
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/* --clobber
