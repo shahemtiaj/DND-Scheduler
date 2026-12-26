@@ -135,7 +135,7 @@ class HijriWidget : LiveWidget() {
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Text(TimeFormat.number(ctx, h.day), style = TextStyle(color = White, fontSize = if (wide) 40.sp else 34.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                 Text(months[h.month - 1] + " " + TimeFormat.number(ctx, h.year), style = TextStyle(color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                Text(today.format(DateTimeFormatter.ofPattern(if (wide) "EEEE, d MMMM" else "EEE d MMM", Locale.getDefault())),
+                Text(com.emtiaj.dndscheduler.ui.util.TimeFormat.digits(ctx, today.format(DateTimeFormatter.ofPattern(if (wide) "EEEE, d MMMM" else "EEE d MMM", Locale.getDefault()))),
                     style = TextStyle(color = WhiteSoft, fontSize = 12.sp), maxLines = 1)
                 if (next != null) {
                     Spacer(GlanceModifier.height(8.dp))

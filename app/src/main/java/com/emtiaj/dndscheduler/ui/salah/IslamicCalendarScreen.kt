@@ -129,7 +129,7 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
                         val end = start.plusDays(28)
                         val fmt = DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())
                         Text(
-                            listOf(start.format(fmt), end.format(fmt)).distinct().joinToString(" – "),
+                            TimeFormat.digits(ctx, listOf(start.format(fmt), end.format(fmt)).distinct().joinToString(" – ")),
                             style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f),
                         )
                     }
@@ -160,7 +160,7 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                     ListRow(
                         FocusEngine.eventName(ctx, ev.kind),
-                        subtitle = TimeFormat.hijri(ctx, cfg.hijri(ev.date)) + " · " + shown.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())) +
+                        subtitle = TimeFormat.hijri(ctx, cfg.hijri(ev.date)) + " · " + TimeFormat.digits(ctx, shown.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))) +
                             (if (ev.night) ", " + stringResource(R.string.cal_night_word) else "") +
                             (if (count > 1) " · " + stringResource(R.string.ux_more_nights, TimeFormat.number(ctx, count - 1)) else ""),
                         leading = { IconTile(if (ev.night) Icons.Rounded.NightsStay else if (ev.fasting) Icons.Rounded.Restaurant else Icons.Rounded.Mosque, if (ev.night) Color(0xFF6366F1) else Emerald) },

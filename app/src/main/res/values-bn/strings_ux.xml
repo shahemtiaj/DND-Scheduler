@@ -31,4 +31,5 @@
     <string name="sehri_alarm_set">ঘড়ি অ্যাপে সেট করুন</string>
     <string name="sehri_alarm_label">সেহরি</string>
     <string name="sehri_alarm_no_clock">অ্যালার্ম সেট করার মতো ঘড়ি অ্যাপ পাওয়া যায়নি</string>
+    <string name="ux_mosque_see_map">ট্যাপ করে ম্যাপে দেখুন</string>
 </resources>

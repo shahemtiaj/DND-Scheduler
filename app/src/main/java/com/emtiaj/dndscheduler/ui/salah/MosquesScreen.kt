@@ -204,8 +204,13 @@ fun MosquesScreen(onBack: () -> Unit) {
                         val atNow = MosquePlaces.presence(ctx)?.mosqueId == m.id
                         ListRow(
                             m.name,
-                            subtitle = if (atNow) stringResource(R.string.mosque_here_now) else "%.5f, %.5f".format(m.lat, m.lng),
+                            subtitle = if (atNow) stringResource(R.string.mosque_here_now) else stringResource(R.string.ux_mosque_see_map),
                             leading = { IconTile(Icons.Rounded.Mosque, if (atNow) Emerald else Color(0xFF64748B)) },
+                            // Tap to check the spot on a map.
+                            onClick = {
+                                val uri = android.net.Uri.parse("geo:${m.lat},${m.lng}?q=${m.lat},${m.lng}(" + android.net.Uri.encode(m.name) + ")")
+                                runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                            },
                             trailing = {
                                 Icon(
                                     Icons.Rounded.DeleteOutline, stringResource(R.string.delete), tint = AppTheme.ext.textSecondary,
