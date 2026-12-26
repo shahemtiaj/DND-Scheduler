@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ProgressBar
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:minWidth="0dp" android:minHeight="0dp" android:maxWidth="200dp" android:maxHeight="200dp"
+        android:indeterminate="true" android:indeterminateOnly="true"
+        android:indeterminateDuration="1600"
+        android:indeterminateDrawable="@drawable/w_ping_green" />
+    <ImageView
+        android:layout_width="7dp" android:layout_height="7dp" android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/w_dot_green" />
+</FrameLayout>

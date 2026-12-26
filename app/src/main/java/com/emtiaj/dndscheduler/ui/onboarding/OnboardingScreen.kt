@@ -1,5 +1,7 @@
 package com.emtiaj.dndscheduler.ui.onboarding
 
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.ui.graphics.graphicsLayer
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -58,6 +60,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -78,8 +86,10 @@ import com.emtiaj.dndscheduler.ui.util.SystemIntents
 import kotlinx.coroutines.launch
 
 @Composable
-fun OnboardingScreen(vm: MainViewModel, onDone: () -> Unit) {
+fun OnboardingScreen(vm: MainViewModel, onDone: (prayer: Boolean) -> Unit) {
     val pager = rememberPagerState { 3 }
+    var prayer by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var schedules by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val perms by vm.permissions.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
@@ -97,7 +107,7 @@ fun OnboardingScreen(vm: MainViewModel, onDone: () -> Unit) {
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             when (page) {
                 0 -> WelcomePage()
-                1 -> FeaturesPage()
+                1 -> ChoosePage(prayer, schedules, { prayer = it; if (!it && !schedules) schedules = true }, { schedules = it; if (!it && !prayer) prayer = true })
                 else -> PermissionsPage(vm, perms)
             }
         }
@@ -114,7 +124,7 @@ fun OnboardingScreen(vm: MainViewModel, onDone: () -> Unit) {
             text = stringResource(if (!last) R.string.continue_ else if (perms.dnd) R.string.get_started else R.string.continue_without),
             primary = !last || perms.dnd,
         ) {
-            if (!last) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onDone()
+            if (!last) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onDone(prayer)
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -167,6 +177,112 @@ private fun WelcomePage() {
     }
 }
 
+/** "What should go quiet?": prayer times, the person's own schedules, or both. */
+@Composable
+private fun ChoosePage(prayer: Boolean, schedules: Boolean, onPrayer: (Boolean) -> Unit, onSchedules: (Boolean) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+        QuietOrbit(prayer, schedules, Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(18.dp))
+        Text(stringResource(R.string.ob_choose_title), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(horizontal = 28.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.ob_choose_text), style = MaterialTheme.typography.bodyMedium, color = AppTheme.ext.textSecondary, modifier = Modifier.padding(horizontal = 28.dp))
+        Spacer(Modifier.height(22.dp))
+        ChoiceCard(Icons.Rounded.Mosque, Color(0xFF12A150), R.string.ob_choose_prayer, R.string.ob_choose_prayer_sub, prayer, "ob-prayer", onPrayer)
+        Spacer(Modifier.height(12.dp))
+        ChoiceCard(Icons.Rounded.Schedule, Brand.Azure, R.string.ob_choose_schedules, R.string.ob_choose_schedules_sub, schedules, "ob-schedules", onSchedules)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Widgets, null, tint = AppTheme.ext.textTertiary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.ob_choose_extra), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textTertiary)
+        }
+    }
+}
+
+/**
+ * The night dial with what can go quiet circling around it. Picking a card below
+ * lights up its icon here, so the choice feels alive.
+ */
+@Composable
+private fun QuietOrbit(prayer: Boolean, schedules: Boolean, modifier: Modifier = Modifier) {
+    val motion = com.emtiaj.dndscheduler.ui.components.rememberMotion()
+    val turn = if (motion) {
+        val v by rememberInfiniteTransition(label = "orbit").animateFloat(
+            0f, 360f, infiniteRepeatable(tween(28_000, easing = LinearEasing), RepeatMode.Restart), label = "orbit-a",
+        )
+        v
+    } else 0f
+    val bob = com.emtiaj.dndscheduler.ui.components.rememberFloat(true)
+    val ring = AppTheme.ext.separator
+    val items = listOf(
+        Triple(Icons.Rounded.Mosque, Color(0xFF12A150), prayer),
+        Triple(Icons.Rounded.Schedule, Brand.Azure, schedules),
+        Triple(Icons.Rounded.Bedtime, Color(0xFF5B5BD6), schedules),
+        Triple(Icons.Rounded.Work, Color(0xFF0E9FA0), schedules),
+    )
+    Box(modifier.size(190.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(150.dp)) {
+            drawCircle(ring, style = androidx.compose.ui.graphics.drawscope.Stroke(
+                1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 10f)),
+            ))
+        }
+        Box(
+            Modifier.size(78.dp).graphicsLayer { translationY = bob * 3f * density }
+                .clip(CircleShape).background(Brand.heroGradientDark),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Bedtime, null, tint = Brand.Cyan, modifier = Modifier.size(34.dp))
+        }
+        items.forEachIndexed { i, (icon, color, on) ->
+            val a = Math.toRadians((turn + i * 90.0) - 90.0)
+            val lit by androidx.compose.animation.core.animateFloatAsState(
+                if (on) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 400f), label = "lit-$i",
+            )
+            Box(
+                Modifier.graphicsLayer {
+                    translationX = (75.dp.toPx() * kotlin.math.cos(a)).toFloat()
+                    translationY = (75.dp.toPx() * kotlin.math.sin(a)).toFloat()
+                    val k = 0.82f + 0.18f * lit
+                    scaleX = k; scaleY = k; alpha = 0.35f + 0.65f * lit
+                },
+            ) { IconTile(icon, color, size = 42.dp, corner = 13.dp) }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceCard(icon: ImageVector, color: Color, title: Int, text: Int, selected: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    val i = remember { MutableInteractionSource() }
+    Row(
+        Modifier.padding(horizontal = 20.dp).fillMaxWidth().pressScale(i).clip(RoundedCornerShape(22.dp))
+            .background(AppTheme.ext.card)
+            .border(2.dp, animateColorAsState(if (selected) color else Color.Transparent, label = "choice-border").value, RoundedCornerShape(22.dp))
+            .clickable(interactionSource = i, indication = null, role = androidx.compose.ui.semantics.Role.Checkbox) { onChange(!selected) }
+            .testTag(tag).padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(icon, color, size = 48.dp, corner = 14.dp)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(text), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textSecondary)
+        }
+        Spacer(Modifier.width(10.dp))
+        val pop by androidx.compose.animation.core.animateFloatAsState(
+            if (selected) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f), label = "check-pop",
+        )
+        Box(
+            Modifier.size(26.dp).clip(CircleShape)
+                .background(androidx.compose.ui.graphics.lerp(AppTheme.ext.separator, color, pop.coerceIn(0f, 1f))),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Check, null, tint = Color.White,
+                modifier = Modifier.size(18.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop.coerceIn(0f, 1f) })
+        }
+    }
+}
+
+@Suppress("unused")
 @Composable
 private fun FeaturesPage() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
@@ -233,8 +349,21 @@ private fun PermissionsPage(vm: MainViewModel, p: com.emtiaj.dndscheduler.ui.Per
                 stringResource(R.string.perm_battery), subtitle = stringResource(R.string.ob_perm_battery_sub),
                 leading = { IconTile(Icons.Rounded.BatteryChargingFull, Color(0xFF12A150)) },
                 trailing = { StatusChip(p.battery, stringResource(R.string.ok), stringResource(R.string.fix)) },
-                onClick = { SystemIntents.battery(ctx) },
+                onClick = { com.emtiaj.dndscheduler.ui.util.OemSettings.open(ctx, com.emtiaj.dndscheduler.ui.util.OemSettings.batteryIntents(ctx)) },
             )
+            if (com.emtiaj.dndscheduler.ui.util.OemSettings.brand() != com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.OTHER) {
+                RowDivider()
+                ListRow(
+                    stringResource(R.string.rel_autostart, com.emtiaj.dndscheduler.ui.reliability.brandName()),
+                    subtitle = stringResource(R.string.rel_autostart_sub),
+                    leading = { IconTile(Icons.Rounded.RestartAlt, Color(0xFF5B6B84)) },
+                    trailing = { StatusChip(false, "", stringResource(R.string.open_settings_short)) },
+                    onClick = {
+                        com.emtiaj.dndscheduler.ui.util.OemSettings.open(ctx, com.emtiaj.dndscheduler.ui.util.OemSettings.autostartIntents(ctx))
+                        vm.setAutostartDone(true)
+                    },
+                )
+            }
         }
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.ob_perm_footer), style = MaterialTheme.typography.bodySmall, color = AppTheme.ext.textTertiary,

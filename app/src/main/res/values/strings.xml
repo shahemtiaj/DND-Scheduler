@@ -9,7 +9,7 @@
 
     <!-- State -->
     <string name="focus_on">On</string>
-    <string name="focus_off">Focus is off</string>
+    <string name="focus_off">Ringing normally</string>
     <string name="state_off_short">Off</string>
     <string name="state_quiet_now">Quiet now</string>
     <string name="state_paused">Paused by you</string>
@@ -227,11 +227,11 @@
 
     <!-- About -->
     <string name="dev_name">Shah Emtiaj</string>
-    <string name="credits">Typeface: Inter (SIL Open Font License).</string>
+    <string name="credits">Typefaces: Inter, and Kalpurush by Tanbin Islam Siyam, OmicronLab (both SIL Open Font License).</string>
 
     <!-- Privacy -->
     <string name="pp_h1">Short version</string>
-    <string name="pp_b1">DND Scheduler doesn’t collect, send or sell any personal data. It has no account, no ads and no analytics. Everything is worked out on your phone.</string>
+    <string name="pp_b1">DND Scheduler doesn’t sell or share any personal data. It has no account, no ads and no analytics. Everything is worked out on your phone. Location, sleep and notification features are all optional and off until you turn them on.</string>
     <string name="pp_h2">What stays on your phone</string>
     <string name="pp_b2">Your schedules, settings, prayer location and focus history are stored only on your device. Uninstalling the app deletes them. A backup file is only made when you ask for one, and goes where you choose.</string>
     <string name="pp_h3">Permissions</string>
@@ -240,7 +240,7 @@
     <string name="pp_b4">If Android backup is on, your schedules may be included in your personal Google backup, which only you can restore.</string>
     <string name="pp_h5">Contact</string>
     <string name="pp_b5">Questions? Reach me through shahemtiaj.com.</string>
-    <string name="pp_updated">Last updated: December 2026</string>
+    <string name="pp_updated">Last updated: December 2026 (version 5.0)</string>
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">Quiet hours, on autopilot</string>

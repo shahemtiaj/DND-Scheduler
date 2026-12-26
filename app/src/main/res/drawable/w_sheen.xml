@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass shine across the top of every widget. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="#24FFFFFF" android:centerColor="#08FFFFFF" android:endColor="#00FFFFFF" android:centerY="0.35" />
+</shape>

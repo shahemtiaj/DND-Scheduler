@@ -37,6 +37,9 @@ class SettingsFeaturesTest {
     private val prefs get() = Prefs.get(ctx)
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.notificationPolicy = NotificationManager.Policy(0, 0, 0)
@@ -61,6 +64,7 @@ class SettingsFeaturesTest {
 
     @Test fun charging_sleep_switch() {
         openRow("open-automations")
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("auto-charging"))
         compose.onNodeWithTag("auto-charging").performClick()
         waitFor("charging on") { prefs.current.charging.enabled }
         compose.onNodeWithTag("auto-charging").performClick()

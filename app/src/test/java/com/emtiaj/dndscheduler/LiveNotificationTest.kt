@@ -26,7 +26,13 @@ class LiveNotificationTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun setUp() {
+        // Start from clean settings: an earlier test class may have left the cached Prefs behind.
+        Prefs.resetForTests()
+        ctx.getSharedPreferences(Prefs.FILE, android.content.Context.MODE_PRIVATE).edit().clear().commit()
         TestPerms.grant(ctx)
         Notifier.createChannels(ctx)
     }
@@ -77,7 +83,8 @@ class LiveNotificationTest {
         assertTrue(shadowOf(nm).allNotifications.single().extras.getInt("android.progress") in 490..510)
         Prefs.get(ctx).liveCard = "Fajr|${now.minusSeconds(600).toEpochMilli()}|${now.plusSeconds(1200).toEpochMilli()}"
         Notifier.postWindowCard(ctx, now)
-        assertEquals(2, shadowOf(nm).allNotifications.size)
+        assertEquals("notifs=" + shadowOf(nm).allNotifications.map { it.extras.getString("android.title") } + " card=" + Prefs.get(ctx).liveCard + " notify=" + Prefs.get(ctx).current.notifyTransitions + " enabled=" + nm.areNotificationsEnabled() + " now=" + now + " ch=" + nm.notificationChannels.map { it.id + ":" + it.importance },
+            2, shadowOf(nm).allNotifications.size)
         assertTrue(Live.anyLive(ctx))
         Notifier.updateQuickFocus(ctx, null)
         Prefs.get(ctx).liveCard = ""

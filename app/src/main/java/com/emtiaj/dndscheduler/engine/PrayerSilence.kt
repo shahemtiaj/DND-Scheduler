@@ -148,6 +148,45 @@ data class JamaatRule(val fixed: Boolean, val minutes: Int) {
     }
 }
 
+/** Which mosque timetable is in use on a day. */
+enum class Season { MAIN, SUMMER, RAMADAN }
+
+/** One mosque timetable: a jamaat rule per prayer and the Jumu'ah time. */
+data class SeasonSet(val jamaat: Map<Prayer, JamaatRule>, val jumuahTime: Int) {
+    companion object {
+        /** Typical Bangladesh mosque times in summer (Fajr earlier, Asr and Isha later). */
+        val BANGLADESH_SUMMER = SeasonSet(
+            mapOf(
+                Prayer.FAJR to JamaatRule(true, 4 * 60 + 30),
+                Prayer.DHUHR to JamaatRule(true, 13 * 60 + 30),
+                Prayer.ASR to JamaatRule(true, 17 * 60),
+                Prayer.MAGHRIB to JamaatRule(false, 5),
+                Prayer.ISHA to JamaatRule(true, 20 * 60 + 30),
+            ),
+            13 * 60 + 30,
+        )
+    }
+}
+
+/**
+ * Seasonal timetables. The main timetable is used all year unless [summer] is on, then the
+ * summer one runs from [summerStart] until [winterStart] (both month * 100 + day). A
+ * [ramadan] timetable, when set, is used for the whole month.
+ */
+data class Seasons(
+    val summer: SeasonSet? = null,
+    val summerStart: Int = 401,
+    val winterStart: Int = 1001,
+    val ramadan: SeasonSet? = null,
+) {
+    fun isSummer(date: LocalDate): Boolean {
+        if (summer == null) return false
+        val md = date.monthValue * 100 + date.dayOfMonth
+        return if (summerStart <= winterStart) md in summerStart until winterStart
+        else md >= summerStart || md < winterStart
+    }
+}
+
 data class PrayerConfig(
     val enabled: Boolean = false,
     val cityId: String = "dhaka",
@@ -178,8 +217,57 @@ data class PrayerConfig(
     val afterMinutes: Int = 15,
     /** Jumu'ah starts earlier for the khutbah. */
     val jumuahBeforeMinutes: Int = 30,
+    /** Summer and Ramadan timetables (4.0). */
+    val seasons: Seasons = Seasons(),
+    /** 4.2: quiet for Tahajjud, ending [tahajjudBeforeFajr] minutes before Fajr's adhan. */
+    val tahajjud: Boolean = false,
+    val tahajjudMinutes: Int = 30,
+    val tahajjudBeforeFajr: Int = 30,
+    /** 4.2: quiet for the Eid prayer on 1 Shawwal and 10 Dhul Hijjah (Hijri, with the offset). */
+    val eid: Boolean = true,
+    /** Eid jamaat, minute of day. Bangladesh mosques mostly pray between 7 and 9 in the morning. */
+    val eidTime: Int = 8 * 60,
+    val eidMinutes: Int = 60,
 ) {
+    /** Eid al-Fitr or Eid al-Adha falls on [date]. */
+    fun eidOn(date: LocalDate): EidKind? = hijri(date).let { h ->
+        when {
+            h.month == 10 && h.day == 1 -> EidKind.FITR
+            h.month == 12 && h.day == 10 -> EidKind.ADHA
+            else -> null
+        }
+    }
+
+    /** The main (or winter) timetable's rule. */
     fun rule(p: Prayer): JamaatRule = jamaat[p] ?: JamaatRule.defaultsFor(place.country).getValue(p)
+
+    /** Which timetable runs on [date]. */
+    fun season(date: LocalDate): Season = when {
+        seasons.ramadan != null && isRamadan(date) -> Season.RAMADAN
+        seasons.isSummer(date) -> Season.SUMMER
+        else -> Season.MAIN
+    }
+
+    fun set(season: Season): SeasonSet = when (season) {
+        Season.MAIN -> SeasonSet(Prayer.entries.associateWith { rule(it) }, jumuahTime)
+        Season.SUMMER -> seasons.summer ?: set(Season.MAIN)
+        Season.RAMADAN -> seasons.ramadan ?: set(Season.MAIN)
+    }
+
+    /** The rule in force on [date], following the seasonal timetables. */
+    fun rule(p: Prayer, date: LocalDate): JamaatRule = when (season(date)) {
+        Season.MAIN -> rule(p)
+        else -> set(season(date)).jamaat[p] ?: rule(p)
+    }
+
+    fun jumuahTime(date: LocalDate): Int = set(season(date)).jumuahTime
+
+    /** A copy with [s] changed to [set]. */
+    fun withSet(s: Season, set: SeasonSet): PrayerConfig = when (s) {
+        Season.MAIN -> copy(jamaat = set.jamaat, jumuahTime = set.jumuahTime)
+        Season.SUMMER -> copy(seasons = seasons.copy(summer = set))
+        Season.RAMADAN -> copy(seasons = seasons.copy(ramadan = set))
+    }
 
     val place: City get() = if (customPlace != null && cityId == customPlace.id) customPlace else Cities.byId(cityId)
     val effectiveMethod: CalcMethod get() = if (methodAuto) CalcMethod.forCountry(place.country) else method
@@ -199,6 +287,11 @@ data class PrayerConfig(
     }
 }
 
+enum class EidKind { FITR, ADHA }
+
+/** Labels for the extra prayers, given by the caller (they need resources). */
+data class ExtraLabels(val tahajjud: String = "Tahajjud", val eidFitr: String = "Eid al-Fitr", val eidAdha: String = "Eid al-Adha")
+
 object PrayerSilence {
 
     fun times(cfg: PrayerConfig, date: LocalDate): DayPrayerTimes {
@@ -215,7 +308,7 @@ object PrayerSilence {
         val zone = cfg.zone
         val adhan = ZonedDateTime.of(date, day.times.getValue(prayer), zone)
         val friday = prayer == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
-        val rule = if (friday) JamaatRule(true, cfg.jumuahTime) else cfg.rule(prayer)
+        val rule = if (friday) JamaatRule(true, cfg.jumuahTime(date)) else cfg.rule(prayer, date)
         val wanted = if (rule.fixed) ZonedDateTime.of(date, java.time.LocalTime.of(rule.minutes / 60, rule.minutes % 60), zone)
         else adhan.plusMinutes(rule.minutes.toLong())
         val periodEnd = when (prayer) {
@@ -253,8 +346,23 @@ object PrayerSilence {
         }
     }
 
+    /** Tahajjud's window on the night that ends with Fajr on [date], or null when it is off. */
+    fun tahajjudWindow(cfg: PrayerConfig, date: LocalDate, day: DayPrayerTimes = times(cfg, date)): Pair<ZonedDateTime, ZonedDateTime>? {
+        if (!cfg.tahajjud || cfg.tahajjudMinutes <= 0) return null
+        val fajr = ZonedDateTime.of(date, day.times.getValue(Prayer.FAJR), cfg.zone)
+        val end = fajr.minusMinutes(cfg.tahajjudBeforeFajr.toLong().coerceAtLeast(0))
+        return end.minusMinutes(cfg.tahajjudMinutes.toLong()) to end
+    }
+
+    /** The Eid prayer's window on [date], or null on any other day or when it is off. */
+    fun eidWindow(cfg: PrayerConfig, date: LocalDate): Pair<ZonedDateTime, ZonedDateTime>? {
+        if (!cfg.eid || cfg.eidMinutes <= 0 || cfg.eidOn(date) == null) return null
+        val start = ZonedDateTime.of(date, java.time.LocalTime.of(cfg.eidTime / 60 % 24, cfg.eidTime % 60), cfg.zone)
+        return start to start.plusMinutes(cfg.eidMinutes.toLong())
+    }
+
     /** Quiet windows for every enabled prayer overlapping [from, to). */
-    fun windows(cfg: PrayerConfig, from: Instant, to: Instant, labels: (Prayer, Boolean) -> String): List<QuietWindow> {
+    fun windows(cfg: PrayerConfig, from: Instant, to: Instant, extra: ExtraLabels = ExtraLabels(), labels: (Prayer, Boolean) -> String): List<QuietWindow> {
         if (!cfg.enabled || cfg.enabledPrayers.isEmpty()) return emptyList()
         val zone = cfg.zone
         val out = ArrayList<QuietWindow>()
@@ -268,7 +376,18 @@ object PrayerSilence {
                 val (start, end) = window(cfg, date, prayer, day)
                 if (end.toInstant().isAfter(from) && start.toInstant().isBefore(to)) {
                     val marker = if (cfg.timing == PrayerTiming.JAMAAT) jamaatTime(cfg, date, prayer, day).at.toInstant() else null
-                    out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5, marker = marker)
+                    out += QuietWindow(start.toInstant(), end.toInstant(), cfg.mode, QuietSource.PRAYER, labels(prayer, isJumuah), icon = "mosque", color = 5, marker = marker, prayer = prayer)
+                }
+            }
+            // 4.2: Tahajjud before Fajr, and the Eid prayer on its two mornings.
+            tahajjudWindow(cfg, date, day)?.let { (a, b) ->
+                if (b.toInstant().isAfter(from) && a.toInstant().isBefore(to))
+                    out += QuietWindow(a.toInstant(), b.toInstant(), cfg.mode, QuietSource.PRAYER, extra.tahajjud, icon = "mosque", color = 5)
+            }
+            eidWindow(cfg, date)?.let { (a, b) ->
+                if (b.toInstant().isAfter(from) && a.toInstant().isBefore(to)) {
+                    val name = if (cfg.eidOn(date) == EidKind.FITR) extra.eidFitr else extra.eidAdha
+                    out += QuietWindow(a.toInstant(), b.toInstant(), cfg.mode, QuietSource.PRAYER, name, icon = "mosque", color = 5, marker = a.toInstant())
                 }
             }
             date = date.plusDays(1)

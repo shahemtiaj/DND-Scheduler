@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:minWidth="0dp" android:minHeight="0dp" android:maxWidth="400dp" android:maxHeight="400dp"
+    android:indeterminate="true" android:indeterminateOnly="true"
+    android:indeterminateDuration="3200"
+    android:indeterminateDrawable="@drawable/w_ring_spin" />

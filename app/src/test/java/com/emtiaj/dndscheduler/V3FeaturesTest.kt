@@ -60,6 +60,9 @@ class V3FeaturesTest {
     private val prefs get() = Prefs.get(ctx)
     private val dhaka = ZoneId.of("Asia/Dhaka")
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun reset() {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)

@@ -162,17 +162,45 @@ val Inter = FontFamily(
 )
 
 /**
+ * Inter for English, Kalpurush for Bangla, chosen letter by letter: a line that mixes
+ * "DND" and Bangla words draws each in its own font. Kalpurush ships inside the app
+ * (SIL Open Font License), so every phone shows the same Bangla letters and line breaks
+ * whatever its own system font is. Needs Android 10's custom fallback; older phones keep
+ * Inter with the phone's own Bangla font.
+ */
+fun appFontFamily(context: android.content.Context): FontFamily {
+    if (Build.VERSION.SDK_INT < 29) return Inter
+    return try {
+        val res = context.resources
+        fun font(id: Int, weight: Int) = android.graphics.fonts.Font.Builder(res, id).setWeight(weight).build()
+        val latin = android.graphics.fonts.FontFamily.Builder(font(R.font.inter_regular, 400))
+            .addFont(font(R.font.inter_medium, 500))
+            .addFont(font(R.font.inter_semibold, 600))
+            .addFont(font(R.font.inter_bold, 700))
+            .build()
+        val bangla = android.graphics.fonts.FontFamily.Builder(font(R.font.kalpurush, 400)).build()
+        val typeface = android.graphics.Typeface.CustomFallbackBuilder(latin)
+            .addCustomFallback(bangla)
+            .setSystemFallback("sans-serif")
+            .build()
+        FontFamily(androidx.compose.ui.text.font.Typeface(typeface))
+    } catch (e: Exception) {
+        Inter
+    }
+}
+
+/**
  * Inter's tight tracking suits Latin text, but Bangla falls back to the phone's own
  * Bangla font, and on many phones (Xiaomi, Oppo, Vivo) negative letter spacing makes
  * Android measure a Bangla word narrower than it draws, so words break in the middle
  * ("নামা / জ"). Bangla gets normal spacing, taller lines for its vowel signs, and no
  * hyphenation, and lines only ever break between words.
  */
-private fun appTypography(bangla: Boolean): Typography {
+private fun appTypography(bangla: Boolean, family: FontFamily = Inter): Typography {
     val base = Typography()
     fun TextStyle.inter(size: Int, weight: FontWeight, line: Int, track: Double = 0.0) =
         copy(
-            fontFamily = Inter, fontSize = size.sp, fontWeight = weight,
+            fontFamily = family, fontSize = size.sp, fontWeight = weight,
             lineHeight = (if (bangla) (line * 1.22f).toInt() + 1 else line).sp,
             letterSpacing = (if (bangla) 0.0 else track).sp,
             hyphens = androidx.compose.ui.text.style.Hyphens.None,
@@ -234,7 +262,8 @@ fun DNDSchedulerTheme(
     }
     CompositionLocalProvider(LocalExtendedColors provides if (dark) DarkExt else LightExt) {
         val bangla = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "bn"
-        val typography = androidx.compose.runtime.remember(bangla) { appTypography(bangla) }
+        val family = androidx.compose.runtime.remember { appFontFamily(ctx) }
+        val typography = androidx.compose.runtime.remember(bangla, family) { appTypography(bangla, family) }
         MaterialTheme(colorScheme = scheme, typography = typography, shapes = AppShapes) {
             // Screens outside a Scaffold/Surface would otherwise default text to black,
             // which disappears in dark mode.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lines that take turns, sliding up every few seconds. -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_flip"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:autoStart="true" android:flipInterval="3800"
+    android:inAnimation="@anim/w_flip_in" android:outAnimation="@anim/w_flip_out" />

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 5.0 usability pass -->
+    <string name="ux_less">Show less</string>
+    <string name="ux_show_all">Show all (%1$s)</string>
+    <string name="ux_tracker_more">History and stats</string>
+    <string name="ux_tracker_more_qaza">History, stats and qaza goal</string>
+    <string name="ux_tools">Tools</string>
+    <string name="ux_tile_mosques">Mosques</string>
+    <string name="ux_tile_mosque_here">At a mosque now · quiet</string>
+    <string name="ux_tile_mosque_off">Goes quiet when you arrive</string>
+    <string name="ux_tile_poster">Print the jamaat times</string>
+    <string name="ux_search_hint">Search settings and features</string>
+    <string name="ux_search_none">Nothing found. Try another word, like “qibla” or “battery”.</string>
+    <string name="ux_where_salah_setup">Salah › Setup</string>
+    <string name="ux_calendar_sub">Special days, fasting reminders, quiet nights</string>
+    <string name="ux_gap_title">Turned on, but needs a permission</string>
+    <string name="ux_gap_location">Allow location “All the time”, so it works when the app is closed</string>
+    <string name="ux_gap_activity">Allow physical activity, so the phone knows you’re driving</string>
+    <string name="ux_gap_listener">Allow notification access, so it can count what came in</string>
+    <string name="ux_gap_health">Allow Health Connect to read your sleep</string>
+    <string name="ux_gap_footer">Tap one to open its screen and allow it.</string>
+    <string name="ux_more_nights">and %1$s more</string>
+    <string name="ux_insights_empty_title">Your quiet time will show up here</string>
+    <string name="ux_insights_empty_text">After your first schedule, prayer or Quick Focus, you’ll see how much calm time you get each day and your streak.</string>
+    <string name="wn50_7_title">Find anything</string>
+    <string name="wn50_7_text">Search at the top of Settings, in English or Bangla. Today’s prayer times now come first on the Salah tab.</string>
+    <string name="sehri_alarm">Sehri alarm</string>
+    <string name="sehri_alarm_sub">Wake up in time, every day of Ramadan</string>
+    <string name="sehri_alarm_how">How long before Sehri ends? The time covers every remaining day, as Sehri ends a little earlier each day.</string>
+    <string name="sehri_alarm_at">Alarm at %1$s every day</string>
+    <string name="sehri_alarm_set">Set in Clock</string>
+    <string name="sehri_alarm_label">Sehri</string>
+    <string name="sehri_alarm_no_clock">No clock app found to set the alarm</string>
+    <string name="ux_mosque_see_map">Tap to see it on the map</string>
+    <string name="watch_xiaomi">Xiaomi or Redmi (Mi Fitness)</string>
+    <string name="watch_wearos">Wear OS (Pixel Watch, Galaxy Watch 4 or newer)</string>
+    <string name="watch_samsung">Galaxy Fit or older Galaxy Watch (Samsung Health)</string>
+    <string name="watch_amazfit">Amazfit (Zepp)</string>
+    <string name="watch_fitbit">Fitbit</string>
+    <string name="watch_garmin">Garmin</string>
+    <string name="watch_huawei">Huawei or Honor</string>
+    <string name="watch_other">Another watch or band</string>
+    <string name="watch_none">No watch</string>
+    <string name="watch_gets_live">Live: quiet the moment you fall asleep</string>
+    <string name="watch_gets_hc">Learns your sleep each morning; the phone does the live part</string>
+    <string name="watch_gets_maybe">Learns your sleep if its app shares with Health Connect</string>
+    <string name="watch_gets_none">Its app doesn’t share sleep, so the phone does it all</string>
+    <string name="watch_gets_phone">The phone notices when you fall asleep</string>
+    <string name="watch_pick_title">Which watch do you wear to bed?</string>
+    <string name="watch_pick_sub">The app uses each watch the best way it can.</string>
+    <string name="watch_your">Your watch</string>
+    <string name="watch_choose">Choose</string>
+    <string name="watch_choose_sub">Pick yours, and the app works with it the best way it can</string>
+    <string name="watch_how_wearos">Your watch tells the phone the moment you fall asleep and when you wake up. Its nights also go to Health Connect, so your Sleep schedule can follow them.</string>
+    <string name="watch_how_hc">This watch shares each night after you wake up and sync it. The app learns your usual hours from those nights, and the phone’s own sleep detection does the live part, trusting it sooner near your usual bedtime.</string>
+    <string name="watch_how_garmin">Garmin shares sleep with Health Connect only in some countries. If it isn’t there, the phone’s own sleep detection still works.</string>
+    <string name="watch_how_other">If your watch’s app can share sleep with Health Connect, turn that on in the app. If not, the phone’s own sleep detection still works.</string>
+    <string name="watch_how_huawei">Huawei Health doesn’t share sleep with other apps, so the phone’s own sleep detection does the work.</string>
+    <string name="watch_how_none">The phone’s own sleep detection notices when you’ve fallen asleep at night.</string>
+    <string name="watch_step_install">Install DND Scheduler on your watch from its Play Store</string>
+    <string name="watch_step_install_btn">Get it</string>
+    <string name="watch_step_turn_on">Open it on the watch and turn on Sleep</string>
+    <string name="watch_get">Get it</string>
+    <string name="watch_step_share">In %1$s, turn on sharing sleep to Health Connect</string>
+    <string name="watch_open">Open</string>
+    <string name="watch_step_allow">Let DND Scheduler read your sleep</string>
+    <string name="watch_allow">Allow</string>
+    <string name="watch_step_check">Check that your watch’s nights arrive</string>
+    <string name="watch_check">Check</string>
+    <string name="watch_check_none">No night found yet. Sync your watch in %1$s, then check again.</string>
+    <string name="watch_check_ok">Last night: %1$s to %2$s, from %3$s</string>
+    <string name="watch_your_app">your watch’s app</string>
+    <string name="sleep_live_sub_watch">Your watch says when you fall asleep, and the phone rings again when you wake up</string>
+    <string name="sleep_live_sub_smart">The phone notices you’ve fallen asleep, and knows your usual hours from your watch</string>
+    <string name="app_mi_fitness" translatable="false">Mi Fitness</string>
+    <string name="app_samsung_health" translatable="false">Samsung Health</string>
+    <string name="app_zepp" translatable="false">Zepp</string>
+    <string name="app_fitbit" translatable="false">Fitbit</string>
+    <string name="app_garmin" translatable="false">Garmin Connect</string>
+    <string name="app_huawei_health" translatable="false">Huawei Health</string>
+    <string name="watch_choose_title">Choose your watch</string>
+</resources>

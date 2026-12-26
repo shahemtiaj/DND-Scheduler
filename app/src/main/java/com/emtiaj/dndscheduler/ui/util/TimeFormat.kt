@@ -56,6 +56,9 @@ object TimeFormat {
 
     fun number(context: Context, n: Int): String = digits(context, n.toString())
 
+    /** One decimal place, in the app's digits: "1.4", "১.৪". */
+    fun decimal(context: Context, d: Double): String = digits(context, "%.1f".format(Locale.ROOT, d))
+
     /**
      * "9:00 PM - 6:30 AM". A plain hyphen, never a dash. When both ends share
      * AM/PM (or the Bangla part of day) it is said once: "5:16 - 5:46 AM",
@@ -112,6 +115,17 @@ object TimeFormat {
     fun durationBetween(context: Context, from: Instant, to: Instant): String {
         val min = ((to.toEpochMilli() - from.toEpochMilli() + 59_999) / 60_000).toInt().coerceAtLeast(1)
         return duration(context, min)
+    }
+
+    /** "Today", "Yesterday", or "Mon 14 Dec" in the app's language. */
+    fun dayLabel(context: Context, day: java.time.LocalDate, today: java.time.LocalDate = java.time.LocalDate.now()): String = when (day) {
+        today -> context.getString(R.string.day_today)
+        today.minusDays(1) -> context.getString(R.string.day_yesterday)
+        else -> {
+            val locale = context.resources.configuration.locales[0]
+            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
+            digits(context, day.format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale)))
+        }
     }
 
     fun dayShort(context: Context, d: DayOfWeek): String =
