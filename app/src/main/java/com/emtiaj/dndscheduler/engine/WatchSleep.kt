@@ -127,7 +127,8 @@ object WatchSleep {
         PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0),
     )
 
-    /** Starts or stops the sleep readings to match the switch and the permission. */
+    /** Starts or stops the sleep readings to match the switch and the permission (checked first). */
+    @android.annotation.SuppressLint("MissingPermission")
     fun syncLive(c: Context) {
         val app = c.applicationContext
         val client = ActivityRecognition.getClient(app)

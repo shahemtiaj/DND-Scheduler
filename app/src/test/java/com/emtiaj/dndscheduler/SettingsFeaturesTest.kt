@@ -64,6 +64,7 @@ class SettingsFeaturesTest {
 
     @Test fun charging_sleep_switch() {
         openRow("open-automations")
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("auto-charging"))
         compose.onNodeWithTag("auto-charging").performClick()
         waitFor("charging on") { prefs.current.charging.enabled }
         compose.onNodeWithTag("auto-charging").performClick()
