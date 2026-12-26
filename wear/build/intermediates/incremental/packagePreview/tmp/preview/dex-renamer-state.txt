@@ -1,4 +1,0 @@
-#Sat Dec 26 06:15:08 UTC 2026
-base.0=/home/claude/dnd-scheduler/wear/build/intermediates/dex/preview/minifyPreviewWithR8/classes.dex
-path.0=classes.dex
-renamed.0=classes.dex

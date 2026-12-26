@@ -1,7 +1,0 @@
-int drawable ic_watch_app 0x0
-int string app_name 0x0
-int string off_text 0x0
-int string on_text 0x0
-int string title 0x0
-int string turn_off 0x0
-int string turn_on 0x0

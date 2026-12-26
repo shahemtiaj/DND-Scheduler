@@ -1,9 +1,0 @@
-com.emtiaj.dndscheduler.wear-pngs-0 /home/claude/dnd-scheduler/wear/build/generated/res/pngs/preview
-com.emtiaj.dndscheduler.wear-updated_navigation_xml-1 /home/claude/dnd-scheduler/wear/build/generated/updated_navigation_xml/preview
-com.emtiaj.dndscheduler.wear-packagePreviewResources-2 /home/claude/dnd-scheduler/wear/build/intermediates/incremental/preview/packagePreviewResources/merged.dir
-com.emtiaj.dndscheduler.wear-packagePreviewResources-3 /home/claude/dnd-scheduler/wear/build/intermediates/incremental/preview/packagePreviewResources/stripped.dir
-com.emtiaj.dndscheduler.wear-merged-not-compiled-resources-4 /home/claude/dnd-scheduler/wear/build/intermediates/merged-not-compiled-resources/preview
-com.emtiaj.dndscheduler.wear-preview-5 /home/claude/dnd-scheduler/wear/build/intermediates/merged_res/preview/mergePreviewResources
-com.emtiaj.dndscheduler.wear-main-6 /home/claude/dnd-scheduler/wear/src/main/res
-com.emtiaj.dndscheduler.wear-preview-7 /home/claude/dnd-scheduler/wear/src/preview/res
-gradleHome-0 /root/.gradle
