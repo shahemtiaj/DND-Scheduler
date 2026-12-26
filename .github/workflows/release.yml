@@ -115,7 +115,7 @@ jobs:
           sign() {  # $1 = input apk, $2 = output name
             "$BT/zipalign" -f -p 4 "$1" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" sign --ks "$RUNNER_TEMP/upload.jks" --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false \
               --out "out/$2" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" verify "out/$2"
           }
@@ -142,4 +142,7 @@ jobs:
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
               --notes-file "$notes" --latest=$latest
           fi
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/* --clobber
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk out/SHA256SUMS.txt --clobber
+          for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '\.idsig$' || true); do
+            gh release delete-asset "$TAG" "$a" -R "$GITHUB_REPOSITORY" -y
+          done
