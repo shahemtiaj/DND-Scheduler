@@ -36,6 +36,16 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- Watch apps, so "Open" in Sleep tracking can launch them (Android 11+ package visibility). -->
+        <package android:name="com.xiaomi.wearable" />
+        <package android:name="com.mi.health" />
+        <package android:name="com.google.android.wearable.app" />
+        <package android:name="com.sec.android.app.shealth" />
+        <package android:name="com.huami.watch.hmwatchmanager" />
+        <package android:name="com.fitbit.FitbitMobile" />
+        <package android:name="com.garmin.android.apps.connectmobile" />
+        <package android:name="com.huawei.health" />
+        <package android:name="com.android.vending" />
     </queries>
 
     <application

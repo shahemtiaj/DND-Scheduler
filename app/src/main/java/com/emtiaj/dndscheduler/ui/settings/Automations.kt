@@ -173,13 +173,13 @@ fun AutomationsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     WatchSteps(w, hcAvailable, hcGranted) { hcLauncher.launch(com.emtiaj.dndscheduler.engine.WatchSleep.PERMISSIONS) }
                     if (w.readsHealthConnect && hcGranted) {
                         val p = pattern
-                        RowDivider()
-                        ListRow(
-                            if (p != null) stringResource(R.string.sleep_pattern, clock(p.startMinute), clock(p.endMinute)) else stringResource(R.string.sleep_no_data),
-                            subtitle = if (p != null) stringResource(R.string.sleep_pattern_sub, TimeFormat.number(ctx, p.nights)) else stringResource(R.string.sleep_no_data_sub),
-                            leading = { IconTile(Icons.Rounded.Bedtime, Indigo2) },
-                        )
                         if (p != null) {
+                            RowDivider()
+                            ListRow(
+                                stringResource(R.string.sleep_pattern, clock(p.startMinute), clock(p.endMinute)),
+                                subtitle = stringResource(R.string.sleep_pattern_sub, TimeFormat.number(ctx, p.nights)),
+                                leading = { IconTile(Icons.Rounded.Bedtime, Indigo2) },
+                            )
                             RowDivider()
                             ListRow(stringResource(R.string.sleep_match_now), titleColor = Cobalt, modifier = Modifier.testTag("sleep-match"), onClick = {
                                 scope.launch {
