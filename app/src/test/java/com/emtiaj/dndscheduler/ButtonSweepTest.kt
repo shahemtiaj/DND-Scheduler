@@ -31,6 +31,11 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performTextInput
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -51,6 +56,9 @@ class ButtonSweepTest {
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
     private val generation = mutableIntStateOf(0)
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.notificationPolicy = NotificationManager.Policy(0, 0, 0)
@@ -64,6 +72,10 @@ class ButtonSweepTest {
             val h = java.time.LocalTime.now().hour
             DndDatabase.get(ctx).dndDao().insert(com.emtiaj.dndscheduler.model.DndSchedule(name = "Office", startHour = (h + 3) % 24, startMinute = 0, endHour = (h + 5) % 24, endMinute = 0, mode = com.emtiaj.dndscheduler.model.FocusMode.ALARMS.id))
         }
+        // 5.0 data, so the new screens have their full set of buttons.
+        com.emtiaj.dndscheduler.engine.MosquePlaces.add(ctx, com.emtiaj.dndscheduler.engine.MosquePlaces.Mosque("m1", "Baitul Mukarram", 23.7296, 90.4126))
+        com.emtiaj.dndscheduler.engine.MosquePlaces.setSettings(ctx, com.emtiaj.dndscheduler.engine.MosquePlaces.Settings(enabled = true))
+        com.emtiaj.dndscheduler.engine.PrayerTracker.set(ctx, java.time.LocalDate.now().minusDays(2), com.emtiaj.dndscheduler.engine.Prayer.FAJR, com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.MISSED)
         val vm = MainViewModel(ctx as Application)
         compose.setContent { DNDSchedulerTheme { key(generation.intValue) { AppRoot(vm, startOnboarding = false) } } }
         compose.waitForIdle()
@@ -138,4 +150,116 @@ class ButtonSweepTest {
     @Test fun about() = sweep("About") { settingsRow("open-about") }
     @Test fun automations() = sweep("Automations") { settingsRow("open-automations") }
     @Test fun calls() = sweep("Calls") { settingsRow("open-calls") }
+    @Test fun mosques() = sweep("Mosques") { salahRow("places-card") }
+    @Test fun islamicCalendar() = sweep("Islamic calendar") { salahRow("cal-card") }
+
+    private fun salahRow(tag: String) {
+        tab(1); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag(tag))
+        compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    // ---- 5.0 flows, step by step ----
+
+    private fun waitFor(tag: String, ms: Long = 8000) {
+        compose.waitUntil(ms) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun mosqueSearchAddAndPermissionPrompt() {
+        restart { salahRow("places-card") }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("places-search"))
+        compose.onNodeWithTag("places-search").performTextInput("mukarram")
+        waitFor("places-results")
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("places-results"))
+        val before = com.emtiaj.dndscheduler.engine.MosquePlaces.mosques(ctx).size
+        compose.onAllNodes(SemanticsMatcher("add button") { (it.config.getOrNull(SemanticsProperties.TestTag) ?: "").startsWith("places-add-") }).onFirst().performClick()
+        compose.waitForIdle()
+        assertEquals(before + 1, com.emtiaj.dndscheduler.engine.MosquePlaces.mosques(ctx).size)
+        // No background location yet: the explanation comes first, then Android's own prompt.
+        waitFor("places-allow")
+        compose.onNodeWithTag("places-allow").performClick(); compose.waitForIdle()
+        val i = shadowOf(ctx as Application).nextStartedActivity
+        assertNotNull("a permission prompt opens", i)
+    }
+
+    @Test fun mosqueSharedFromGoogleMaps() {
+        com.emtiaj.dndscheduler.ui.salah.MosqueInbox.pending =
+            "Baitul Mukarram National Mosque\nhttps://www.google.com/maps/place/Baitul/@23.72,90.41,17z/data=!3d23.7296!4d90.4126"
+        restart { salahRow("places-card") }
+        waitFor("places-confirm")
+        compose.onNodeWithTag("places-confirm").performClick(); compose.waitForIdle()
+        val m = com.emtiaj.dndscheduler.engine.MosquePlaces.mosques(ctx).first { it.name == "Baitul Mukarram National Mosque" }
+        assertEquals(23.7296, m.lat, 1e-6); assertEquals(90.4126, m.lng, 1e-6)
+    }
+
+    @Test fun qiblaAndPoster() {
+        // FileProvider caches its folder paths in a static map; earlier tests' simulated phones left theirs behind.
+        runCatching { androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() } }
+        restart { tab(1) }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("tool-qibla"))
+        compose.onNodeWithTag("tool-qibla").performClick(); compose.waitForIdle()
+        waitFor("qibla-hint")
+        compose.onNodeWithTag("qibla-hint").assertExists()
+        restart { tab(1) }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("tool-poster"))
+        compose.onNodeWithTag("tool-poster").performClick(); compose.waitForIdle()
+        waitFor("poster-share")
+        compose.onNodeWithTag("poster-share").performClick(); compose.waitForIdle()
+        val i = shadowOf(ctx as Application).nextStartedActivity
+        assertEquals(android.content.Intent.ACTION_CHOOSER, i.action)
+        val send = i.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
+        assertEquals("image/png", send.type)
+        assertNotNull(send.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM))
+    }
+
+    @Test fun calendarMonthsMove() {
+        restart { salahRow("cal-card") }
+        fun title() = compose.onNodeWithTag("cal-month").fetchSemanticsNode().let { n ->
+            n.children.flatMap { c -> c.config.getOrNull(SemanticsProperties.Text).orEmpty() + c.children.flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() } }.joinToString()
+        }
+        val t0 = compose.onAllNodes(hasAnyAncestor(hasTestTag("cal-month")) and SemanticsMatcher("text") { it.config.contains(SemanticsProperties.Text) }).fetchSemanticsNodes().first().config[SemanticsProperties.Text].joinToString()
+        compose.onNodeWithTag("cal-next").performClick(); compose.waitForIdle(); Thread.sleep(400); compose.waitForIdle()
+        val t1 = compose.onAllNodes(hasAnyAncestor(hasTestTag("cal-month")) and SemanticsMatcher("text") { it.config.contains(SemanticsProperties.Text) }).fetchSemanticsNodes().first().config[SemanticsProperties.Text].joinToString()
+        assertTrue("$t0 -> $t1", t0 != t1)
+        compose.onNodeWithTag("cal-prev").performClick(); compose.onNodeWithTag("cal-prev").performClick(); compose.waitForIdle()
+    }
+
+    @Test fun trackerTapMarksAPrayer() {
+        restart { tab(1) }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("tracker-asr"))
+        compose.onNodeWithTag("tracker-asr").performClick(); compose.waitForIdle()
+        assertEquals(com.emtiaj.dndscheduler.engine.PrayerTracker.Mark.PRAYED,
+            com.emtiaj.dndscheduler.engine.PrayerTracker.day(ctx, java.time.LocalDate.now(Prefs.get(ctx).current.prayer.zone))[com.emtiaj.dndscheduler.engine.Prayer.ASR.ordinal])
+    }
+
+    @Test fun travelCardSwitchesCity() {
+        val old = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Riyadh"))
+            Prefs.get(ctx).setPrayer(PrayerConfig(enabled = true, cityId = "dhaka"))
+            restart { }
+            waitFor("travel-card-yes")
+            compose.onNodeWithTag("travel-card-yes").performClick(); compose.waitForIdle()
+            compose.waitUntil(5000) { Prefs.get(ctx).current.prayer.zone.id == "Asia/Riyadh" }
+        } finally { java.util.TimeZone.setDefault(old) }
+    }
+
+    @Test fun suggestionCardMakesASchedule() {
+        runBlocking {
+            val zone = java.time.ZoneId.systemDefault()
+            val today = java.time.LocalDate.now(zone)
+            for (d in listOf(1, 2, 4, 5)) {
+                val st = today.minusDays(d.toLong()).atTime(21, 0).atZone(zone).toInstant().toEpochMilli()
+                DndDatabase.get(ctx).usageDao().insert(com.emtiaj.dndscheduler.model.DndUsage(startTimeMillis = st, endTimeMillis = st + 3_600_000L,
+                    durationMillis = 3_600_000L, label = "Quick Focus", kind = com.emtiaj.dndscheduler.model.DndUsage.KIND_QUICK))
+            }
+        }
+        restart { }
+        waitFor("suggest-card-yes")
+        val before = runBlocking { DndDatabase.get(ctx).dndDao().getAll().size }
+        compose.onNodeWithTag("suggest-card-yes").performClick(); compose.waitForIdle()
+        compose.waitUntil(5000) { runBlocking { DndDatabase.get(ctx).dndDao().getAll().size } == before + 1 }
+        val s = runBlocking { DndDatabase.get(ctx).dndDao().getAll() }.first { it.startHour == 21 }
+        assertEquals(22, s.endHour)
+    }
 }

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 5.0: mosque auto-silence -->
+    <string name="add">Add</string>
+    <string name="metres">%1$s m</string>
+    <string name="km_one_decimal">%1$s km</string>
+    <string name="mosque_auto_title">Auto-silence at mosques</string>
+    <string name="mosque_auto_card_sub">Phone goes quiet when you reach your mosque</string>
+    <string name="mosque_auto_intro">When you come within about 120 m of a mosque you’ve saved, the phone goes quiet. Walk away and it comes back on.</string>
+    <string name="mosque_auto_switch">Auto-silence at mosques</string>
+    <string name="mosque_auto_none">Add your mosques below</string>
+    <string name="mosque_auto_count">%1$s mosques saved</string>
+    <string name="mosque_perm_title">Allow location “All the time”</string>
+    <string name="mosque_perm_sub">Needed so it works when the app is closed</string>
+    <string name="mosque_radius">Distance</string>
+    <string name="mosque_only_prayer">Only around prayer times</string>
+    <string name="mosque_only_prayer_sub">For homes or shops next to a mosque. Quiet only 15 minutes either side of each prayer’s silence.</string>
+    <string name="mosque_saved">Your mosques</string>
+    <string name="mosque_saved_short">Saved</string>
+    <string name="mosque_here_now">You’re here now · phone is quiet</string>
+    <string name="mosque_here_now_at">At %1$s now · phone is quiet</string>
+    <string name="mosque_add">Add a mosque</string>
+    <string name="mosque_near_me">Mosques near me</string>
+    <string name="mosque_near_me_sub">From the built-in list of 12,000+ mosques in Bangladesh. Works offline.</string>
+    <string name="mosque_online">Search online</string>
+    <string name="mosque_online_sub">OpenStreetMap, anywhere in the world</string>
+    <string name="mosque_from_maps">From Google Maps</string>
+    <string name="mosque_from_maps_sub">Share any mosque from the Maps app</string>
+    <string name="mosque_standing">I’m at the mosque now</string>
+    <string name="mosque_standing_sub">Save this exact spot</string>
+    <string name="mosque_search_hint">Search by mosque name</string>
+    <string name="mosque_unnamed">Mosque</string>
+    <string name="mosque_added">%1$s added. The phone will go quiet when you get there.</string>
+    <string name="mosque_full">You can save up to 30 mosques. Remove one first.</string>
+    <string name="mosque_no_location">Couldn’t find your location. Turn on location and try again.</string>
+    <string name="mosque_none_offline">No mosque from the built-in list within 5 km. Try Search online.</string>
+    <string name="mosque_none_online">No mosques found within 2 km.</string>
+    <string name="mosque_online_failed">Couldn’t reach OpenStreetMap. Check your internet and try again.</string>
+    <string name="mosque_maps_failed">Couldn’t read a location from that link. Try “I’m at the mosque now” when you’re there.</string>
+    <string name="mosque_maps_name_only">That link had no location, so here are mosques with that name.</string>
+    <string name="mosque_maps_steps">1. Open the mosque in Google Maps.
+2. Tap Share.
+3. Pick DND Scheduler.
+
+The mosque appears here, ready to add.</string>
+    <string name="mosque_open_maps">Open Google Maps</string>
+    <string name="mosque_confirm_title">Add this mosque?</string>
+    <string name="mosque_confirm_text">Location: %1$s</string>
+    <string name="mosque_name">Mosque name</string>
+    <string name="mosque_disclosure_title">Location for auto-silence</string>
+    <string name="mosque_disclosure_text">DND Scheduler uses your location to turn on silent mode when you arrive at a mosque you’ve saved, even when the app is closed or not in use. Your location stays on your phone and is never shared or used for ads.
+
+On the next screens, choose “Allow all the time”.</string>
+    <string name="mosque_disclosure_ok">Continue</string>
+    <string name="mosque_osm_credit">Mosque locations © OpenStreetMap contributors (ODbL). Something missing? Anyone can add it at openstreetmap.org.</string>
+    <!-- 5.0: Islamic calendar -->
+    <string name="ev_new_year">Islamic New Year</string>
+    <string name="ev_ashura">Ashura</string>
+    <string name="ev_miraj">Shab-e-Miraj</string>
+    <string name="ev_barat">Shab-e-Barat</string>
+    <string name="ev_ramadan">Ramadan begins</string>
+    <string name="ev_qadr">Laylatul Qadr (odd night)</string>
+    <string name="ev_arafah">Day of Arafah</string>
+    <string name="ev_white">White day (13–15)</string>
+    <string name="cal_title">Islamic calendar</string>
+    <string name="cal_upcoming">Coming up</string>
+    <string name="cal_today">Today</string>
+    <string name="cal_tomorrow">Tomorrow</string>
+    <string name="cal_tonight">Tonight</string>
+    <string name="cal_tonight_before">Last night</string>
+    <string name="cal_in_days">In %1$s days</string>
+    <string name="cal_night_before">the night before</string>
+    <string name="cal_next_today">%1$s is today</string>
+    <string name="cal_next_tomorrow">%1$s is tomorrow</string>
+    <string name="cal_next_in">%1$s in %2$s days</string>
+    <string name="cal_settings">Nights and fasting</string>
+    <string name="cal_night_quiet">Quiet on special nights</string>
+    <string name="cal_night_quiet_sub">From after Isha until Fajr on Laylatul Qadr nights, Shab-e-Barat and Shab-e-Miraj, for undisturbed ibadah</string>
+    <string name="cal_fasting">Fasting reminders</string>
+    <string name="cal_fasting_sub">The evening before Ashura and the Day of Arafah</string>
+    <string name="cal_white">White days too</string>
+    <string name="cal_white_sub">The 13th, 14th and 15th of each Hijri month</string>
+    <string name="cal_friday">Friday</string>
+    <string name="cal_kahf">Surah Al-Kahf reminder</string>
+    <string name="cal_kahf_sub">Friday morning at 8:30</string>
+    <string name="cal_jprep">Get ready for Jumu’ah</string>
+    <string name="cal_jprep_sub">75 minutes before Jumu’ah: time for ghusl and to go early</string>
+    <string name="cal_footer">Dates follow the Hijri calendar with your moon-sighting adjustment in Salah setup. The khutbah is already covered by Jumu’ah silence.</string>
+    <string name="notice_fast_title">Tomorrow is %1$s</string>
+    <string name="notice_fast_text">A sunnah fast. Set an alarm for sehri if you plan to fast.</string>
+    <string name="notice_kahf_title">It’s Friday: Surah Al-Kahf</string>
+    <string name="notice_kahf_text">A good day to read Surah Al-Kahf.</string>
+    <string name="notice_jumuah_title">Jumu’ah soon</string>
+    <string name="notice_jumuah_text">Time for ghusl and to head out early. Your phone will go quiet before the khutbah.</string>
+    <string name="notice_night_title">Tonight is %1$s</string>
+    <string name="notice_night_text">A night for ibadah. Your phone stays quiet from after Isha until Fajr.</string>
+    <!-- 5.0: widgets, milestones, qaza -->
+    <string name="widget_tracker_label">Prayer tracker</string>
+    <string name="widget_tracker_desc">Tap to mark each prayer, with your streak</string>
+    <string name="widget_hijri_label">Hijri date</string>
+    <string name="widget_hijri_desc">Today’s Hijri date and the next big day</string>
+    <string name="widget_track_prayed">%1$s marked as prayed</string>
+    <string name="widget_track_missed">%1$s marked as missed</string>
+    <string name="widget_track_cleared">%1$s cleared</string>
+    <string name="qaza_goal">Daily qaza goal</string>
+    <string name="qaza_goal_off">Set a small goal to make up missed prayers</string>
+    <string name="qaza_goal_sub">%1$s of %2$s today · about %3$s days to finish</string>
+    <string name="ms_streak_title">%1$s days, all five prayers</string>
+    <string name="ms_streak_text">MashaAllah. Keep going, one prayer at a time.</string>
+    <string name="ms_qaza_title">All qaza made up</string>
+    <string name="ms_qaza_text">MashaAllah, nothing left to make up.</string>
+    <string name="ms_banner_sub">MashaAllah! Share it to encourage someone else.</string>
+    <string name="ms_card_days">days of all five prayers</string>
+    <string name="ms_card_qaza">All qaza made up</string>
+    <string name="ms_card_sub">One prayer at a time</string>
+    <string name="ms_card_dua">May Allah accept it</string>
+    <!-- 5.0: driving, missed summary -->
+    <string name="driving_label">Driving</string>
+    <string name="driving_title">Quiet while driving</string>
+    <string name="driving_sub">Phone goes quiet when Google Play services notices you’re in a car or bus, and comes back when you stop</string>
+    <string name="driving_footer">Uses the phone’s motion sensors through Google Play services. It works best with the screen off and may take a minute or two to notice. Starred contacts and repeat callers can still reach you with “Priority”.</string>
+    <string name="missed_title">While you were quiet</string>
+    <string name="missed_listener_label">Summary after quiet time</string>
+    <string name="missed_switch">Summary after quiet time</string>
+    <string name="missed_sub">One calm note when quiet time ends: how many calls, messages and from which apps</string>
+    <string name="missed_perm">Turn on notification access</string>
+    <string name="missed_footer">Only counts and app names are kept, never what the messages say, and they’re cleared as soon as the summary is shown.</string>
+    <string name="smart_section">Smart</string>
+    <plurals name="missed_calls"><item quantity="one">%1$s call</item><item quantity="other">%1$s calls</item></plurals>
+    <plurals name="missed_messages"><item quantity="one">%1$s message</item><item quantity="other">%1$s messages</item></plurals>
+    <plurals name="missed_other"><item quantity="one">%1$s other</item><item quantity="other">%1$s others</item></plurals>
+    <!-- 5.0: sleep from the watch -->
+    <string name="sleep_watch_label">Asleep</string>
+    <string name="sleep_default_name">Sleep</string>
+    <string name="sleep_watch_section">Sleep from your watch</string>
+    <string name="sleep_hc_missing">Install Health Connect</string>
+    <string name="sleep_hc_missing_sub">Your watch’s app (Mi Fitness, Zepp, Samsung Health…) shares sleep through it</string>
+    <string name="sleep_connect">Connect your watch’s sleep</string>
+    <string name="sleep_connect_sub">Read last nights’ sleep from Health Connect</string>
+    <string name="sleep_pattern">You usually sleep %1$s to %2$s</string>
+    <string name="sleep_pattern_sub">From %1$s nights your watch tracked</string>
+    <string name="sleep_no_data">No sleep found yet</string>
+    <string name="sleep_no_data_sub">In your watch’s app, turn on sharing sleep with Health Connect. After a few nights it shows here.</string>
+    <string name="sleep_match_now">Match my Sleep schedule to this</string>
+    <string name="sleep_matched">Sleep schedule set to %1$s to %2$s</string>
+    <string name="sleep_auto">Keep it matched</string>
+    <string name="sleep_auto_sub">Every day, move the Sleep schedule to when you really sleep</string>
+    <string name="sleep_live">Wear OS watch: quiet when I fall asleep</string>
+    <string name="sleep_live_sub">With the DND Scheduler watch app on a Galaxy Watch or Pixel Watch, the phone goes quiet the moment the watch sees you’re asleep</string>
+    <string name="sleep_watch_footer">Xiaomi, Amazfit and Huawei watches don’t tell other apps the moment you fall asleep, so the app learns your usual times from the nights they share instead. Sleep data is read on the phone and never leaves it.</string>
+    <string name="pp_h7">Location, sleep and notifications (5.0)</string>
+    <string name="pp_b7">Precise location, including in the background, is used only if you turn on “Auto-silence at mosques”: Google Play services tells the app when you arrive at or leave a mosque you saved, and the phone goes quiet. Your location is not stored, tracked as a route, or sent anywhere. Physical activity is used only if you turn on “Quiet while driving”, to notice when you’re in a vehicle. Sleep is read from Health Connect only if you connect it, to set your Sleep schedule to when you really sleep; it is read on the phone and never stored or shared. Notification access is used only if you turn on “Summary after quiet time”: the app counts calls, messages and which apps sent them while the phone was quiet, never what they say, and clears the counts after showing the summary. A Wear OS watch app, if you install it, only tells your phone “asleep” or “awake”.</string>
+    <string name="help_translate">Help translate the app</string>
+    <string name="help_translate_sub">Speak Urdu, Arabic, Indonesian or another language? Volunteers welcome</string>
+    <!-- 5.0 What's new -->
+    <string name="wn50_1_title">Silent at your mosque, by itself</string>
+    <string name="wn50_1_text">Save your mosques (12,000+ in Bangladesh are built in, or share one from Google Maps). Walk in and the phone goes quiet; walk out and it comes back.</string>
+    <string name="wn50_2_title">Islamic calendar</string>
+    <string name="wn50_2_text">Hijri months, Laylatul Qadr nights, Shab-e-Barat, Ashura and more, with quiet nights for ibadah, fasting reminders and Friday’s Surah Al-Kahf.</string>
+    <string name="wn50_3_title">Sleep from your watch</string>
+    <string name="wn50_3_text">Your Sleep schedule follows when you really sleep, from Mi Fitness, Zepp or Samsung Health. Wear OS watches go quiet the moment you fall asleep.</string>
+    <string name="wn50_4_title">Qaza planner and milestones</string>
+    <string name="wn50_4_text">A small daily qaza goal with a progress ring, and a card to share when you reach 7, 40 or 100 days of all five prayers.</string>
+    <string name="wn50_5_title">Driving, and what you missed</string>
+    <string name="wn50_5_text">Quiet while you’re in a car or bus, and one calm summary of calls and messages when quiet time ends.</string>
+    <string name="wn50_6_title">New widgets and backup</string>
+    <string name="wn50_6_text">Mark prayers from the home screen, see the Hijri date, and back up everything to Google Drive for your next phone.</string>
+    <string name="story_v42_title">Ramadan-ready</string>
+    <string name="story_v42_text">The prayer tracker, a Qibla compass, “I’m at the mosque”, Tahajjud and Eid silence, and the mosque poster.</string>
+    <string name="story_v50_title">This version: Sukoon</string>
+    <string name="story_v50_text">Silent at your mosque by itself, the Islamic calendar, sleep from your watch, qaza planner, driving mode and new widgets.</string>
+    <string name="cal_tomorrow_night">Tomorrow night</string>
+    <string name="cal_night_word">night</string>
+    <string name="until_leave">Until you leave the mosque</string>
+    <string name="while_driving">While you’re driving</string>
+    <string name="until_wake">Until you wake up</string>
+</resources>

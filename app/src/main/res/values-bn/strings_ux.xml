@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ux_less">কম দেখান</string>
+    <string name="ux_show_all">সব দেখুন (%1$s)</string>
+    <string name="ux_tracker_more">আগের হিসাব</string>
+    <string name="ux_tracker_more_qaza">আগের হিসাব আর কাজার টার্গেট</string>
+    <string name="ux_tools">টুলস</string>
+    <string name="ux_tile_mosques">মসজিদ</string>
+    <string name="ux_tile_mosque_here">এখন মসজিদে · সাইলেন্ট</string>
+    <string name="ux_tile_mosque_off">পৌঁছালেই সাইলেন্ট</string>
+    <string name="ux_tile_poster">জামাতের সময় প্রিন্ট করুন</string>
+    <string name="ux_search_hint">সেটিংস বা ফিচার খুঁজুন</string>
+    <string name="ux_search_none">কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন, যেমন “কিবলা” বা “ব্যাটারি”।</string>
+    <string name="ux_where_salah_setup">নামাজ › সেটআপ</string>
+    <string name="ux_calendar_sub">বিশেষ দিন, রোজার রিমাইন্ডার, রাতে সাইলেন্ট</string>
+    <string name="ux_gap_title">চালু আছে, কিন্তু পারমিশন লাগবে</string>
+    <string name="ux_gap_location">অ্যাপ বন্ধ থাকলেও কাজ করতে লোকেশন “সবসময়” দিন</string>
+    <string name="ux_gap_activity">গাড়িতে আছেন কিনা বুঝতে ফিজিক্যাল অ্যাক্টিভিটি পারমিশন দিন</string>
+    <string name="ux_gap_listener">কী কী এসেছে গুনতে নোটিফিকেশন অ্যাক্সেস দিন</string>
+    <string name="ux_gap_health">ঘুমের তথ্য পড়তে Health Connect পারমিশন দিন</string>
+    <string name="ux_gap_footer">যেটা ঠিক করবেন, সেটায় ট্যাপ করুন।</string>
+</resources>

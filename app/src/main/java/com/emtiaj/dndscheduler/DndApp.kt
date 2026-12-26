@@ -13,6 +13,8 @@ import com.emtiaj.dndscheduler.notify.Notifier
 class DndApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Keep the last crash on the phone so the next open can offer to send it (no server).
+        com.emtiaj.dndscheduler.engine.CrashLog.install(this)
         Notifier.createChannels(this)
         // While the app process is alive, notice when DND is changed from Quick Settings
         // so widgets and the "you turned it off" logic react straight away.

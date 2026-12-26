@@ -10,7 +10,7 @@
     <string name="jamaat_times">আপনার মসজিদের জামাত</string>
     <string name="jamaat_adjusted">আজ: %1$s (ওয়াক্তের ভেতরেই রাখা হয়েছে)</string>
     <string name="jumuah">জুমা</string>
-    <string name="jamaat_footer">যে নামাজ মসজিদে সারা বছর একই সময়ে হয়, যেমন যোহর দেড়টায়, সেটায় নির্দিষ্ট সময় দিন। মাগরিবের সময় সূর্য ডোবার সাথে রোজ বদলায়, তাই সেটায় \"আজানের পর\" দিন। নির্দিষ্ট সময় কখনো আজানের আগে বা ওয়াক্ত শেষ হওয়ার পরে বসবে না।</string>
+    <string name="jamaat_footer">যে নামাজ মসজিদে সারা বছর একই সময়ে হয়, যেমন জোহর দেড়টায়, সেটায় নির্দিষ্ট সময় দিন। মাগরিবের সময় সূর্য ডোবার সাথে রোজ বদলায়, তাই সেটায় \"আজানের পর\" দিন। নির্দিষ্ট সময় কখনো আজানের আগে বা ওয়াক্ত শেষ হওয়ার পরে বসবে না।</string>
     <string name="before_jamaat">জামাতের আগে</string>
     <string name="after_jamaat">জামাতের পরে</string>
     <string name="jumuah_before">জুমা: জামাতের আগে</string>
@@ -19,11 +19,11 @@
     <string name="fixed_time">নির্দিষ্ট সময়</string>
     <string name="after_adhan">আজানের পর</string>
     <string name="fixed_time_hint">প্রতিদিন একই সময়। শীত-গরমে মসজিদের সময় বদলালে এখানেও বদলে নিন।</string>
-    <string name="after_adhan_hint">আজানের সাথে সাথে সরবে, তাই সারা বছর ঠিক থাকবে।</string>
+    <string name="after_adhan_hint">আজানের সময় বদলালে এটাও বদলাবে, তাই সারা বছর ঠিক থাকবে।</string>
     <string name="next_jamaat">পরের জামাত</string>
     <string name="perm_sheet_title">শুরুর আগে একটু সেটআপ</string>
-    <string name="perm_sheet_text">এগুলো Android-এ আপনাকেই চালু করতে হয়। একটায় চাপুন, চালু করুন, তারপর এখানে ফিরে আসুন।</string>
-    <string name="perm_sheet_dnd">DND চালু-বন্ধ করতে এটা লাগবেই</string>
+    <string name="perm_sheet_text">এগুলো অ্যান্ড্রয়েডে আপনাকেই চালু করতে হয়। একটায় চাপ দিন, চালু করুন, তারপর এখানে ফিরে আসুন।</string>
+    <string name="perm_sheet_dnd">ডিএনডি চালু-বন্ধ করতে এটা লাগবেই</string>
     <string name="perm_sheet_notif">টাইমার, নামাজের আগের নোটিফিকেশন আর এক চাপে বন্ধ করার বাটন দেখাতে</string>
     <string name="perm_sheet_exact">শিডিউল আর নামাজের সাইলেন্ট একদম ঠিক সময়ে শুরু করতে</string>
     <string name="perm_sheet_battery">ফোন যেন অ্যাপটা বন্ধ করে না দেয়</string>
@@ -36,7 +36,7 @@
     <string name="a11y_more">%s বাড়ান</string>
     <string name="perm_sheet_allow">চালু</string>
     <string name="wn7_title">লাইভ নোটিফিকেশন</string>
-    <string name="wn7_text">কুইক ফোকাস, টাইমার আর প্রতিটা সাইলেন্ট সময়ে নোটিফিকেশনে একটা লাইন থাকে, সময় যত যায় তত ভরে ওঠে। নামাজে জামাত কখন শুরু, সেটাও লাইনে দেখা যায়। Android 16-এ স্ট্যাটাস বারেও বাকি সময় দেখায়।</string>
+    <string name="wn7_text">এখনই সাইলেন্ট, টাইমার আর প্রতিটা সাইলেন্ট সময়ে নোটিফিকেশনে একটা লাইন থাকে, সময় যত যায় তত ভরে ওঠে। নামাজে জামাত কখন শুরু, সেটাও লাইনে দেখা যায়। অ্যান্ড্রয়েড ১৬-তে স্ট্যাটাস বারেও বাকি সময় দেখায়।</string>
     <string name="live_jamaat_x">জামাত %1$s</string>
     <string name="salah_tip_title">আপনার মসজিদের সময় দিন</string>
     <string name="salah_tip_text">অ্যাপ সূর্যের হিসাবে নামাজের সময় বের করে, কিন্তু আপনার মসজিদে জামাত অন্য সময়ে হতে পারে। নামাজ পড়ার সময়েই যেন ফোন সাইলেন্ট থাকে, তাই আপনার এলাকার মসজিদের জামাতের সময়গুলো বসিয়ে দিন।</string>

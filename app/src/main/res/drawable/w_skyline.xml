@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A mosque skyline: domes and minarets, drawn faintly along the bottom of the Salah widgets. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="400dp" android:height="64dp" android:viewportWidth="400" android:viewportHeight="64">
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.10" android:pathData="
+        M0,64 L0,58 L30,58 L30,24 L32,16 L34,24 L34,58 L60,58 L60,46 L64,46 A26,26 0 0 1 116,46 L120,46 L120,58
+        L140,58 L140,40 L148,40 A52,52 0 0 1 252,40 L260,40 L260,58 L280,58 L280,18 L282,10 L284,18 L284,58
+        L300,58 L300,50 A22,22 0 0 1 344,50 L344,58 L366,58 L366,26 L368,18 L370,26 L370,58 L400,58 L400,64 Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.10" android:pathData="M89,20 h2 v8 h-2 Z M199,2 h2 v8 h-2 Z M321,26 h2 v6 h-2 Z" />
+</vector>

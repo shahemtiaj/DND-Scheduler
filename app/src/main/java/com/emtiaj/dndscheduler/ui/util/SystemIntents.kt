@@ -62,6 +62,12 @@ object SystemIntents {
         Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to")).putExtra(Intent.EXTRA_SUBJECT, subject)
     )
 
+    fun emailWithBody(ctx: Context, to: String, subject: String, body: String) = ctx.launch(
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to")).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body),
+        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+            .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body), null),
+    )
+
     fun url(ctx: Context, url: String) = ctx.launch(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
     /** Phones known to stop background apps aggressively. */

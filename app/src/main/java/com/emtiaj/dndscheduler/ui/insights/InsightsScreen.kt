@@ -1,5 +1,6 @@
 package com.emtiaj.dndscheduler.ui.insights
 
+import com.emtiaj.dndscheduler.ui.components.enterOnce
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Mosque
@@ -98,16 +100,23 @@ fun InsightsScreen(vm: MainViewModel, padding: PaddingValues) {
 
     LargeTitleList(title = stringResource(R.string.insights_title), subtitle = stringResource(R.string.last_7_days), contentPadding = padding) {
         item {
+            // The numbers count up and the tiles lift in one after another.
+            val g = com.emtiaj.dndscheduler.ui.components.rememberGrow(900)
+            fun up(v: Int) = (v * g).toInt()
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(Icons.Rounded.Bedtime, stringResource(R.string.stat_quiet_time), TimeFormat.duration(ctx, weekMin), trendText(ctx, weekMin, prevMin), Modifier.weight(1f))
-                    StatTile(Icons.Rounded.Schedule, stringResource(R.string.stat_daily_avg), TimeFormat.duration(ctx, weekMin / 7), null, Modifier.weight(1f))
+                    StatTile(Icons.Rounded.Bedtime, stringResource(R.string.stat_quiet_time), TimeFormat.duration(ctx, up(weekMin)), trendText(ctx, weekMin, prevMin),
+                        Modifier.weight(1f).enterOnce("ins-1", 0))
+                    StatTile(Icons.Rounded.Schedule, stringResource(R.string.stat_daily_avg), TimeFormat.duration(ctx, up(weekMin / 7)), null,
+                        Modifier.weight(1f).enterOnce("ins-2", 1))
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(Icons.Rounded.Timer, stringResource(R.string.stat_longest), TimeFormat.duration(ctx, longest), null, Modifier.weight(1f))
+                    StatTile(Icons.Rounded.Timer, stringResource(R.string.stat_longest), TimeFormat.duration(ctx, up(longest)), null,
+                        Modifier.weight(1f).enterOnce("ins-3", 2))
                     StatTile(Icons.Rounded.LocalFireDepartment, stringResource(R.string.stat_streak),
-                        TimeFormat.digits(ctx, ctx.resources.getQuantityString(R.plurals.days_count, streak, streak)), stringResource(R.string.streak_hint), Modifier.weight(1f))
+                        TimeFormat.digits(ctx, ctx.resources.getQuantityString(R.plurals.days_count, up(streak), up(streak))), stringResource(R.string.streak_hint),
+                        Modifier.weight(1f).enterOnce("ins-4", 3))
                 }
             }
         }
@@ -130,6 +139,9 @@ fun InsightsScreen(vm: MainViewModel, padding: PaddingValues) {
                     Triple(DndUsage.KIND_TIMER, R.string.focus_timer, Icons.Rounded.HourglassBottom),
                     Triple(DndUsage.KIND_CALENDAR, R.string.meetings, Icons.Rounded.Event),
                     Triple(DndUsage.KIND_CHARGING, R.string.charging_sleep, Icons.Rounded.Bolt),
+                    Triple(DndUsage.KIND_PLACE, R.string.mosque_auto_switch, Icons.Rounded.Mosque),
+                    Triple(DndUsage.KIND_DRIVING, R.string.driving_label, Icons.Rounded.DirectionsCar),
+                    Triple(DndUsage.KIND_SLEEP_WATCH, R.string.sleep_watch_section, Icons.Rounded.Bedtime),
                 ).filterIndexed { i, (kind, _, _) -> i < 3 || (bySource[kind] ?: 0) > 0 } // newer sources show once used
                 val total = bySource.values.sum().coerceAtLeast(1)
                 rows.forEachIndexed { i, (kind, label, icon) ->
@@ -220,6 +232,7 @@ private fun WeekChart(week: List<DayTotal>, modifier: Modifier) {
     val max = (week.maxOfOrNull { it.minutes } ?: 0).coerceAtLeast(60)
     val track = AppTheme.ext.groupedBackground
     val todayColor = MaterialTheme.colorScheme.primary
+    val grow = com.emtiaj.dndscheduler.ui.components.rememberGrow(1_000)
     Column(modifier) {
         Canvas(Modifier.fillMaxWidth().height(140.dp)) {
             val n = week.size
@@ -228,7 +241,7 @@ private fun WeekChart(week: List<DayTotal>, modifier: Modifier) {
             week.forEachIndexed { i, d ->
                 val x = i * (bw + gap)
                 drawRoundRect(track, Offset(x, 0f), Size(bw, size.height), CornerRadius(bw / 2.6f))
-                val h = size.height * (d.minutes / max.toFloat())
+                val h = size.height * (d.minutes / max.toFloat()) * com.emtiaj.dndscheduler.ui.components.stagger(grow, i, n)
                 if (h > 0) {
                     val brush = if (i == n - 1) Brush.verticalGradient(listOf(Brand.Cyan, todayColor), startY = size.height - h, endY = size.height)
                     else Brush.verticalGradient(listOf(Brand.Sky, Brand.Cobalt), startY = size.height - h, endY = size.height)

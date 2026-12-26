@@ -64,6 +64,9 @@ class TodayButtonsTest {
     private val dndOn get() = nm.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
     private lateinit var office: DndSchedule
 
+    // Let background engine runs finish before Robolectric tears the test down.
+    @org.junit.After fun drainEngine() { com.emtiaj.dndscheduler.engine.FocusEngine.awaitIdleForTests() }
+
     @Before fun seed() = runBlocking {
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
@@ -95,7 +98,15 @@ class TodayButtonsTest {
 
     /** Real touch tap (goes through hit testing, like a finger). */
     private fun tap(tag: String) {
-        if (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && !tag.startsWith(TodayTags.QUICK_EXTEND)) {
+        val inSheet = (tag.startsWith(TodayTags.QUICK_PREFIX) && tag != TodayTags.QUICK_END && !tag.startsWith(TodayTags.QUICK_EXTEND) &&
+            tag != TodayTags.QUICK_START && tag != TodayTags.QUICK_MORE) || tag == TodayTags.TIMER || tag == TodayTags.VACATION
+        if (inSheet && !exists("quick-row")) {
+            // 4.0: every way to go quiet lives in a sheet behind "More".
+            waitFor("quick card shown") { exists(TodayTags.QUICK_MORE) }
+            compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag(TodayTags.QUICK_MORE)); compose.waitForIdle()
+            compose.onNodeWithTag(TodayTags.QUICK_MORE, useUnmergedTree = true).performClick(); compose.waitForIdle()
+        }
+        if (inSheet && tag.startsWith(TodayTags.QUICK_PREFIX)) {
             waitFor("quick tiles shown") { exists("quick-row") }
             if (!exists(tag) && tag != TodayTags.QUICK_PREFIX + "alarm") {
                 // tiles further right in the side-scrolling row aren't composed until scrolled to
@@ -307,16 +318,17 @@ class TodayButtonsTest {
     @Test fun prayer_card_opens_salah_tab() {
         prefs.setPrayer(PrayerConfig(enabled = true))
         launch()
-        scrollTo("next-prayer-card")
-        press("next-prayer-card")
+        scrollTo("coming-prayer")
+        press("coming-prayer")
         compose.waitForIdle(); Thread.sleep(600); compose.waitForIdle()
-        seeText(ctx.getString(R.string.calc_method))
+        waitFor("salah tab") { exists("salah-part") }
     }
 
     @Test fun focus_timer_starts_and_stops() {
         launch()
         tap(TodayTags.TIMER)
         waitFor("timer running and DND on") { prefs.current.timer != null && dndOn }
+        waitFor("timer card shown") { exists("timer-card") }
         scrollTo(TodayTags.TIMER_STOP)
         press(TodayTags.TIMER_STOP)
         waitFor("timer stopped and DND off") { prefs.current.timer == null && !dndOn }
@@ -361,7 +373,7 @@ class TodayButtonsTest {
     @Test fun whats_new_shows_once_for_updating_users() {
         prefs.setSeenVersion(0)
         launch()
-        seeText("What's new in 3.0")
+        seeText("What’s new in 4.1")
         compose.onNodeWithTag("whats-new-ok").performClick()
         waitFor("seen saved") { prefs.current.seenVersion == MainViewModel.WHATS_NEW_VERSION }
     }

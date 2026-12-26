@@ -1,0 +1,18 @@
+<en-US>
+4.2 is the biggest Salah update yet:
+• Prayer tracker: one tap per prayer, streaks, 30-day view, qaza count
+• Qibla compass that vibrates when you face the Kaaba
+• "I'm at the mosque" button, plus Tahajjud and Eid prayer silence
+• Smart suggestions turn your habits into schedules
+• New time zone? Switch prayer times in one tap
+• Print your mosque's timetable with a QR code
+</en-US>
+<bn-BD>
+৪.২ নামাজের সবচেয়ে বড় আপডেট:
+• নামাজের হিসাব: এক চাপে মার্ক, টানা দিনের হিসাব, ৩০ দিন, কাজা
+• কিবলা কম্পাস, ঠিক দিকে ঘুরলে ভাইব্রেট করে
+• "আমি মসজিদে আছি" বাটন, তাহাজ্জুদ আর ঈদের নামাজে সাইলেন্ট
+• স্মার্ট সাজেশন: আপনার অভ্যাস থেকে শিডিউল
+• নতুন টাইম জোনে এক চাপে নামাজের সময় বদলান
+• QR কোডসহ মসজিদের সময়সূচি প্রিন্ট করুন
+</bn-BD>

@@ -40,7 +40,8 @@ object WidgetTicker {
 
     private suspend fun hasTimeWidgets(context: Context): Boolean = runCatching {
         val m = GlanceAppWidgetManager(context)
-        listOf(PrayerWidget::class.java, StatsWidget::class.java, StatusWidget::class.java, WeekWidget::class.java)
+        listOf(PrayerWidget::class.java, StatsWidget::class.java, StatusWidget::class.java, WeekWidget::class.java,
+            BedtimeWidget::class.java, SalahTimesWidget::class.java)
             .any { m.getGlanceIds(it).isNotEmpty() }
     }.getOrDefault(false)
 }
