@@ -132,7 +132,7 @@ jobs:
         run: |
           notes="ci/docs/releases/$TAG.md"
           [ -f "$notes" ] || { echo "See CHANGELOG.md" > "$RUNNER_TEMP/notes.md"; notes="$RUNNER_TEMP/notes.md"; }
-          title="DND Scheduler ${TAG#v}"
+          title="DND Scheduler ${TAG#v}"; [ "$TAG" = v5.0.0 ] && title="DND Scheduler 5.0.0 \"Sukoon\""; [ "$TAG" = v4.2.0 ] && title="DND Scheduler 4.2.0 \"Ramadan-ready\""
           newest=$(grep -v '^#' ci/docs/releases/versions.txt | awk 'NF==2{t=$1} END{print t}')
           latest=false; [ "$TAG" = "$newest" ] && latest=true
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
