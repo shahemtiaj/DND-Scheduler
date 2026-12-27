@@ -155,7 +155,13 @@ jobs:
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
               --notes-file "$notes" --latest=$latest
           fi
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk $(ls out/*.aab 2>/dev/null) out/SHA256SUMS.txt --clobber
+          ls -la out
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk out/SHA256SUMS.txt --clobber
+          for f in out/*.aab; do
+            [ -f "$f" ] || continue
+            echo "Uploading $f"
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$f#$(basename "$f")" --clobber
+          done
           # Drop files this build didn't make (an old .idsig, a watch APK from an earlier build).
           keep=" $(cd out && ls *.apk SHA256SUMS.txt | tr '\n' ' ') "
           for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); do
