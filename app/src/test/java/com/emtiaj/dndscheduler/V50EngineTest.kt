@@ -226,22 +226,20 @@ class V50EngineTest {
     }
 
     @Test fun phoneStepsTickThemselvesAfterOnTimeChanges() {
-        val E = com.emtiaj.dndscheduler.model.ReliabilityEvent
         val H = com.emtiaj.dndscheduler.engine.Health
         val now = Instant.parse("2026-12-27T12:00:00Z").toEpochMilli()
-        fun ev(hoursAgo: Long, lateSec: Long = 5) = E(plannedAt = now - hoursAgo * 3_600_000L, ranAt = now - hoursAgo * 3_600_000L + lateSec * 1000,
-            type = E.STARTED, label = "x", trigger = "alarm")
+        fun ev(hoursAgo: Long, lateSec: Long = 5) = com.emtiaj.dndscheduler.model.ReliabilityEvent(plannedAt = now - hoursAgo * 3_600_000L, ranAt = now - hoursAgo * 3_600_000L + lateSec * 1000,
+            type = com.emtiaj.dndscheduler.model.ReliabilityEvent.STARTED, label = "x", trigger = "alarm")
         assertFalse("three are not enough", H.learnFrom(ctx, listOf(ev(1), ev(30), ev(50)), now))
         assertFalse("one late one blocks it", H.learnFrom(ctx, listOf(ev(1), ev(30), ev(50), ev(70, 300)), now))
         assertTrue(H.learnFrom(ctx, listOf(ev(1), ev(30), ev(50), ev(70)), now))
         assertTrue("stays ticked with one late", H.learnFrom(ctx, listOf(ev(1, 300), ev(30)), now))
         assertFalse("two late ones take it away", H.learnFrom(ctx, listOf(ev(1, 300), ev(30, 200)), now))
-        val U = com.emtiaj.dndscheduler.ui.util.OemSettings
-        assertEquals(U.Brand.XIAOMI, U.brand("Xiaomi", "Redmi"))
-        assertEquals(U.Brand.ASUS, U.brand("asus", "asus"))
-        assertTrue(U.Brand.SAMSUNG.neverSleep && !U.Brand.SAMSUNG.autostart)
-        assertFalse(U.brand("Google", "google").hasExtraSteps)
-        assertFalse(U.brand("motorola", "motorola").hasExtraSteps)
+        assertEquals(com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.XIAOMI, com.emtiaj.dndscheduler.ui.util.OemSettings.brand("Xiaomi", "Redmi"))
+        assertEquals(com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.ASUS, com.emtiaj.dndscheduler.ui.util.OemSettings.brand("asus", "asus"))
+        assertTrue(com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.SAMSUNG.neverSleep && !com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.SAMSUNG.autostart)
+        assertFalse(com.emtiaj.dndscheduler.ui.util.OemSettings.brand("Google", "google").hasExtraSteps)
+        assertFalse(com.emtiaj.dndscheduler.ui.util.OemSettings.brand("motorola", "motorola").hasExtraSteps)
     }
 
     @Test fun usualHoursWindowWrapsMidnight() {
