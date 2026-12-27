@@ -140,7 +140,7 @@ fun WatchPicker(current: Watch?, onPick: (Watch) -> Unit, onDismiss: () -> Unit)
  * shows the last night the watch shared, so people know it really works.
  */
 @Composable
-fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onAllowHc: () -> Unit) {
+fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onChecked: () -> Unit = {}, onAllowHc: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var check by remember(w) { mutableStateOf<String?>(null) }
@@ -176,7 +176,9 @@ fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onAllowHc: ()
                     // Say exactly what Health Connect holds, so a missing night has a clear reason.
                     val now = java.time.Instant.now()
                     val r = WatchSleep.diagnose(ctx, now)
-                    val night = WatchSleep.lastNight(ctx, now)
+                    val night = com.emtiaj.dndscheduler.engine.SleepTracker.refresh(ctx, now).nights
+                        .filter { it.end.isAfter(now.minusSeconds(36 * 3600L)) }.maxByOrNull { it.end }
+                    onChecked()
                     val zone = java.time.ZoneId.systemDefault()
                     fun t(i: java.time.Instant) = TimeFormat.time(ctx, i.atZone(zone).toLocalTime())
                     val app = appName ?: ctx.getString(R.string.watch_your_app)
@@ -219,10 +221,7 @@ private fun watchHow(w: Watch): Int = when (w) {
     else -> R.string.watch_how_hc
 }
 
-private fun appLabel(ctx: android.content.Context, pkg: String): String = runCatching {
-    val pm = ctx.packageManager
-    pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
-}.getOrDefault(pkg)
+private fun appLabel(ctx: android.content.Context, pkg: String): String = WatchSleep.appName(ctx, pkg)
 
 @Composable
 private fun Step(

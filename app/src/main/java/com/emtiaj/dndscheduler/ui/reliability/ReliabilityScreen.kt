@@ -230,25 +230,33 @@ private fun HealthRow(h: HealthItem, vm: MainViewModel, onNotifications: () -> U
             trailing = { StatusChip(h.ok, stringResource(R.string.ok), stringResource(R.string.fix)) },
             onClick = { OemSettings.open(ctx, OemSettings.batteryIntents(ctx)) },
         )
-        HealthItem.AUTOSTART -> ManualRow(
-            icon = Icons.Rounded.RestartAlt, color = Slate,
-            title = stringResource(R.string.rel_autostart, brand),
-            subtitle = stringResource(R.string.rel_autostart_sub),
-            done = h.ok, tag = ReliabilityTags.AUTOSTART_DONE,
-            onOpen = { OemSettings.open(ctx, OemSettings.autostartIntents(ctx)) },
-            onDone = vm::setAutostartDone,
-        )
+        HealthItem.AUTOSTART -> {
+            val samsung = OemSettings.brand().neverSleep
+            val title = if (samsung) stringResource(R.string.rel_never_sleep) else stringResource(R.string.rel_autostart, brand)
+            val sub = stringResource(if (samsung) R.string.rel_never_sleep_sub else R.string.rel_autostart_sub)
+            if (!h.manual) ListRow(
+                title, subtitle = sub + "\n" + stringResource(if (h.ok) R.string.rel_read_on else R.string.rel_read_off),
+                leading = { IconTile(Icons.Rounded.RestartAlt, Slate) },
+                trailing = { StatusChip(h.ok, stringResource(R.string.ok), stringResource(R.string.turn_on_short)) },
+                onClick = { OemSettings.open(ctx, OemSettings.autostartIntents(ctx)) },
+                modifier = Modifier.testTag("rel-autostart"),
+            ) else ManualRow(
+                icon = Icons.Rounded.RestartAlt, color = Slate, title = title, subtitle = sub,
+                item = h, tag = ReliabilityTags.AUTOSTART_DONE,
+                onOpen = { OemSettings.open(ctx, OemSettings.autostartIntents(ctx)) },
+                onDone = vm::setAutostartDone,
+            )
+        }
         HealthItem.RECENTS_LOCK -> ManualRow(
             icon = Icons.Rounded.Lock, color = Blue,
             title = stringResource(R.string.rel_recents),
             subtitle = stringResource(
                 when (OemSettings.brand()) {
                     OemSettings.Brand.XIAOMI -> R.string.rel_recents_xiaomi
-                    OemSettings.Brand.SAMSUNG -> R.string.rel_recents_samsung
                     else -> R.string.rel_recents_generic
                 }
             ),
-            done = h.ok, tag = ReliabilityTags.RECENTS_DONE,
+            item = h, tag = ReliabilityTags.RECENTS_DONE,
             onOpen = null,
             onDone = vm::setRecentsLockDone,
         )
@@ -265,12 +273,16 @@ private fun HealthRow(h: HealthItem, vm: MainViewModel, onNotifications: () -> U
     }
 }
 
-/** A step the app can't detect: open the page, then the person marks it done. */
+/**
+ * A step the phone can't report. It ticks itself once changes run on time ([HealthItem.Proof.RESULTS]);
+ * until then the person can open the page and tick it.
+ */
 @Composable
 private fun ManualRow(
-    icon: ImageVector, color: Color, title: String, subtitle: String, done: Boolean, tag: String,
+    icon: ImageVector, color: Color, title: String, subtitle: String, item: HealthItem, tag: String,
     onOpen: (() -> Unit)?, onDone: (Boolean) -> Unit,
 ) {
+    val done = item.ok
     Column {
         ListRow(
             title, subtitle = subtitle,
@@ -278,12 +290,18 @@ private fun ManualRow(
             trailing = if (onOpen != null && !done) ({ StatusChip(false, "", stringResource(R.string.open_settings_short)) }) else null,
             onClick = onOpen,
         )
-        Row(
+        if (item.proof == HealthItem.Proof.RESULTS) {
+            Text(
+                stringResource(R.string.rel_proven),
+                style = MaterialTheme.typography.labelMedium, color = AppTheme.ext.success,
+                modifier = Modifier.fillMaxWidth().padding(start = 60.dp, end = 16.dp, bottom = 12.dp).testTag("$tag-proven"),
+            )
+        } else Row(
             Modifier.fillMaxWidth().padding(start = 60.dp, end = 16.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(if (done) R.string.rel_marked_done else R.string.rel_mark_done),
+                stringResource(if (done) R.string.rel_marked_done else R.string.rel_auto_wait),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (done) AppTheme.ext.success else AppTheme.ext.textSecondary,
                 modifier = Modifier.weight(1f),

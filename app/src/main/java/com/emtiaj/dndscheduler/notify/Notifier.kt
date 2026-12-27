@@ -34,6 +34,7 @@ object Notifier {
     private const val ID_NOTICE_BASE = 20
     private const val ID_MILESTONE = 16
     private const val ID_MISSED = 17
+    private const val ID_SLEEP = 19
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -193,6 +194,21 @@ object Notifier {
             .setContentIntent(openApp(context)).setAutoCancel(true)
             .setColor(0xFF2F6BFF.toInt())
         try { NotificationManagerCompat.from(context).notify(ID_MISSED, b.build()) } catch (_: SecurityException) {}
+    }
+
+    /** "You slept 7 h 40 m" once the watch's night arrives in the morning (opt-in). */
+    fun sleepSummary(context: Context, n: com.emtiaj.dndscheduler.engine.WatchSleep.Night) {
+        if (!canPost(context)) return
+        val zone = java.time.ZoneId.systemDefault()
+        val mins = java.time.Duration.between(n.start, n.end).toMinutes().toInt()
+        val b = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_stat_focus)
+            .setContentTitle(context.getString(R.string.sleep_summary_title, TimeFormat.duration(context, mins)))
+            .setContentText(context.getString(R.string.sleep_summary_text,
+                TimeFormat.time(context, n.start.atZone(zone).toLocalTime()), TimeFormat.time(context, n.end.atZone(zone).toLocalTime())))
+            .setContentIntent(openApp(context)).setAutoCancel(true).setSilent(true)
+            .setColor(0xFF6366F1.toInt())
+        try { NotificationManagerCompat.from(context).notify(ID_SLEEP, b.build()) } catch (_: SecurityException) {}
     }
 
     fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)

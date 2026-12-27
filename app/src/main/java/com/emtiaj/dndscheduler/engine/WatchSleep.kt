@@ -59,6 +59,22 @@ object WatchSleep {
         val readsHealthConnect get() = link == Link.HEALTH_CONNECT || link == Link.MAYBE_HEALTH_CONNECT || this == WEAR_OS
     }
 
+    /** A sleep app's name, even when Android hides the app from us. */
+    fun appName(c: Context, pkg: String): String = KNOWN_APPS[pkg] ?: runCatching {
+        val pm = c.packageManager; pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() })
+
+    private val KNOWN_APPS = mapOf(
+        "com.xiaomi.wearable" to "Mi Fitness", "com.mi.health" to "Mi Fitness",
+        "com.sec.android.app.shealth" to "Samsung Health", "com.huami.watch.hmwatchmanager" to "Zepp",
+        "com.xiaomi.hm.health" to "Zepp Life", "com.fitbit.FitbitMobile" to "Fitbit",
+        "com.garmin.android.apps.connectmobile" to "Garmin Connect", "com.google.android.apps.fitness" to "Google Fit",
+        "com.google.android.apps.healthdata" to "Health Connect", "com.huawei.health" to "Huawei Health",
+        "com.ouraring.oura" to "Oura", "com.withings.wiscale2" to "Withings", "com.whoop.android" to "WHOOP",
+        "com.coros.coros" to "COROS", "com.polar.polarflow" to "Polar Flow", "com.oneplus.health.international" to "OHealth",
+        "com.heytap.health.international" to "OHealth", "com.realme.link" to "realme Link", "com.zepp.life" to "Zepp Life",
+    )
+
     fun watch(c: Context): Watch? = sp(c).getString("watch_brand", null)?.let { id -> Watch.entries.firstOrNull { it.id == id } }
     fun setWatch(c: Context, w: Watch) = sp(c).edit { putString("watch_brand", w.id) }
 

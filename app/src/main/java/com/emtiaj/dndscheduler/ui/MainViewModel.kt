@@ -120,8 +120,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         tick.value++
         // 5.0: keep the Sleep schedule matched to the watch, at most once a day.
         viewModelScope.launch {
-            runCatching { com.emtiaj.dndscheduler.engine.WatchSleep.autoUpdate(ctx, ctx.getString(com.emtiaj.dndscheduler.R.string.sleep_default_name)) }
-            runCatching { com.emtiaj.dndscheduler.engine.WatchSleep.learn(ctx) }
+            // The sleep tracker checks on every app start, and every 30 minutes in the background.
+            runCatching { com.emtiaj.dndscheduler.engine.SleepTracker.refresh(ctx) }
+            runCatching { com.emtiaj.dndscheduler.engine.SleepTracker.schedule(ctx) }
         }
     }
 
@@ -139,6 +140,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             battery = DndController.ignoresBatteryOptimizations(ctx),
         )
         _health.value = com.emtiaj.dndscheduler.engine.Health.check(ctx)
+        viewModelScope.launch(Dispatchers.IO) {
+            val before = com.emtiaj.dndscheduler.engine.Health.proven(ctx)
+            val after = runCatching { com.emtiaj.dndscheduler.engine.Health.learnFrom(ctx, com.emtiaj.dndscheduler.engine.ReliabilityLog(ctx).recent(7)) }.getOrDefault(before)
+            if (after != before) _health.value = com.emtiaj.dndscheduler.engine.Health.check(ctx)
+        }
     }
 
     /** Runs a change in the background, re-plans, then refreshes the UI. [done] runs on the main thread. */

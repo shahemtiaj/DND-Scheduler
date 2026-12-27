@@ -81,16 +81,49 @@ class ReadmeShots {
 
     private fun watchShot(id: String) {
         com.emtiaj.dndscheduler.engine.WatchSleep.setWatch(ctx, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.entries.first { it.id == id })
-        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
         compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("sleep-live"))
     }
     @Test fun w1_watch_xiaomi() = shoot("w1_watch_xiaomi", tab = 3) { watchShot("xiaomi") }
     @Test fun w2_watch_wearos() = shoot("w2_watch_wearos", tab = 3) { watchShot("wearos") }
     @Test @Config(qualifiers = "+bn") fun w3_watch_xiaomi_bn() = shoot("w3_watch_xiaomi_bn", tab = 3) { watchShot("xiaomi") }
     @Test fun w4_picker() = shoot("w4_picker", tab = 3) {
-        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
         compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("watch-pick"))
         compose.onNodeWithTag("watch-pick").performClick()
+    }
+    private fun sleepData() {
+        val zone = java.time.ZoneId.of("Asia/Dhaka")
+        val today = java.time.LocalDate.now(zone)
+        val beds = listOf(23 * 60 + 40, 23 * 60 + 10, 22 * 60 + 55, 23 * 60 + 25, 0 * 60 + 15, 23 * 60 + 5, 23 * 60 + 30)
+        val wakes = listOf(6 * 60 + 50, 6 * 60 + 30, 6 * 60 + 40, 7 * 60 + 5, 7 * 60 + 45, 6 * 60 + 20, 6 * 60 + 35)
+        val arr = (0..6).joinToString(",", "[", "]") { d ->
+            val wakeDay = today.minusDays(d.toLong())
+            val end = wakeDay.atTime(wakes[d] / 60, wakes[d] % 60).atZone(zone).toInstant()
+            val bedDay = if (beds[d] < 12 * 60) wakeDay else wakeDay.minusDays(1)
+            val start = bedDay.atTime(beds[d] / 60, beds[d] % 60).atZone(zone).toInstant()
+            "{\"s\":${start.toEpochMilli()},\"e\":${end.toEpochMilli()},\"a\":\"com.xiaomi.wearable\"}"
+        }
+        ctx.getSharedPreferences("v50_sleep", Context.MODE_PRIVATE).edit().clear().putString("nights", arr)
+            .putLong("checked", System.currentTimeMillis() - 12 * 60_000L).commit()
+        com.emtiaj.dndscheduler.engine.WatchSleep.setWatch(ctx, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.XIAOMI)
+    }
+    private fun openSleep() {
+        sleepData()
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(600)
+    }
+    @Test fun s1_sleep() = shoot("s1_sleep", tab = 3) { openSleep() }
+    @Test @Config(qualifiers = "+night") fun s2_sleep_dark() = shoot("s2_sleep_dark", tab = 3) { openSleep() }
+    @Test @Config(qualifiers = "+bn") fun s3_sleep_bn() = shoot("s3_sleep_bn", tab = 3) { openSleep() }
+    @Test fun s4_reliability_xiaomi() {
+        org.robolectric.shadows.ShadowBuild.setManufacturer("Xiaomi")
+        try { shoot("s4_reliability_xiaomi", route = Routes.RELIABILITY) { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("rel-autostart")) } }
+        finally { org.robolectric.shadows.ShadowBuild.setManufacturer("robolectric") }
+    }
+    @Test @Config(qualifiers = "+bn") fun s5_reliability_samsung_bn() {
+        org.robolectric.shadows.ShadowBuild.setManufacturer("samsung")
+        try { shoot("s5_reliability_samsung_bn", route = Routes.RELIABILITY) { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("autostart-done")) } }
+        finally { org.robolectric.shadows.ShadowBuild.setManufacturer("robolectric") }
     }
     @Test fun r1_today() = shoot("1_today")
     @Test fun r2_salah() = shoot("2_salah", tab = 1)

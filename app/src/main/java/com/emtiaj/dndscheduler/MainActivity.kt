@@ -175,6 +175,7 @@ private object NoHaptics : HapticFeedback {
 }
 
 object Routes {
+    const val SLEEP = "sleep"
     const val ONBOARDING = "onboarding"
     const val MAIN = "main"
     const val PRAYER = "prayer"
@@ -236,7 +237,8 @@ fun AppRoot(
         }
         composable(Routes.MAIN) { MainTabs(vm, nav, tab) }
         composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.AUTOMATIONS) { AutomationsScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Routes.AUTOMATIONS) { AutomationsScreen(vm, onBack = { nav.popBackStack() }, onOpenSleep = { nav.navigate(Routes.SLEEP) }) }
+        composable(Routes.SLEEP) { com.emtiaj.dndscheduler.ui.settings.SleepScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.CALLS) { com.emtiaj.dndscheduler.ui.settings.QuietModesScreen(vm, onBack = { nav.popBackStack() }) }
         composable(Routes.RELIABILITY) {
             com.emtiaj.dndscheduler.ui.reliability.ReliabilityScreen(
@@ -347,6 +349,7 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController, tabState: androi
                             onOpenMore = { nav.navigate(Routes.MORE) },
                             onOpenMosques = { nav.navigate(Routes.MOSQUES) },
                             onOpenCalendar = { nav.navigate(Routes.CALENDAR) },
+                            onOpenSleep = { nav.navigate(Routes.SLEEP) },
                         )
                     }
                 }

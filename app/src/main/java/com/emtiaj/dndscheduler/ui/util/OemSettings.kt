@@ -13,7 +13,34 @@ import android.provider.Settings
  * exact page where possible, and the app's info page otherwise.
  */
 object OemSettings {
-    enum class Brand { XIAOMI, OPPO, VIVO, SAMSUNG, HUAWEI, ONEPLUS, TRANSSION, OTHER }
+    enum class Brand(val autostart: Boolean, val recentsLock: Boolean) {
+        XIAOMI(true, true), OPPO(true, true), VIVO(true, true), SAMSUNG(false, false), HUAWEI(true, true),
+        ONEPLUS(true, true), TRANSSION(true, true), ASUS(true, false), OTHER(false, false);
+
+        /** Samsung has no autostart page; its "Never sleeping apps" list does the same job. */
+        val neverSleep get() = this == SAMSUNG
+        /** Any extra step at all beyond Android's own battery setting. */
+        val hasExtraSteps get() = autostart || recentsLock || neverSleep
+    }
+
+    /**
+     * 5.0.1: reads the autostart switch where the phone exposes it, so the person doesn't have to tick it.
+     * Xiaomi, Redmi and POCO (MIUI and HyperOS) keep it as app op 10008. null = this phone can't tell us.
+     */
+    fun autostartOn(ctx: Context, brand: Brand = brand()): Boolean? {
+        if (brand != Brand.XIAOMI) return null
+        return runCatching {
+            val ops = ctx.getSystemService(android.app.AppOpsManager::class.java) ?: return null
+            val m = android.app.AppOpsManager::class.java.getMethod(
+                "checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java,
+            )
+            when (m.invoke(ops, 10008, android.os.Process.myUid(), ctx.packageName) as Int) {
+                android.app.AppOpsManager.MODE_ALLOWED -> true
+                android.app.AppOpsManager.MODE_IGNORED -> false
+                else -> null
+            }
+        }.getOrNull()
+    }
 
     fun brand(manufacturer: String = Build.MANUFACTURER, model: String = Build.BRAND): Brand {
         val m = (manufacturer + " " + model).lowercase()
@@ -25,6 +52,7 @@ object OemSettings {
             listOf("huawei", "honor").any { it in m } -> Brand.HUAWEI
             "oneplus" in m -> Brand.ONEPLUS
             listOf("infinix", "tecno", "itel").any { it in m } -> Brand.TRANSSION
+            "asus" in m -> Brand.ASUS
             else -> Brand.OTHER
         }
     }
@@ -62,7 +90,15 @@ object OemSettings {
         Brand.TRANSSION -> listOf(
             cn("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
         )
-        Brand.SAMSUNG -> listOf(cn("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"))
+        Brand.ASUS -> listOf(
+            cn("com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"),
+            cn("com.asus.mobilemanager", "com.asus.mobilemanager.entry.FunctionActivity"),
+        )
+        // "Never sleeping apps" sits on the background-usage-limits page.
+        Brand.SAMSUNG -> listOf(
+            cn("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.usage.CheckableAppListActivity"),
+            cn("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"),
+        )
         Brand.OTHER -> emptyList()
     } + appDetails(ctx)
 

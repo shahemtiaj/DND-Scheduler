@@ -14,8 +14,8 @@ android {
         minSdk = 30
         targetSdk = 35
         // Kept apart from the phone app's numbers (phone 5.0.0 = 8).
-        versionCode = 1_000_008
-        versionName = "5.0.0"
+        versionCode = 1_000_009
+        versionName = "5.0.1"
     }
 
     buildTypes {

@@ -94,7 +94,7 @@ class StoreShots {
     }
 
     private fun scrollTo(tag: String) { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag(tag)) }
-    private fun auto() { compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle(); Thread.sleep(400); scrollTo("sleep-live") }
+    private fun auto() { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(400); scrollTo("sleep-live") }
     private fun trk() = scrollTo("tracker-more")
     @Test fun s1_today() = shoot("1_today")
     @Test fun s2_salah() = shoot("2_salah", tab = 1)

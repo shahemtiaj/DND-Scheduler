@@ -152,7 +152,7 @@ object FocusEngine {
         if (reason == AlarmScheduler.KIND_CHECK) prefs.verifyAt = 0
         // 5.0: geofences don't survive a reboot or an update; put them back.
         if (reason == "boot" || reason == "updated" || reason == "places") runCatching { MosquePlaces.sync(app) }
-        if (reason == "boot" || reason == "updated" || reason == "auto") { runCatching { SmartAuto.syncDriving(app) }; runCatching { WatchSleep.syncLive(app) } }
+        if (reason == "boot" || reason == "updated" || reason == "auto") { runCatching { SmartAuto.syncDriving(app) }; runCatching { WatchSleep.syncLive(app) }; runCatching { SleepTracker.schedule(app) } }
         WatchSleep.asleepSince(app)?.let { if (!it.plusSeconds(WatchSleep.MAX_HOURS * 3600).isAfter(now)) WatchSleep.setAsleep(app, null) }
         SmartAuto.drivingSince(app)?.let { if (!it.plusSeconds(SmartAuto.DRIVE_MAX_HOURS * 3600).isAfter(now)) SmartAuto.setDriving(app, null) }
         // A stay that ran past the safety cap ends here, so the next arrival counts fresh.

@@ -79,7 +79,7 @@ fun attentionFor(
         bad(HealthItem.MODES) -> Attention.MODE_OFF
         bad(HealthItem.BACKGROUND) -> Attention.BACKGROUND
         lateTimes >= 2 -> Attention.LATE
-        OemSettings.brand() != OemSettings.Brand.OTHER &&
+        OemSettings.brand().hasExtraSteps &&
             (bad(HealthItem.BATTERY) || bad(HealthItem.AUTOSTART) || bad(HealthItem.RECENTS_LOCK)) &&
             now - setupDismissedAt > 14 * 86_400_000L -> Attention.SETUP
         else -> null
@@ -96,7 +96,7 @@ fun AttentionCard(kind: Attention, modeLabel: String, onFix: () -> Unit, onLater
         Attention.MODE_OFF -> Quad(Icons.Rounded.WarningAmber, stringResource(R.string.att_mode_title, modeLabel), stringResource(R.string.att_mode_text), stringResource(R.string.open_settings))
         Attention.BACKGROUND -> Quad(Icons.Rounded.BatteryAlert, stringResource(R.string.att_bg_title), stringResource(R.string.att_bg_text), stringResource(R.string.fix))
         Attention.LATE -> Quad(Icons.Rounded.Schedule, stringResource(R.string.att_late_title),
-            if (OemSettings.brand() != OemSettings.Brand.OTHER) stringResource(R.string.att_late_text_brand, brandName()) else stringResource(R.string.att_late_text),
+            if (OemSettings.brand().hasExtraSteps) stringResource(R.string.att_late_text_brand, brandName()) else stringResource(R.string.att_late_text),
             stringResource(R.string.att_late_action))
         Attention.SETUP -> Quad(Icons.Rounded.HealthAndSafety, stringResource(R.string.att_setup_title), stringResource(R.string.att_setup_text, brandName()), stringResource(R.string.att_setup_action))
     }

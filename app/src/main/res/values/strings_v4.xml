@@ -48,7 +48,6 @@
     <string name="open_settings_short">Open</string>
     <string name="rel_recents">Lock in recent apps</string>
     <string name="rel_recents_xiaomi">Open recent apps, press and hold DND Scheduler, then tap the lock. Clearing recent apps won’t stop it then.</string>
-    <string name="rel_recents_samsung">Open recent apps, tap the DND Scheduler icon, then “Keep open”.</string>
     <string name="rel_recents_generic">Open recent apps, press and hold DND Scheduler, then tap the lock or “Lock”.</string>
     <string name="rel_mark_done">Done it? Turn this on</string>
     <string name="rel_marked_done">Done</string>

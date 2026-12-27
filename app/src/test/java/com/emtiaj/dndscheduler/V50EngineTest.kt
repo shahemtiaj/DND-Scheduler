@@ -212,6 +212,36 @@ class V50EngineTest {
         assertEquals("a 2-hour gap is a new night", 2, WatchSleep.merge(listOf(n(0, 100), n(220, 400))).size)
     }
 
+    @Test fun trackerPicksTheWatchAppAndDropsCopies() {
+        val t0 = Instant.parse("2026-12-25T18:00:00Z")
+        fun n(day: Long, startMin: Long, endMin: Long, app: String) =
+            WatchSleep.Night(t0.plusSeconds(day * 86400 + startMin * 60), t0.plusSeconds(day * 86400 + endMin * 60), app)
+        val mi = "com.xiaomi.wearable"; val fit = "com.google.android.apps.fitness"
+        val all = listOf(n(0, 0, 480, mi), n(0, 10, 470, fit), n(1, 0, 60, mi), n(1, 30, 500, fit))
+        assertEquals("only the chosen watch's app, no naps", listOf(n(0, 0, 480, mi)), com.emtiaj.dndscheduler.engine.SleepTracker.pick(all, listOf(mi)))
+        val noPref = com.emtiaj.dndscheduler.engine.SleepTracker.pick(all, emptyList())
+        assertEquals("overlapping copies keep the longer one", 2, noPref.size)
+        assertEquals(n(0, 0, 480, mi), noPref[0])
+        assertEquals("Mi Fitness", WatchSleep.appName(ctx, mi))
+    }
+
+    @Test fun phoneStepsTickThemselvesAfterOnTimeChanges() {
+        val H = com.emtiaj.dndscheduler.engine.Health
+        val now = Instant.parse("2026-12-27T12:00:00Z").toEpochMilli()
+        fun ev(hoursAgo: Long, lateSec: Long = 5) = com.emtiaj.dndscheduler.model.ReliabilityEvent(plannedAt = now - hoursAgo * 3_600_000L, ranAt = now - hoursAgo * 3_600_000L + lateSec * 1000,
+            type = com.emtiaj.dndscheduler.model.ReliabilityEvent.STARTED, label = "x", trigger = "alarm")
+        assertFalse("three are not enough", H.learnFrom(ctx, listOf(ev(1), ev(30), ev(50)), now))
+        assertFalse("one late one blocks it", H.learnFrom(ctx, listOf(ev(1), ev(30), ev(50), ev(70, 300)), now))
+        assertTrue(H.learnFrom(ctx, listOf(ev(1), ev(30), ev(50), ev(70)), now))
+        assertTrue("stays ticked with one late", H.learnFrom(ctx, listOf(ev(1, 300), ev(30)), now))
+        assertFalse("two late ones take it away", H.learnFrom(ctx, listOf(ev(1, 300), ev(30, 200)), now))
+        assertEquals(com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.XIAOMI, com.emtiaj.dndscheduler.ui.util.OemSettings.brand("Xiaomi", "Redmi"))
+        assertEquals(com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.ASUS, com.emtiaj.dndscheduler.ui.util.OemSettings.brand("asus", "asus"))
+        assertTrue(com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.SAMSUNG.neverSleep && !com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.SAMSUNG.autostart)
+        assertFalse(com.emtiaj.dndscheduler.ui.util.OemSettings.brand("Google", "google").hasExtraSteps)
+        assertFalse(com.emtiaj.dndscheduler.ui.util.OemSettings.brand("motorola", "motorola").hasExtraSteps)
+    }
+
     @Test fun usualHoursWindowWrapsMidnight() {
         val p = WatchSleep.Pattern(23 * 60, 6 * 60, 7)
         val z = java.time.ZoneOffset.UTC

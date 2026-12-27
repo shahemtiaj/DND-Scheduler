@@ -46,7 +46,7 @@ class UxTest {
         DndDatabase.resetForTests(); Prefs.resetForTests()
         ctx.deleteDatabase(DndDatabase.NAME)
         ctx.getSharedPreferences(Prefs.FILE, Context.MODE_PRIVATE).edit().clear().commit()
-        listOf("v50_places", "v50_auto").forEach { ctx.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
+        listOf("v50_places", "v50_auto", "v50_sleep", "v50_watch_sleep").forEach { ctx.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
         val prefs = Prefs.get(ctx)
         prefs.setOnboardingDone(); prefs.setSeenVersion(MainViewModel.WHATS_NEW_VERSION); prefs.setTutorialDone(true); TestPerms.grant(ctx)
         prefs.setupNudgeDismissed = System.currentTimeMillis()
@@ -163,7 +163,7 @@ class UxTest {
 
     @Test fun picking_a_xiaomi_watch_shows_its_setup_steps() {
         launch(); tab(3)
-        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle()
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-pick"))
         compose.onNodeWithTag("watch-pick").performSemanticsAction(SemanticsActions.OnClick)
         waitFor("picker") { exists("watch-picker") }
@@ -176,7 +176,7 @@ class UxTest {
 
     @Test fun picking_wear_os_offers_the_watch_app() {
         launch(); tab(3)
-        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle()
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle()
         compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("watch-pick"))
         compose.onNodeWithTag("watch-pick").performSemanticsAction(SemanticsActions.OnClick)
         waitFor("picker") { exists("watch-picker") }
@@ -203,5 +203,23 @@ class UxTest {
         val started = shadowOf(app).nextStartedActivity
         assertEquals("com.android.vending", started.`package`)
         assertTrue(started.dataString!!.contains("com.huami.watch.hmwatchmanager"))
+    }
+
+    @Test fun sleep_page_shows_the_last_night_and_learning_state() {
+        val zone = java.time.ZoneId.systemDefault()
+        val end = java.time.Instant.now().minusSeconds(3 * 3600)
+        val start = end.minusSeconds(8 * 3600 + 25 * 60)
+        ctx.getSharedPreferences("v50_sleep", Context.MODE_PRIVATE).edit()
+            .putString("nights", "[{\"s\":${start.toEpochMilli()},\"e\":${end.toEpochMilli()},\"a\":\"com.xiaomi.wearable\"}]").commit()
+        com.emtiaj.dndscheduler.engine.WatchSleep.setWatch(ctx, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.XIAOMI)
+        launch(); tab(3)
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("open-sleep-settings"))
+        compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle()
+        waitFor("last night") { exists("sleep-duration") }
+        assertTrue(compose.onAllNodes(hasText(ctx.getString(R.string.sleep_from_to,
+            com.emtiaj.dndscheduler.ui.util.TimeFormat.time(ctx, start.atZone(zone).toLocalTime()),
+            com.emtiaj.dndscheduler.ui.util.TimeFormat.time(ctx, end.atZone(zone).toLocalTime()), "Mi Fitness"))).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(exists("sleep-week") && exists("sleep-usual"))
+        assertTrue(compose.onAllNodes(hasText(ctx.getString(R.string.sleep_learning, "1", "3"))).fetchSemanticsNodes().isNotEmpty())
     }
 }

@@ -45,7 +45,6 @@
     <string name="open_settings_short">খুলুন</string>
     <string name="rel_recents">রিসেন্ট অ্যাপসে লক করুন</string>
     <string name="rel_recents_xiaomi">রিসেন্ট অ্যাপস খুলে DND Scheduler-এর ওপর চেপে ধরে রাখুন, তারপর লক আইকনে চাপ দিন। তাহলে রিসেন্ট অ্যাপস ক্লিয়ার করলেও অ্যাপ বন্ধ হবে না।</string>
-    <string name="rel_recents_samsung">রিসেন্ট অ্যাপস খুলে DND Scheduler-এর আইকনে চাপ দিন, তারপর “Keep open” চাপ দিন।</string>
     <string name="rel_recents_generic">রিসেন্ট অ্যাপস খুলে DND Scheduler-এর ওপর চেপে ধরে রাখুন, তারপর লক আইকন বা “Lock” চাপ দিন।</string>
     <string name="rel_mark_done">করে ফেলেছেন? তাহলে এটা চালু করুন</string>
     <string name="rel_marked_done">করা হয়েছে</string>
