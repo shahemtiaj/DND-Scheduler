@@ -140,6 +140,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             battery = DndController.ignoresBatteryOptimizations(ctx),
         )
         _health.value = com.emtiaj.dndscheduler.engine.Health.check(ctx)
+        viewModelScope.launch(Dispatchers.IO) {
+            val before = com.emtiaj.dndscheduler.engine.Health.proven(ctx)
+            val after = runCatching { com.emtiaj.dndscheduler.engine.Health.learnFrom(ctx, com.emtiaj.dndscheduler.engine.ReliabilityLog(ctx).recent(7)) }.getOrDefault(before)
+            if (after != before) _health.value = com.emtiaj.dndscheduler.engine.Health.check(ctx)
+        }
     }
 
     /** Runs a change in the background, re-plans, then refreshes the UI. [done] runs on the main thread. */

@@ -102,4 +102,11 @@
     <string name="sleep_bg_sub">Health Connect একবার জিজ্ঞেস করবে; তারপর অ্যাপ না খুললেও নতুন রাত চলে আসবে</string>
     <string name="sleep_summary_title">আপনি %1$s ঘুমিয়েছেন</string>
     <string name="sleep_summary_text">%1$s থেকে %2$s</string>
+    <string name="rel_never_sleep">Never sleeping apps</string>
+    <string name="rel_never_sleep_sub">Settings → Battery → Background usage limits → Never sleeping apps-এ DND Scheduler যোগ করুন</string>
+    <string name="rel_read_on">চালু আছে। অ্যাপ নিজেই ফোন থেকে দেখে নিয়েছে।</string>
+    <string name="rel_read_off">বন্ধ আছে। চাপ দিয়ে চালু করে আবার ফিরে আসুন।</string>
+    <string name="rel_proven">ঠিকঠাক কাজ করছে। গত কয়েকবার সব সময়মতো হয়েছে, তাই নিজে থেকেই টিক পড়ে গেছে।</string>
+    <string name="rel_auto_wait">কয়েকবার সময়মতো চললে নিজে থেকেই টিক পড়বে। আগেই করে ফেলেছেন? টিক দিন।</string>
+    <string name="turn_on_short">চালু করুন</string>
 </resources>

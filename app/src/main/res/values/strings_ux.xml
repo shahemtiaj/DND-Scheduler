@@ -109,4 +109,11 @@
     <string name="sleep_bg_sub">Health Connect asks once; then new nights arrive even if you never open the app</string>
     <string name="sleep_summary_title">You slept %1$s</string>
     <string name="sleep_summary_text">%1$s to %2$s</string>
+    <string name="rel_never_sleep">Never sleeping apps</string>
+    <string name="rel_never_sleep_sub">Settings → Battery → Background usage limits → Never sleeping apps → add DND Scheduler</string>
+    <string name="rel_read_on">On. The app read this from your phone.</string>
+    <string name="rel_read_off">Off. Tap to turn it on, then come back.</string>
+    <string name="rel_proven">Working. Your recent changes ran on time, so this ticked itself.</string>
+    <string name="rel_auto_wait">Ticks itself after a few on-time changes. Done it already? Tick it.</string>
+    <string name="turn_on_short">Turn on</string>
 </resources>

@@ -351,16 +351,20 @@ private fun PermissionsPage(vm: MainViewModel, p: com.emtiaj.dndscheduler.ui.Per
                 trailing = { StatusChip(p.battery, stringResource(R.string.ok), stringResource(R.string.fix)) },
                 onClick = { com.emtiaj.dndscheduler.ui.util.OemSettings.open(ctx, com.emtiaj.dndscheduler.ui.util.OemSettings.batteryIntents(ctx)) },
             )
-            if (com.emtiaj.dndscheduler.ui.util.OemSettings.brand() != com.emtiaj.dndscheduler.ui.util.OemSettings.Brand.OTHER) {
+            val brand = com.emtiaj.dndscheduler.ui.util.OemSettings.brand()
+            if (brand.autostart || brand.neverSleep) {
+                val read = com.emtiaj.dndscheduler.ui.util.OemSettings.autostartOn(ctx, brand)
                 RowDivider()
                 ListRow(
-                    stringResource(R.string.rel_autostart, com.emtiaj.dndscheduler.ui.reliability.brandName()),
-                    subtitle = stringResource(R.string.rel_autostart_sub),
+                    if (brand.neverSleep) stringResource(R.string.rel_never_sleep)
+                    else stringResource(R.string.rel_autostart, com.emtiaj.dndscheduler.ui.reliability.brandName()),
+                    subtitle = stringResource(if (brand.neverSleep) R.string.rel_never_sleep_sub else R.string.rel_autostart_sub),
                     leading = { IconTile(Icons.Rounded.RestartAlt, Color(0xFF5B6B84)) },
-                    trailing = { StatusChip(false, "", stringResource(R.string.open_settings_short)) },
+                    trailing = { StatusChip(read == true, stringResource(R.string.ok), stringResource(R.string.open_settings_short)) },
                     onClick = {
                         com.emtiaj.dndscheduler.ui.util.OemSettings.open(ctx, com.emtiaj.dndscheduler.ui.util.OemSettings.autostartIntents(ctx))
-                        vm.setAutostartDone(true)
+                        // Phones that can't report it get the tick from on-time changes later.
+                        if (read == null) vm.setAutostartDone(true)
                     },
                 )
             }

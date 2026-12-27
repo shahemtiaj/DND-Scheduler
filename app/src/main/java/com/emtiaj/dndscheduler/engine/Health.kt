@@ -8,8 +8,12 @@ import androidx.core.content.getSystemService
 import com.emtiaj.dndscheduler.data.Prefs
 import com.emtiaj.dndscheduler.ui.util.OemSettings
 
-/** One step of the reliability setup. [manual] steps can't be detected; the person ticks them. */
-data class HealthItem(val id: String, val ok: Boolean, val manual: Boolean = false) {
+/**
+ * One step of the reliability setup. [manual] steps can't be read from the phone. [proof] says how we know
+ * a step is done: read from the phone, shown by on-time changes, or ticked by the person.
+ */
+data class HealthItem(val id: String, val ok: Boolean, val manual: Boolean = false, val proof: Proof = Proof.NONE) {
+    enum class Proof { NONE, PHONE, RESULTS, YOU }
     companion object {
         const val DND_ACCESS = "dnd_access"
         const val EXACT_ALARMS = "exact_alarms"
@@ -34,12 +38,49 @@ object Health {
         list += HealthItem(HealthItem.NOTIFICATIONS, DndController.canPostNotifications(app))
         list += HealthItem(HealthItem.BATTERY, DndController.ignoresBatteryOptimizations(app))
         list += HealthItem(HealthItem.BACKGROUND, !backgroundRestricted(app))
-        if (OemSettings.brand() != OemSettings.Brand.OTHER) {
-            list += HealthItem(HealthItem.AUTOSTART, s.autostartDone, manual = true)
-            list += HealthItem(HealthItem.RECENTS_LOCK, s.recentsLockDone, manual = true)
+        val brand = OemSettings.brand()
+        val proven = proven(app)
+        fun manual(id: String, ticked: Boolean) = HealthItem(
+            id, ticked || proven, manual = true,
+            proof = when { proven -> HealthItem.Proof.RESULTS; ticked -> HealthItem.Proof.YOU; else -> HealthItem.Proof.NONE },
+        )
+        if (brand.autostart || brand.neverSleep) {
+            val read = OemSettings.autostartOn(app, brand)
+            list += if (read != null) HealthItem(HealthItem.AUTOSTART, read, proof = if (read) HealthItem.Proof.PHONE else HealthItem.Proof.NONE)
+            else manual(HealthItem.AUTOSTART, s.autostartDone)
         }
+        if (brand.recentsLock) list += manual(HealthItem.RECENTS_LOCK, s.recentsLockDone)
         if (prefs.modeDisabledLabel.isNotEmpty()) list += HealthItem(HealthItem.MODES, false)
         return list
+    }
+
+    private const val PREFS = "v501_health"
+    const val PROOF_CHANGES = 4
+    const val PROOF_DAYS = 2
+
+    /** True once on-time changes have shown the phone leaves the app alone (see [learnFrom]). */
+    fun proven(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("proven_at", 0L) > 0L
+
+    /**
+     * Steps the phone can't report are ticked by results: [PROOF_CHANGES] timed changes over [PROOF_DAYS]
+     * different days in the last week, every one on time. Two late ones take the tick away again.
+     */
+    fun learnFrom(context: Context, events: List<com.emtiaj.dndscheduler.model.ReliabilityEvent>, now: Long = System.currentTimeMillis()): Boolean {
+        val week = events.filter {
+            it.type in com.emtiaj.dndscheduler.model.ReliabilityEvent.TIMED && it.plannedAt > 0 && now - it.ranAt < 7 * 86_400_000L
+        }
+        val late = week.count { it.delaySeconds > com.emtiaj.dndscheduler.model.ReliabilityEvent.LATE_SECONDS }
+        val days = week.map { java.time.Instant.ofEpochMilli(it.ranAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.toSet()
+        val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val was = sp.getLong("proven_at", 0L) > 0L
+        val now2 = when {
+            late >= 2 -> false
+            !was && late == 0 && week.size >= PROOF_CHANGES && days.size >= PROOF_DAYS -> true
+            else -> was
+        }
+        if (now2 != was) sp.edit().putLong("proven_at", if (now2) now else 0L).apply()
+        return now2
     }
 
     /** 0-100. */
