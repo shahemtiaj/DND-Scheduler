@@ -81,14 +81,14 @@ class ReadmeShots {
 
     private fun watchShot(id: String) {
         com.emtiaj.dndscheduler.engine.WatchSleep.setWatch(ctx, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.entries.first { it.id == id })
-        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
         compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("sleep-live"))
     }
     @Test fun w1_watch_xiaomi() = shoot("w1_watch_xiaomi", tab = 3) { watchShot("xiaomi") }
     @Test fun w2_watch_wearos() = shoot("w2_watch_wearos", tab = 3) { watchShot("wearos") }
     @Test @Config(qualifiers = "+bn") fun w3_watch_xiaomi_bn() = shoot("w3_watch_xiaomi_bn", tab = 3) { watchShot("xiaomi") }
     @Test fun w4_picker() = shoot("w4_picker", tab = 3) {
-        compose.onNodeWithTag("open-automations").performClick(); compose.waitForIdle(); Thread.sleep(400)
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(400)
         compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("watch-pick"))
         compose.onNodeWithTag("watch-pick").performClick()
     }

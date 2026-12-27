@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -139,6 +140,7 @@ fun SettingsScreen(
     onOpenMore: () -> Unit = {},
     onOpenMosques: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenSleep: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -159,6 +161,7 @@ fun SettingsScreen(
             SettingsSearch.Target.CALENDAR -> onOpenCalendar()
             SettingsSearch.Target.CALLS -> onOpenCalls()
             SettingsSearch.Target.AUTOMATIONS -> onOpenAutomations()
+            SettingsSearch.Target.SLEEP -> onOpenSleep()
             SettingsSearch.Target.RELIABILITY -> onOpenReliability()
             SettingsSearch.Target.MORE -> onOpenMore()
             SettingsSearch.Target.ABOUT -> onOpenAbout()
@@ -261,6 +264,13 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.automations_sub),
                     leading = { IconTile(Icons.Rounded.AutoMode, Indigo) }, chevron = true, onClick = onOpenAutomations,
                     modifier = Modifier.testTag("open-automations"),
+                )
+                RowDivider()
+                ListRow(
+                    title = stringResource(R.string.sleep_page_title),
+                    subtitle = stringResource(R.string.sleep_page_sub),
+                    leading = { IconTile(Icons.Rounded.Bedtime, Color(0xFF6366F1)) }, chevron = true, onClick = onOpenSleep,
+                    modifier = Modifier.testTag("open-sleep-settings"),
                 )
                 RowDivider()
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {

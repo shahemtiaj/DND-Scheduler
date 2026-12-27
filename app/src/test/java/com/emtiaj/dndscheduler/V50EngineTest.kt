@@ -212,6 +212,19 @@ class V50EngineTest {
         assertEquals("a 2-hour gap is a new night", 2, WatchSleep.merge(listOf(n(0, 100), n(220, 400))).size)
     }
 
+    @Test fun trackerPicksTheWatchAppAndDropsCopies() {
+        val t0 = Instant.parse("2026-12-25T18:00:00Z")
+        fun n(day: Long, startMin: Long, endMin: Long, app: String) =
+            WatchSleep.Night(t0.plusSeconds(day * 86400 + startMin * 60), t0.plusSeconds(day * 86400 + endMin * 60), app)
+        val mi = "com.xiaomi.wearable"; val fit = "com.google.android.apps.fitness"
+        val all = listOf(n(0, 0, 480, mi), n(0, 10, 470, fit), n(1, 0, 60, mi), n(1, 30, 500, fit))
+        assertEquals("only the chosen watch's app, no naps", listOf(n(0, 0, 480, mi)), com.emtiaj.dndscheduler.engine.SleepTracker.pick(all, listOf(mi)))
+        val noPref = com.emtiaj.dndscheduler.engine.SleepTracker.pick(all, emptyList())
+        assertEquals("overlapping copies keep the longer one", 2, noPref.size)
+        assertEquals(n(0, 0, 480, mi), noPref[0])
+        assertEquals("Mi Fitness", WatchSleep.appName(ctx, mi))
+    }
+
     @Test fun usualHoursWindowWrapsMidnight() {
         val p = WatchSleep.Pattern(23 * 60, 6 * 60, 7)
         val z = java.time.ZoneOffset.UTC
