@@ -92,6 +92,34 @@ class ReadmeShots {
         compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("watch-pick"))
         compose.onNodeWithTag("watch-pick").performClick()
     }
+    private fun sleepData() {
+        val now = java.time.Instant.now()
+        val arr = (1..6).joinToString(",", "[", "]") { d ->
+            val end = now.minusSeconds(d * 86400L - 3 * 3600L + (d % 3) * 900L)
+            val start = end.minusSeconds(7 * 3600L + (d % 4) * 1200L)
+            "{\"s\":${start.toEpochMilli()},\"e\":${end.toEpochMilli()},\"a\":\"com.xiaomi.wearable\"}"
+        }
+        ctx.getSharedPreferences("v50_sleep", Context.MODE_PRIVATE).edit().clear().putString("nights", arr)
+            .putLong("checked", System.currentTimeMillis() - 12 * 60_000L).commit()
+        com.emtiaj.dndscheduler.engine.WatchSleep.setWatch(ctx, com.emtiaj.dndscheduler.engine.WatchSleep.Watch.XIAOMI)
+    }
+    private fun openSleep() {
+        sleepData()
+        compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("open-sleep-settings")); compose.onNodeWithTag("open-sleep-settings").performClick(); compose.waitForIdle(); Thread.sleep(600)
+    }
+    @Test fun s1_sleep() = shoot("s1_sleep", tab = 3) { openSleep() }
+    @Test @Config(qualifiers = "+night") fun s2_sleep_dark() = shoot("s2_sleep_dark", tab = 3) { openSleep() }
+    @Test @Config(qualifiers = "+bn") fun s3_sleep_bn() = shoot("s3_sleep_bn", tab = 3) { openSleep() }
+    @Test fun s4_reliability_xiaomi() {
+        org.robolectric.shadows.ShadowBuild.setManufacturer("Xiaomi")
+        try { shoot("s4_reliability_xiaomi", route = Routes.RELIABILITY) { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("rel-autostart")) } }
+        finally { org.robolectric.shadows.ShadowBuild.setManufacturer("robolectric") }
+    }
+    @Test @Config(qualifiers = "+bn") fun s5_reliability_samsung_bn() {
+        org.robolectric.shadows.ShadowBuild.setManufacturer("samsung")
+        try { shoot("s5_reliability_samsung_bn", route = Routes.RELIABILITY) { compose.onNodeWithTag("screen-list").performScrollToNode(androidx.compose.ui.test.hasTestTag("autostart-done")) } }
+        finally { org.robolectric.shadows.ShadowBuild.setManufacturer("robolectric") }
+    }
     @Test fun r1_today() = shoot("1_today")
     @Test fun r2_salah() = shoot("2_salah", tab = 1)
     @Test fun r3_salah_tools() = shoot("3_salah_tools", tab = 1) {

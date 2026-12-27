@@ -118,7 +118,7 @@ fun SleepScreen(onBack: () -> Unit) {
     fun clock(m: Int) = TimeFormat.time(ctx, m / 60, m % 60)
     fun t(i: Instant) = TimeFormat.time(ctx, i.atZone(zone).toLocalTime())
     val last = nights.maxByOrNull { it.end }
-    val usual = WatchSleep.usual(ctx)
+    val usual = WatchSleep.usual(ctx) ?: WatchSleep.pattern(nights.map { it.start to it.end }, zone)
     val learned = nights.count { Duration.between(it.start, it.end).toMinutes() >= 180 }
 
     LargeTitleList(title = stringResource(R.string.sleep_page_title), onBack = onBack, backLabel = stringResource(R.string.tab_settings)) {
@@ -271,15 +271,27 @@ private fun WeekChart(nights: List<WatchSleep.Night>, zone: ZoneId) {
                     drawRoundRect(track, size = size, cornerRadius = CornerRadius(size.height / 2))
                     drawRoundRect(bar, topLeft = Offset(size.width * from, 0f), size = Size(size.width * (to - from), size.height), cornerRadius = CornerRadius(size.height / 2))
                 }
-                Text(TimeFormat.duration(ctx, mins), style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(64.dp).padding(start = 8.dp))
+                Text(short(ctx, mins), style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.width(64.dp).padding(start = 8.dp))
             }
         }
+        // Three ticks under the bars: 8 pm at the start, 4 am in the middle, noon at the end.
         Row {
             Spacer(Modifier.width(40.dp))
-            listOf("8 pm" to 20, "midnight" to 0, "4 am" to 4, "8 am" to 8, "noon" to 12).forEach { (_, h) ->
-                Text(TimeFormat.time(ctx, h, 0), style = MaterialTheme.typography.labelSmall, color = AppTheme.ext.textSecondary, modifier = Modifier.weight(1f))
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                listOf(20 to Alignment.CenterStart, 4 to Alignment.Center, 12 to Alignment.CenterEnd).forEach { (h, a) ->
+                    Text(TimeFormat.time(ctx, h, 0), style = MaterialTheme.typography.labelSmall, color = AppTheme.ext.textSecondary,
+                        maxLines = 1, modifier = Modifier.align(a))
+                }
             }
             Spacer(Modifier.width(64.dp))
         }
     }
+}
+
+/** A night's length short enough for the chart column: "7h 40m", or "৭ঘ ৪০মি" in Bangla. */
+private fun short(ctx: android.content.Context, mins: Int): String {
+    val bn = ctx.resources.configuration.locales[0].language == "bn"
+    if (!bn) return TimeFormat.duration(ctx, mins)
+    val h = mins / 60; val m = mins % 60
+    return TimeFormat.digits(ctx, if (m == 0) "${h}ঘ" else "${h}ঘ ${m}মি")
 }
