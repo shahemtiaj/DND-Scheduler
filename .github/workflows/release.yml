@@ -155,26 +155,9 @@ jobs:
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
               --notes-file "$notes" --latest=$latest
           fi
-          ls -la out
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk out/SHA256SUMS.txt --clobber
-          for f in out/*.aab; do
-            [ -f "$f" ] || continue
-            echo "Uploading $f"
-            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -q .id)
-            name=$(basename "$f")
-            old=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" -q ".[] | select(.name==\"$name\") | .id")
-            [ -z "$old" ] || gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"
-            curl -sS --fail-with-body -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
-              --data-binary @"$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$name" \
-              | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("name"), d.get("state"), d.get("size"), d.get("content_type"))'
-            sleep 10
-            echo "Assets now:"; gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" -q '.[] | .name + " " + .state'
-            # Also as a zip, in case the bundle on its own is refused.
-            (cd out && zip -q "${name%.aab}-play-bundle.zip" "$name")
-            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "out/${name%.aab}-play-bundle.zip" --clobber
-          done
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk $(ls out/*.aab 2>/dev/null) out/SHA256SUMS.txt --clobber
           # Drop files this build didn't make (an old .idsig, a watch APK from an earlier build).
-          keep=" $(cd out && ls *.apk SHA256SUMS.txt | tr '\n' ' ') "
+          keep=" $(cd out && ls *.apk *.aab SHA256SUMS.txt 2>/dev/null | tr '\n' ' ') "
           for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); do
             case "$keep" in *" $a "*) continue ;; esac
             gh release delete-asset "$TAG" "$a" -R "$GITHUB_REPOSITORY" -y
