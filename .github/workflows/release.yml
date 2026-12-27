@@ -160,7 +160,12 @@ jobs:
           for f in out/*.aab; do
             [ -f "$f" ] || continue
             echo "Uploading $f"
-            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$f#$(basename "$f")" --clobber
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" -q .id)
+            name=$(basename "$f")
+            old=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" -q ".[] | select(.name==\"$name\") | .id")
+            [ -z "$old" ] || gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"
+            curl -sS --fail-with-body -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary @"$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$name" | head -c 400; echo
           done
           # Drop files this build didn't make (an old .idsig, a watch APK from an earlier build).
           keep=" $(cd out && ls *.apk SHA256SUMS.txt | tr '\n' ' ') "
