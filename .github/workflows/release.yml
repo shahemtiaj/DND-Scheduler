@@ -89,6 +89,8 @@ jobs:
         run: |
           chmod +x gradlew
           tasks=":app:assembleRelease"
+          # 5.0.1+: also the Play bundle.
+          if [ "$TAG" != v2.0 ] && [ "$TAG" != v3.0.0 ] && [ "$TAG" != v4.0.0 ] && [ "$TAG" != v4.1.0 ] && [ "$TAG" != v4.2.0 ] && [ "$TAG" != v5.0.0 ]; then tasks="$tasks :app:bundleRelease"; fi
           if [ -d wear ] && grep -q '":wear"' settings.gradle.kts; then tasks="$tasks :wear:assembleRelease"; fi
           ./gradlew $tasks --no-daemon --stacktrace
 
@@ -123,7 +125,13 @@ jobs:
           if ls src/wear/build/outputs/apk/release/*.apk >/dev/null 2>&1; then
             sign "$(ls src/wear/build/outputs/apk/release/*.apk | head -1)" "DND-Scheduler-Watch-$VERSION.apk"
           fi
-          (cd out && sha256sum *.apk > SHA256SUMS.txt)
+          if ls src/app/build/outputs/bundle/release/*.aab >/dev/null 2>&1; then
+            jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+              -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "out/DND-Scheduler-$VERSION.aab" \
+              "$(ls src/app/build/outputs/bundle/release/*.aab | head -1)" "$KEY_ALIAS"
+            jarsigner -verify "out/DND-Scheduler-$VERSION.aab" | tail -1
+          fi
+          (cd out && sha256sum *.apk *.aab 2>/dev/null > SHA256SUMS.txt)
           rm -f "$RUNNER_TEMP/upload.jks"
           ls -la out
 
@@ -147,7 +155,7 @@ jobs:
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$title" \
               --notes-file "$notes" --latest=$latest
           fi
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk out/SHA256SUMS.txt --clobber
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.apk $(ls out/*.aab 2>/dev/null) out/SHA256SUMS.txt --clobber
           # Drop files this build didn't make (an old .idsig, a watch APK from an earlier build).
           keep=" $(cd out && ls *.apk SHA256SUMS.txt | tr '\n' ' ') "
           for a in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'); do

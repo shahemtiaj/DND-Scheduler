@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.0)</b></a>
+  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.1)</b></a>
   ·
   <a href="https://play.google.com/store/apps/details?id=com.emtiaj.dndscheduler"><b>Google Play</b></a>
   <br>
@@ -51,13 +51,13 @@ Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install
 **Focus and sleep**
 - Repeating schedules, each with its own level: Priority only, Alarms only or Total silence.
 - Quick Focus (30 min, 1 h, 2 h or until you stop it) and a Focus timer.
-- **Quiet when you fall asleep**, smart for your watch: pick your watch and the app does the best it can with it. A Wear OS watch (with the DND Scheduler watch app) tells the phone the moment you fall asleep. Xiaomi/Redmi, Amazfit, Samsung, Fitbit and Garmin share each night through Health Connect, so the app learns your usual hours and the phone's own sleep detection does the live part. No watch, or Huawei? The phone notices by itself.
+- **Quiet when you fall asleep**, smart for your watch: pick your watch and the app does the best it can with it. A Wear OS watch (with the DND Scheduler watch app) tells the phone the moment you fall asleep. Xiaomi/Redmi, Amazfit, Samsung, Fitbit and Garmin share each night through Health Connect, so the app learns your usual hours and the phone's own sleep detection does the live part. No watch, or Huawei? The phone notices by itself. The Sleep tracker page shows last night and the past week, and checks every 30 minutes by itself.
 - Quiet while driving, while charging at night, during calendar meetings, and on vacation.
 - A summary of what came in while you were quiet. Choose who can still reach you.
 
 **Made to be reliable**
 - Its own Do Not Disturb modes, so phones like Xiaomi can't confuse it, and alarm-clock timing that Android never delays.
-- A Reliability screen with a setup score, the exact battery and autostart steps for Xiaomi, Oppo, realme, Vivo, Samsung, Huawei, OnePlus and Transsion phones, and a list of features that still need a permission.
+- A Reliability screen with a setup score and only the steps your phone needs: autostart where the phone has it (Xiaomi, Oppo, realme, OnePlus, Vivo, Huawei, Honor, Transsion, Asus), "Never sleeping apps" on Samsung, just the battery step on Pixel and Motorola. Xiaomi phones report autostart themselves, and other steps tick themselves once changes run on time.
 - Never turns Do Not Disturb off unless it turned it on.
 
 **Easy to use**
@@ -66,6 +66,8 @@ Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install
 - Everyday Bangla throughout, light and dark themes, backup and restore.
 
 <p align="center">
+  <img src="docs/screenshots/v5/s1_sleep.png" width="24%" alt="Sleep tracker">
+  <img src="docs/screenshots/v5/s4_reliability_xiaomi.png" width="24%" alt="Reliability steps for your phone">
   <img src="docs/screenshots/v5/6_search.png" width="24%" alt="Settings search">
   <img src="docs/screenshots/v5/8_today_bn.png" width="24%" alt="Today in Bangla">
   <img src="docs/screenshots/v5/9_salah_bn.png" width="24%" alt="Salah in Bangla">
@@ -75,6 +77,7 @@ Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install
 
 | Version | Highlights |
 |---|---|
+| [5.0.1](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.1) | Sleep tracker page that checks every 30 minutes, works with every watch brand, setup steps per phone maker that tick themselves. The Google Play version |
 | [5.0.0 "Sukoon"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.0) | Auto-silence at mosques, Islamic calendar, smart sleep for every watch brand, Wear OS app, Sehri alarm, driving mode, Settings search, simpler Salah tab |
 | [4.2.0 "Ramadan-ready"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.2.0) | Prayer tracker, Qibla, "I'm at the mosque", Tahajjud and Eid, mosque poster, travel prompt |
 | [4.1.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.1.0) | Xiaomi crash fix, working widget buttons, new widgets, everyday Bangla |

@@ -93,10 +93,15 @@ class ReadmeShots {
         compose.onNodeWithTag("watch-pick").performClick()
     }
     private fun sleepData() {
-        val now = java.time.Instant.now()
-        val arr = (1..6).joinToString(",", "[", "]") { d ->
-            val end = now.minusSeconds(d * 86400L - 3 * 3600L + (d % 3) * 900L)
-            val start = end.minusSeconds(7 * 3600L + (d % 4) * 1200L)
+        val zone = java.time.ZoneId.of("Asia/Dhaka")
+        val today = java.time.LocalDate.now(zone)
+        val beds = listOf(23 * 60 + 40, 23 * 60 + 10, 22 * 60 + 55, 23 * 60 + 25, 0 * 60 + 15, 23 * 60 + 5, 23 * 60 + 30)
+        val wakes = listOf(6 * 60 + 50, 6 * 60 + 30, 6 * 60 + 40, 7 * 60 + 5, 7 * 60 + 45, 6 * 60 + 20, 6 * 60 + 35)
+        val arr = (0..6).joinToString(",", "[", "]") { d ->
+            val wakeDay = today.minusDays(d.toLong())
+            val end = wakeDay.atTime(wakes[d] / 60, wakes[d] % 60).atZone(zone).toInstant()
+            val bedDay = if (beds[d] < 12 * 60) wakeDay else wakeDay.minusDays(1)
+            val start = bedDay.atTime(beds[d] / 60, beds[d] % 60).atZone(zone).toInstant()
             "{\"s\":${start.toEpochMilli()},\"e\":${end.toEpochMilli()},\"a\":\"com.xiaomi.wearable\"}"
         }
         ctx.getSharedPreferences("v50_sleep", Context.MODE_PRIVATE).edit().clear().putString("nights", arr)
