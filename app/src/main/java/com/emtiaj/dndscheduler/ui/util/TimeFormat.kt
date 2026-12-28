@@ -16,6 +16,26 @@ import java.util.Locale
  */
 object TimeFormat {
 
+    fun locale(context: Context): Locale = context.resources.configuration.locales[0]
+
+    fun isChinese(context: Context): Boolean =
+        com.emtiaj.dndscheduler.engine.Hijri.isSimplifiedChinese(locale(context))
+
+    /** Format a Gregorian date using the best locale-appropriate pattern for [skeleton]. */
+    fun formatDate(context: Context, date: java.time.LocalDate, skeleton: String): String {
+        val raw = locale(context)
+        val loc = runCatching {
+            Locale.Builder().setLocale(raw).setUnicodeLocaleKeyword("ca", "gregory").build()
+        }.getOrDefault(raw)
+        val pattern = DateFormat.getBestDateTimePattern(loc, skeleton)
+        return digits(context, date.format(DateTimeFormatter.ofPattern(pattern, loc)))
+    }
+
+    /** Short weekday + day for vacation chips/snackbars ("Mon 28" / "12月28日 周一"). */
+    fun shortDay(context: Context, day: java.time.LocalDate): String =
+        if (isChinese(context)) "${day.monthValue}月${day.dayOfMonth}日 ${dayShort(context, day.dayOfWeek)}"
+        else dayShort(context, day.dayOfWeek) + " " + number(context, day.dayOfMonth)
+
     fun isBangla(context: Context): Boolean =
         context.resources.configuration.locales[0].language == "bn"
 
@@ -30,7 +50,7 @@ object TimeFormat {
     fun time(context: Context, t: LocalTime): String {
         val is24 = DateFormat.is24HourFormat(context)
         if (isBangla(context)) {
-            if (is24) return digits(context, "%d:%02d".format(t.hour, t.minute))
+            if (is24) return digits(context, "%d:%02d".format(Locale.ROOT, t.hour, t.minute))
             val period = when (t.hour) {
                 in 4..5 -> "ভোর"
                 in 6..11 -> "সকাল"
@@ -40,16 +60,22 @@ object TimeFormat {
                 else -> "রাত"
             }
             val h = if (t.hour % 12 == 0) 12 else t.hour % 12
-            return "$period " + digits(context, "%d:%02d".format(h, t.minute))
+            return "$period " + digits(context, "%d:%02d".format(Locale.ROOT, h, t.minute))
+        }
+        if (isChinese(context)) {
+            if (is24) return "%02d:%02d".format(Locale.ROOT, t.hour, t.minute)
+            val period = context.getString(if (t.hour < 12) R.string.am else R.string.pm)
+            val h = if (t.hour % 12 == 0) 12 else t.hour % 12
+            return "$period " + "%d:%02d".format(Locale.ROOT, h, t.minute)
         }
         val pattern = if (is24) "HH:mm" else "h:mm a"
-        return t.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+        return t.format(DateTimeFormatter.ofPattern(pattern, locale(context)))
     }
 
     /** Just the clock digits ("5:03", "১১:৪৭"), for tight spaces like the prayer strip. */
     fun compactTime(context: Context, t: LocalTime): String {
         val h = if (DateFormat.is24HourFormat(context)) t.hour else (if (t.hour % 12 == 0) 12 else t.hour % 12)
-        return digits(context, "%d:%02d".format(h, t.minute))
+        return digits(context, "%d:%02d".format(Locale.ROOT, h, t.minute))
     }
 
     fun time(context: Context, hour: Int, minute: Int) = time(context, LocalTime.of(hour, minute))
@@ -74,7 +100,7 @@ object TimeFormat {
         val fa = time(context, a); val fb = time(context, b)
         if (DateFormat.is24HourFormat(context)) return "$fa - $fb"
         val ca = compactTime(context, a); val cb = compactTime(context, b)
-        if (isBangla(context)) {
+        if (isBangla(context) || isChinese(context)) {
             val pa = fa.removeSuffix(ca).trim(); val pb = fb.removeSuffix(cb).trim()
             return if (pa.isNotEmpty() && pa == pb) "$fa - $cb" else "$fa - $fb"
         }
@@ -84,9 +110,9 @@ object TimeFormat {
 
     /** "6 Rajab 1448" / "৬ রজব ১৪৪৮" / "1448年赖哲卜月6日". */
     fun hijri(context: Context, h: com.emtiaj.dndscheduler.engine.HijriDate): String {
-        val lang = context.resources.configuration.locales[0].language
-        val month = com.emtiaj.dndscheduler.engine.Hijri.months(lang)[h.month - 1]
-        if (lang == "zh") return "${h.year}年${month}${h.day}日"
+        val loc = locale(context)
+        val month = com.emtiaj.dndscheduler.engine.Hijri.months(loc)[h.month - 1]
+        if (isChinese(context)) return "${h.year}年${month}${h.day}日"
         return digits(context, "${h.day} $month ${h.year}")
     }
 
@@ -123,11 +149,7 @@ object TimeFormat {
     fun dayLabel(context: Context, day: java.time.LocalDate, today: java.time.LocalDate = java.time.LocalDate.now()): String = when (day) {
         today -> context.getString(R.string.day_today)
         today.minusDays(1) -> context.getString(R.string.day_yesterday)
-        else -> {
-            val locale = context.resources.configuration.locales[0]
-            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
-            digits(context, day.format(java.time.format.DateTimeFormatter.ofPattern(pattern, locale)))
-        }
+        else -> formatDate(context, day, "EEEdMMM")
     }
 
     fun dayShort(context: Context, d: DayOfWeek): String =

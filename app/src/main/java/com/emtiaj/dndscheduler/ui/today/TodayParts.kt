@@ -186,7 +186,7 @@ fun StatusChips(s: AppSettings, now: Instant, onVacation: () -> Unit, onOpenAuto
     val chips = buildList {
         if (s.vacationUntil > now.toEpochMilli()) {
             val day = Instant.ofEpochMilli(s.vacationUntil).atZone(ZoneId.systemDefault()).toLocalDate()
-            add(Triple(Icons.Rounded.BeachAccess, ctx.getString(R.string.chip_vacation, TimeFormat.dayShort(ctx, day.dayOfWeek) + " " + TimeFormat.number(ctx, day.dayOfMonth)), onVacation))
+            add(Triple(Icons.Rounded.BeachAccess, ctx.getString(R.string.chip_vacation, TimeFormat.shortDay(ctx, day)), onVacation))
         }
         if (s.charging.enabled) add(Triple(Icons.Rounded.Bolt, ctx.getString(R.string.chip_charging, TimeFormat.time(ctx, s.charging.startMinute / 60, s.charging.startMinute % 60)), onOpenAutomations))
         if (s.calendar.enabled) add(Triple(Icons.Rounded.Event, ctx.getString(R.string.chip_meetings), onOpenAutomations))

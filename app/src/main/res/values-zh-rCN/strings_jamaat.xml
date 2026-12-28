@@ -4,7 +4,7 @@
     <string name="timing_adhan">宣礼时开始</string>
     <string name="timing_jamaat">按集体礼拜时间</string>
     <string name="timing_adhan_footer">宣礼一响就开始静音，适合在家或办公室立刻礼拜的情况。</string>
-    <string name="timing_jamaat_footer">跟着所在清真寺的时间走：集体礼拜前片刻自动静音，礼拜结束后恢复响铃。</string>
+    <string name="timing_jamaat_footer">按所在清真寺的时间，在集体礼拜开始前自动静音，到设定时间后恢复响铃。</string>
     <string name="adhan_x">宣礼 %1$s</string>
     <string name="times_are_jamaat">右侧显示的是集体礼拜时间。</string>
     <string name="jamaat_times">清真寺集体礼拜时间</string>

@@ -248,7 +248,7 @@ fun AutomationsScreen(vm: MainViewModel, onBack: () -> Unit, onOpenSleep: () -> 
                     title = stringResource(R.string.vacation_pause),
                     subtitle = if (on) {
                         val day = Instant.ofEpochMilli(s.vacationUntil).atZone(ZoneId.systemDefault()).toLocalDate().minusDays(1)
-                        stringResource(R.string.vacation_on_until, TimeFormat.dayShort(ctx, day.dayOfWeek) + " " + TimeFormat.number(ctx, day.dayOfMonth))
+                        stringResource(R.string.vacation_on_until, TimeFormat.shortDay(ctx, day))
                     } else stringResource(R.string.vacation_off_sub),
                     leading = { IconTile(Icons.Rounded.BeachAccess, Teal2) },
                     chevron = true, onClick = { vacation = true },

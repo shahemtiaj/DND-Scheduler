@@ -53,14 +53,14 @@
     <string name="watch_choose">选择</string>
     <string name="watch_choose_sub">选好你的手表型号，应用会自动匹配最佳方式</string>
     <string name="watch_how_wearos">你刚一睡着或醒来，手表就会立刻通知手机。每晚的睡眠记录也会写入 Health Connect，让睡眠日程跟着你的真实作息走。</string>
-    <string name="watch_how_hc">这类手表会在你醒来并同步后上传昨晚的睡眠记录。应用据此摸清你的常规作息，平时由手机自带的睡眠检测负责实时触发，在你常睡的时段响应更果断。</string>
+    <string name="watch_how_hc">这类手表会在你醒来并完成同步后，将昨晚的睡眠记录共享给 Health Connect。应用据此摸清你的常规作息，平时由手机自带的睡眠检测负责实时触发，在你常睡的时段响应更果断。</string>
     <string name="watch_how_garmin">佳明仅在部分国家或地区支持将睡眠同步至 Health Connect。如果不支持，手机自带的睡眠检测同样可以正常工作。</string>
     <string name="watch_how_other">如果你的手表应用支持把睡眠数据共享给 Health Connect，请在其中开启；如果不支持，手机自带的睡眠检测也照样能用。</string>
     <string name="watch_how_huawei">华为运动健康暂不向其他应用开放睡眠数据，所以这部分会交由手机自带的睡眠检测来完成。</string>
     <string name="watch_how_none">夜间手机会通过自身的睡眠检测判断你何时入睡。</string>
     <string name="watch_step_install">在手表的 Google Play 商店中安装 DND Scheduler</string>
     <string name="watch_step_install_btn">去安装</string>
-    <string name="watch_step_turn_on">在手表上打开它并开启“睡眠”开关</string>
+    <string name="watch_step_turn_on">在手表上打开它并开启“入睡后自动静音”</string>
     <string name="watch_get">获取</string>
     <string name="watch_step_share">在 %1$s 中开启将睡眠数据同步至 Health Connect</string>
     <string name="watch_open">打开</string>

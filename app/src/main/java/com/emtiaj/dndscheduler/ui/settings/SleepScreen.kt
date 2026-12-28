@@ -263,7 +263,7 @@ private fun WeekChart(nights: List<WatchSleep.Night>, zone: ZoneId) {
             fun pos(h: Int, m: Int) = (((h * 60 + m) - 20 * 60 + 1440) % 1440).coerceIn(0, 960) / 960f
             val from = pos(s.hour, s.minute); val to = pos(e.hour, e.minute).coerceAtLeast(from + 0.02f)
             val mins = Duration.between(n.start, n.end).toMinutes().toInt()
-            val day = TimeFormat.digits(ctx, e.toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.getDefault())))
+            val day = TimeFormat.digits(ctx, e.toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("EEE", TimeFormat.locale(ctx))))
             Row(verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.semantics { contentDescription = "$day ${TimeFormat.duration(ctx, mins)}" }) {
                 Text(day, style = MaterialTheme.typography.labelMedium, color = AppTheme.ext.textSecondary, modifier = Modifier.width(40.dp))
@@ -288,10 +288,14 @@ private fun WeekChart(nights: List<WatchSleep.Night>, zone: ZoneId) {
     }
 }
 
-/** A night's length short enough for the chart column: "7h 40m", or "৭ঘ ৪০মি" in Bangla. */
+/** A night's length short enough for the chart column: "7h 40m", "৭ঘ ৪০মি" in Bangla, or "7时40分" in Chinese. */
 private fun short(ctx: android.content.Context, mins: Int): String {
-    val bn = ctx.resources.configuration.locales[0].language == "bn"
-    if (!bn) return TimeFormat.duration(ctx, mins)
     val h = mins / 60; val m = mins % 60
-    return TimeFormat.digits(ctx, if (m == 0) "${h}ঘ" else "${h}ঘ ${m}মি")
+    if (TimeFormat.isBangla(ctx)) return TimeFormat.digits(ctx, if (m == 0) "${h}ঘ" else "${h}ঘ ${m}মি")
+    if (TimeFormat.isChinese(ctx)) return when {
+        h > 0 && m > 0 -> "${h}时${m}分"
+        h > 0 -> "${h}小时"
+        else -> "${m}分"
+    }
+    return TimeFormat.duration(ctx, mins)
 }

@@ -64,9 +64,9 @@
     <string name="tracker_ask_sub">礼拜静音结束后发一条静音小提示，记录只留在本机。</string>
     <string name="qibla">礼拜朝向</string>
     <string name="qibla_tile_sub">方位角 %1$s°</string>
-    <string name="qibla_from">当前位于%1$s · 距天房 %2$s 公里</string>
+    <string name="qibla_from">以%1$s为准 · 距天房 %2$s 公里</string>
     <string name="qibla_hold_flat">请将手机水平拿稳</string>
-    <string name="qibla_facing">你已面向礼拜朝向</string>
+    <string name="qibla_facing">已对准礼拜朝向</string>
     <string name="qibla_turn_right">向右转 %1$s°</string>
     <string name="qibla_turn_left">向左转 %1$s°</string>
     <string name="qibla_bearing">礼拜朝向位于北起顺时针 %1$s°</string>

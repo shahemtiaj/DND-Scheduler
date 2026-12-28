@@ -10,7 +10,7 @@
     <string name="mosque_auto_switch">到达清真寺自动静音</string>
     <string name="mosque_auto_none">请在下方添加你常去的清真寺</string>
     <string name="mosque_auto_count">已保存 %1$s 座清真寺</string>
-    <string name="mosque_perm_title">允许“始终使用位置信息”</string>
+    <string name="mosque_perm_title">允许后台访问位置信息</string>
     <string name="mosque_perm_sub">关闭应用时也能正常感应到达和离开</string>
     <string name="mosque_radius">感应距离</string>
     <string name="mosque_only_prayer">仅在礼拜时段前后触发</string>
@@ -26,7 +26,7 @@
     <string name="mosque_online_sub">由 OpenStreetMap 提供，全球通用</string>
     <string name="mosque_from_maps">从 Google Maps 导入</string>
     <string name="mosque_from_maps_sub">在地图应用中直接分享任意清真寺</string>
-    <string name="mosque_standing">我正站在清真寺这里</string>
+    <string name="mosque_standing">我现在就在清真寺</string>
     <string name="mosque_standing_sub">直接保存当前精确位置</string>
     <string name="mosque_search_hint">按清真寺名称搜索</string>
     <string name="mosque_unnamed">清真寺</string>
@@ -36,7 +36,7 @@
     <string name="mosque_none_offline">内置列表中附近 5 公里内未找到清真寺，请尝试“在线搜索”。</string>
     <string name="mosque_none_online">附近 2 公里内未找到清真寺。</string>
     <string name="mosque_online_failed">无法连接 OpenStreetMap，请检查网络后再试。</string>
-    <string name="mosque_maps_failed">无法从该链接中读取位置。你可以到达清真寺后直接使用“我正站在清真寺这里”。</string>
+    <string name="mosque_maps_failed">无法从该链接中读取位置。你可以到达清真寺后直接使用“我现在就在清真寺”。</string>
     <string name="mosque_maps_name_only">该链接不包含坐标信息，以下为你找到的同名清真寺。</string>
     <string name="mosque_maps_steps">1. 在 Google Maps 中打开目标清真寺。
 2. 点击“分享”。
@@ -48,9 +48,9 @@
     <string name="mosque_confirm_text">位置：%1$s</string>
     <string name="mosque_name">清真寺名称</string>
     <string name="mosque_disclosure_title">自动静音所需位置权限说明</string>
-    <string name="mosque_disclosure_text">DND Scheduler 仅在你抵达已保存的清真寺时，使用位置信息自动开启静音模式——即使应用未在前台或已关闭也能工作。你的位置数据只留在手机本地，绝不共享，也不用于广告。
+    <string name="mosque_disclosure_text">DND Scheduler 使用你的位置信息，在你到达已保存的清真寺时自动开启静音模式（离开后恢复）——即使应用已关闭或未在使用也能工作。你的位置数据只留在手机本地，绝不共享，也不用于广告。
 
-请在接下来的界面中选择“始终允许”。</string>
+请按提示允许访问位置信息。如需开启后台位置权限，请在应用的位置权限设置中选择“始终允许”。</string>
     <string name="mosque_disclosure_ok">继续</string>
     <string name="mosque_osm_credit">清真寺位置数据 © OpenStreetMap 贡献者（ODbL）。如有遗漏，任何人都可以在 openstreetmap.org 上补充。</string>
     <!-- 5.0: Islamic calendar -->
@@ -58,7 +58,7 @@
     <string name="ev_ashura">阿舒拉日</string>
     <string name="ev_miraj">登霄夜</string>
     <string name="ev_barat">拜拉特夜</string>
-    <string name="ev_ramadan">入斋日</string>
+    <string name="ev_ramadan">斋月开始</string>
     <string name="ev_qadr">盖德尔夜（单数夜）</string>
     <string name="ev_arafah">阿拉法特日</string>
     <string name="ev_white">白日斋（每月 13–15 日）</string>
@@ -73,8 +73,8 @@
     <string name="cal_next_today">今天是%1$s</string>
     <string name="cal_next_tomorrow">明天是%1$s</string>
     <string name="cal_next_in">距%1$s还有 %2$s 天</string>
-    <string name="cal_settings">尊贵之夜与斋戒</string>
-    <string name="cal_night_quiet">尊贵之夜整晚静音</string>
+    <string name="cal_settings">功修之夜与斋戒</string>
+    <string name="cal_night_quiet">功修之夜自动静音</string>
     <string name="cal_night_quiet_sub">在盖德尔夜、拜拉特夜和登霄夜，从宵礼后至晨礼前保持静音，安心功修</string>
     <string name="cal_fasting">斋戒提醒</string>
     <string name="cal_fasting_sub">阿舒拉日与阿拉法特日前一晚提醒</string>
@@ -98,7 +98,7 @@
     <string name="widget_tracker_label">礼拜打卡</string>
     <string name="widget_tracker_desc">一键记录每次礼拜，查看连续天数</string>
     <string name="widget_hijri_label">伊斯兰历</string>
-    <string name="widget_hijri_desc">显示今日伊历日期与下一个重要日子</string>
+    <string name="widget_hijri_desc">显示今日伊斯兰历日期与下一个重要日子</string>
     <string name="widget_track_prayed">已标记%1$s为已礼</string>
     <string name="widget_track_missed">已标记%1$s为未礼</string>
     <string name="widget_track_cleared">已清除%1$s标记</string>
@@ -106,10 +106,10 @@
     <string name="qaza_goal_off">定个小目标，一点点补齐错过的礼拜</string>
     <string name="qaza_goal_sub">今日已完成 %1$s / %2$s · 预计约 %3$s 天补完</string>
     <string name="ms_streak_title">连续 %1$s 天完成五番礼拜</string>
-    <string name="ms_streak_text">感赞真主！一拜接一拜，继续坚持。</string>
+    <string name="ms_streak_text">真主所愿！一拜接一拜，继续坚持。</string>
     <string name="ms_qaza_title">全部补礼已完成</string>
-    <string name="ms_qaza_text">感赞真主，所有欠拜都已补齐。</string>
-    <string name="ms_banner_sub">感赞真主！分享出去，鼓舞身边的朋友吧。</string>
+    <string name="ms_qaza_text">真主所愿，所有补礼都已完成。</string>
+    <string name="ms_banner_sub">真主所愿！分享出去，鼓舞身边的朋友吧。</string>
     <string name="ms_card_days">天全勤五番礼拜</string>
     <string name="ms_card_qaza">全部补礼已完成</string>
     <string name="ms_card_sub">步履不停，每一拜都算数</string>
@@ -156,7 +156,7 @@
     <string name="wn50_1_title">走进清真寺，自动静音</string>
     <string name="wn50_1_text">保存常去的清真寺（内置孟加拉国 12,000+ 座，也支持从 Google Maps 分享导入）。一进门自动静音，离开后自动恢复。</string>
     <string name="wn50_2_title">伊斯兰历</string>
-    <string name="wn50_2_text">完整呈现伊历月份、盖德尔夜、拜拉特夜、阿舒拉日等重要日子，支持尊贵之夜静音、斋戒提醒及周五《山洞章》提醒。</string>
+    <string name="wn50_2_text">完整呈现伊斯兰历月份、盖德尔夜、拜拉特夜、阿舒拉日等重要日子，支持功修之夜静音、斋戒提醒及周五《山洞章》提醒。</string>
     <string name="wn50_3_title">睡着即静音</string>
     <string name="wn50_3_text">选好你的手表：Wear OS 可在你入睡瞬间触发静音；小米、跃我、三星等手表帮应用学习你的作息；没戴手表时，手机也能自行识别。</string>
     <string name="wn50_4_title">补礼计划与里程碑</string>
@@ -170,7 +170,7 @@
     <string name="story_v50_title">当前版本：宁静（Sukoon）</string>
     <string name="story_v50_text">到寺自动静音、伊斯兰历、手表睡眠联动、补礼计划、驾驶模式与多款新小组件。</string>
     <string name="cal_tomorrow_night">明晚</string>
-    <string name="cal_night_word">夜间</string>
+    <string name="cal_night_word">夜晚</string>
     <string name="until_leave">直到离开清真寺</string>
     <string name="while_driving">驾驶期间</string>
     <string name="until_wake">直到你醒来</string>

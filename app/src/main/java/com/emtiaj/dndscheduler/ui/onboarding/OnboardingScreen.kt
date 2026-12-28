@@ -97,10 +97,10 @@ fun OnboardingScreen(vm: MainViewModel, onDone: (prayer: Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().background(AppTheme.ext.groupedBackground).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (AppLocales.supported) {
-                val raw = AppLocales.current(ctx) ?: ctx.resources.configuration.locales[0].language
+                val activeLocale = AppLocales.current(ctx)?.let { java.util.Locale.forLanguageTag(it) } ?: ctx.resources.configuration.locales[0]
                 val cur = when {
-                    raw == "bn" -> "bn"
-                    raw == "zh" || raw.startsWith("zh-") -> "zh-CN"
+                    activeLocale.language == "bn" -> "bn"
+                    com.emtiaj.dndscheduler.engine.Hijri.isSimplifiedChinese(activeLocale) -> "zh-CN"
                     else -> "en"
                 }
                 LangToggle(cur) { AppLocales.set(ctx, it) }
