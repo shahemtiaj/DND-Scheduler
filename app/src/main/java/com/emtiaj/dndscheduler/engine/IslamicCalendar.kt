@@ -19,6 +19,9 @@ object IslamicCalendar {
     /** [night] = the special night is the evening before this day (Islamic days start at maghrib). */
     data class Event(val date: LocalDate, val kind: Kind, val night: Boolean = false, val fasting: Boolean = false) {
         val isMajor get() = kind != Kind.WHITE_DAY
+
+        /** The calendar day on which this event actually occurs or begins (the evening before for special nights). */
+        val occursOn: LocalDate get() = if (night) date.minusDays(1) else date
     }
 
     data class Settings(
@@ -66,8 +69,12 @@ object IslamicCalendar {
         (0 until days).flatMap { on(cfg, from.plusDays(it.toLong())) }
 
     /** The next big days, for the calendar screen and the card. */
-    fun upcoming(cfg: PrayerConfig, today: LocalDate, count: Int = 8): List<Event> =
-        between(cfg, today, 400).filter { it.isMajor }.take(count)
+    fun upcoming(cfg: PrayerConfig, today: LocalDate, count: Int = 8): List<Event> {
+        val endExclusive = today.plusDays(400)
+        return between(cfg, today, 401)
+            .filter { it.isMajor && !it.occursOn.isBefore(today) && it.occursOn.isBefore(endExclusive) }
+            .take(count)
+    }
 
     /**
      * Quiet for ibadah on the special nights: from the end of Isha's quiet time (or 9 pm)
