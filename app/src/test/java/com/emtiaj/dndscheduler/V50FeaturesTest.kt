@@ -143,6 +143,52 @@ class V50FeaturesTest {
         assertTrue(due.any { it.event == IslamicCalendar.Kind.ASHURA })
     }
 
+    @Test fun upcomingSkipsSpecialNightsThatAlreadyPassedLastNight() {
+        val yearStart = LocalDate.of(2027, 1, 1)
+        for (offset in listOf(-2, 0, 2)) {
+            val c = PrayerConfig(enabled = true, hijriOffset = offset)
+            val year = IslamicCalendar.between(c, yearStart, 365)
+            val nights = year.filter {
+                it.kind == IslamicCalendar.Kind.SHAB_E_MIRAJ ||
+                    it.kind == IslamicCalendar.Kind.SHAB_E_BARAT ||
+                    it.kind == IslamicCalendar.Kind.QADR_NIGHT
+            }
+            assertEquals("offset=$offset qadr", 5, nights.count { it.kind == IslamicCalendar.Kind.QADR_NIGHT })
+            assertTrue("offset=$offset total=${nights.size}", nights.size >= 7)
+
+            for (ev in nights) {
+                val eve = ev.date.minusDays(1)
+                assertEquals("offset=$offset $ev", eve, ev.occursOn)
+                val onEve = IslamicCalendar.upcoming(c, eve, 8)
+                assertTrue("offset=$offset onEve non-empty", onEve.isNotEmpty())
+                assertTrue("offset=$offset $ev shown on eve", onEve.any { it.kind == ev.kind && it.date == ev.date })
+                assertTrue("offset=$offset no white days on eve", onEve.none { it.kind == IslamicCalendar.Kind.WHITE_DAY })
+
+                val onDate = IslamicCalendar.upcoming(c, ev.date, 8)
+                assertTrue("offset=$offset onDate non-empty", onDate.isNotEmpty())
+                assertTrue("offset=$offset $ev hidden on nominal date", onDate.none { it.kind == ev.kind && it.date == ev.date })
+                assertTrue("offset=$offset no negative countdown", onDate.all { !it.occursOn.isBefore(ev.date) })
+                assertTrue("offset=$offset no white days on nominal date", onDate.none { it.kind == IslamicCalendar.Kind.WHITE_DAY })
+            }
+
+            val dayEvent = year.first { it.kind == IslamicCalendar.Kind.ASHURA }
+            val onDay = IslamicCalendar.upcoming(c, dayEvent.date, 8)
+            assertEquals(dayEvent.date, dayEvent.occursOn)
+            assertTrue("offset=$offset $dayEvent kept on its own day", onDay.any { it.kind == dayEvent.kind && it.date == dayEvent.date })
+            assertTrue("offset=$offset no white days on day event", onDay.none { it.kind == IslamicCalendar.Kind.WHITE_DAY })
+        }
+
+        // Right boundary of the 400-day occursOn window: an event with date = today + 400 occurs on today + 399.
+        val today = LocalDate.of(2027, 1, 13)
+        val endExclusive = today.plusDays(400)
+        val expected = IslamicCalendar.between(cfg, today, 401)
+            .filter { it.isMajor && !it.occursOn.isBefore(today) && it.occursOn.isBefore(endExclusive) }
+        val actual = IslamicCalendar.upcoming(cfg, today, 20)
+        assertTrue(actual.any { it.night && it.date == endExclusive })
+        assertEquals(expected, actual)
+        assertTrue(IslamicCalendar.upcoming(cfg, today, 0).isEmpty())
+    }
+
     // ---- Milestones and qaza ----
 
     @Test fun milestonesAreCelebratedOnce() {
