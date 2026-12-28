@@ -32,7 +32,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "bn")
+        localeFilters += listOf("en", "bn", "zh-rCN")
     }
 
     buildTypes {

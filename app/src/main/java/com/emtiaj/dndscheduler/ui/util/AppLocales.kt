@@ -9,11 +9,15 @@ import android.os.LocaleList
 object AppLocales {
     val supported: Boolean get() = Build.VERSION.SDK_INT >= 33
 
-    /** "en", "bn" or null for "follow the phone". */
+    /** "en", "bn", "zh-CN" or null for "follow the phone". */
     fun current(context: Context): String? {
         if (!supported) return null
         val list = context.getSystemService(LocaleManager::class.java).applicationLocales
-        return if (list.isEmpty) null else list[0].language
+        if (list.isEmpty) return null
+        return when (val lang = list[0].language) {
+            "zh" -> "zh-CN"
+            else -> lang
+        }
     }
 
     fun set(context: Context, tag: String?) {

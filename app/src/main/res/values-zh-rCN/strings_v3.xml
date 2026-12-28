@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text added in 3.0 -->
+<resources>
+    <!-- Home: status card -->
+    <string name="state_dnd_other">勿扰已开启</string>
+    <string name="dnd_on_title">勿扰模式已开启</string>
+    <string name="dnd_on_outside">由系统或其他应用开启</string>
+    <string name="action_turn_off">关闭</string>
+    <string name="action_plus_1h">+1 小时</string>
+    <string name="action_plus_30">+30 分钟</string>
+    <string name="paused_until_x">已暂停至 %1$s</string>
+    <string name="x_paused">%1$s已暂停</string>
+    <string name="allow_access">去授权</string>
+    <string name="needs_access_hero">需要这项权限，应用才能按时为手机静音。</string>
+    <string name="starts_at_x">将于 %1$s 开始</string>
+
+    <!-- Home: access dialog -->
+    <string name="access_dialog_text">没有这项权限，Android 不会允许应用开关勿扰模式，点了也不会生效。请在下一屏找到“DND Scheduler”并将其打开。</string>
+
+    <!-- Home: confirmations -->
+    <string name="snack_quiet_for">已静音 %1$s · 至 %2$s</string>
+    <string name="snack_quiet_until_off">已开启静音，直到你手动关闭</string>
+    <string name="snack_quiet_until_alarm">已静音，直到 %1$s 的闹钟响起</string>
+    <string name="snack_extended">已延长至 %1$s</string>
+    <string name="snack_dnd_off">勿扰模式已关闭</string>
+    <string name="snack_resumed">定时日程已恢复运行</string>
+    <string name="snack_skipping">已跳过 %1$s · %2$s</string>
+    <string name="snack_nothing_to_skip">接下来一周内没有可跳过的时段</string>
+    <string name="skip_needs_master">请先开启“自动定时日程”</string>
+    <string name="skip_needs_enabled">请先开启这个日程</string>
+
+    <!-- Home: schedule card + coming up -->
+    <string name="more_options">更多选项</string>
+    <string name="edit">编辑</string>
+    <string name="coming_up">接下来</string>
+    <string name="coming_up_empty">未来 24 小时内暂无静音安排</string>
+    <string name="day_today">今天</string>
+    <string name="day_tomorrow">明天</string>
+    <string name="now_label">现在</string>
+
+    <!-- What's new -->
+    <string name="whats_new_title">4.1 版更新内容</string>
+    <string name="wn1_title">走到哪都能礼拜自动静音</string>
+    <string name="wn1_text">可按当地清真寺的集体礼拜时间前后静音，或按宣礼时刻静音。孟加拉国采用伊斯兰基金会时刻表，其他国家和地区自动匹配当地常用算法。</string>
+    <string name="wn2_title">斋月模式与伊斯兰历</string>
+    <string name="wn2_text">首页直显封斋与开斋时间，支持泰拉威哈拜延长静音，各处都能看到伊斯兰历日期。</string>
+    <string name="wn3_title">专注计时器</string>
+    <string name="wn3_text">静音专注 25 分钟、休息 5 分钟循环进行，具体时长都可以按需修改。</string>
+    <string name="wn4_title">多种自动化</string>
+    <string name="wn4_text">夜间充电时自动开启睡眠模式、日历会议自动静音，以及睡前轻提醒。</string>
+    <string name="wn5_title">4 款新桌面小组件与备份</string>
+    <string name="wn5_text">新增下次礼拜、本周日程、一键勿扰和专注统计小组件，还支持日程备份与恢复。</string>
+    <string name="got_it">知道了</string>
+
+    <!-- New widgets -->
+    <string name="widget_prayer_label">下次礼拜</string>
+    <string name="widget_prayer_desc">显示下一次礼拜时刻与倒计时</string>
+    <string name="widget_prayer_in">%1$s后</string>
+    <string name="widget_prayer_quiet_at">%1$s 开始静音</string>
+    <string name="widget_prayer_quiet_now">礼拜静音中</string>
+    <string name="widget_prayer_off">礼拜自动静音未开启 · 点击设置</string>
+    <string name="widget_week_label">本周日程</string>
+    <string name="widget_week_desc">查看未来 7 天的静音时段</string>
+    <string name="widget_toggle_label">一键勿扰</string>
+    <string name="widget_toggle_desc">点一下立即静音，再点一下关闭</string>
+    <string name="widget_stats_label">专注统计</string>
+    <string name="widget_stats_desc">查看今日静音时长与连续坚持天数</string>
+    <string name="widget_stats_today">今日</string>
+    <string name="widget_no_schedules">本周暂无静音安排</string>
+</resources>

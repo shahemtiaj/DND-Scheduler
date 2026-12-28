@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own DND modes, shown by name in the phone's settings -->
+    <string name="zen_rule_prayer">礼拜时段</string>
+    <string name="zen_rule_sleep">睡眠</string>
+    <string name="zen_rule_focus">专注时段</string>
+    <string name="zen_rule_suffix">%1$s · %2$s</string>
+    <string name="zen_trigger_prayer">在你的礼拜时段生效</string>
+    <string name="zen_trigger_sleep">按你的睡眠日程生效</string>
+    <string name="zen_trigger_focus">按你的定时日程和快速专注生效</string>
+
+    <!-- Reliability log -->
+    <string name="log_started">已开启</string>
+    <string name="log_ended">已关闭</string>
+    <string name="log_fixed">1 分钟核验时已自动补正</string>
+    <string name="log_turned_off_by_you">你已手动关闭，因此跳过本次</string>
+    <string name="log_already_on">勿扰模式此前已由其他来源开启</string>
+    <string name="log_no_access">未能切换：缺少勿扰模式权限</string>
+    <string name="log_mode_disabled">未能切换：该模式在手机设置中已关闭</string>
+    <string name="log_fallback">系统忽略了专属模式，已改用经典开关</string>
+    <string name="log_failed">系统拒绝了本次切换</string>
+    <string name="log_extended">已延长</string>
+
+    <!-- Reliability screen -->
+    <string name="rel_title">稳定性</string>
+    <string name="rel_setup">手机防杀后台设置</string>
+    <string name="rel_setup_footer">每一步都在防止手机延迟或拦截定时任务。一次设好，礼拜静音就不会漏掉。</string>
+    <string name="rel_setup_footer_ok">全部就绪，你的手机已允许应用准点切换勿扰模式。</string>
+    <string name="rel_timing">定时机制</string>
+    <string name="rel_precise">闹钟级精准定时</string>
+    <string name="rel_precise_sub">精准度最高：每次开始和结束都会唤醒手机</string>
+    <string name="rel_modes">手机设置中的勿扰模式</string>
+    <string name="rel_modes_sub">应用有自己的专属模式（礼拜时段、睡眠、专注时段），你可以在系统设置里查看并自定义放行项。</string>
+    <string name="rel_log">运行日志</string>
+    <string name="rel_log_empty">暂时没有记录，之后的每次开始和结束都会显示在这里。</string>
+    <string name="rel_log_all">查看完整日志</string>
+    <string name="rel_share">将报告发给开发者</string>
+    <string name="rel_share_sub">纯文本格式，仅包含你的手机型号与运行日志，不含其他隐私</string>
+    <string name="rel_log_footer">日志仅在本地保留 14 天，除非你主动分享，否则不会发往任何地方。</string>
+    <string name="rel_exact_sub">不开此项时，Android 最多可能把切换延迟 1 小时</string>
+    <string name="rel_battery">关闭电池限制</string>
+    <string name="rel_battery_sub">将耗电策略设为“无限制”</string>
+    <string name="rel_background">后台运行</string>
+    <string name="rel_background_ok">手机已允许本应用在后台运行</string>
+    <string name="rel_background_bad">手机正在限制本应用后台运行，请允许后台活动。</string>
+    <string name="rel_autostart">%1$s 自启动设置</string>
+    <string name="rel_autostart_sub">允许应用在手机重启或被系统清理后重新拉起</string>
+    <string name="open_settings_short">打开</string>
+    <string name="rel_recents">在最近任务中锁定</string>
+    <string name="rel_recents_xiaomi">打开最近任务，长按 DND Scheduler 卡片，点击小锁图标，这样一键清理后台时也不会误杀它。</string>
+    <string name="rel_recents_generic">打开最近任务，长按 DND Scheduler 卡片，点击小锁图标或“锁定”。</string>
+    <string name="rel_mark_done">设好了？打开此项标记</string>
+    <string name="rel_marked_done">已完成</string>
+    <string name="rel_mode_off">手机设置中的“%1$s”已关闭</string>
+    <string name="rel_mode_off_sub">关闭状态下，应用无法在对应时段为你静音，请重新打开。</string>
+    <string name="rel_all_set">全部就绪</string>
+    <plurals name="rel_steps_left">
+        <item quantity="other">还差 %s 步</item>
+    </plurals>
+    <string name="rel_no_changes_yet">暂无开关切换记录</string>
+    <string name="rel_on_time_x_of_y">最近 14 天共 %2$s 次切换，其中 %1$s 次准点</string>
+    <string name="rel_by_you">%1$s · 手动操作</string>
+    <string name="rel_late">%1$s · 延迟 %2$s</string>
+    <string name="rel_on_time">%1$s · 准点</string>
+    <string name="rel_late_tag">延迟</string>
+    <string name="day_yesterday">昨天</string>
+
+    <!-- Settings 4.0 -->
+    <string name="rel_settings_ok">一切已就绪，可准点静音</string>
+    <string name="settings_group_quiet">礼拜与静音</string>
+    <string name="settings_group_app">应用设置</string>
+    <string name="more_settings">更多设置</string>
+    <string name="more_settings_sub">备份、触感振动、壁纸取色、功能导览</string>
+    <string name="help">帮助</string>
+    <string name="weekly_title">周五周报</string>
+    <string name="weekly_sub">每周五发一条简短小结：本周礼拜静音次数与专注时长</string>
+
+    <!-- Who can reach you -->
+    <string name="quiet_modes_title">静音期间谁能联系你</string>
+    <string name="quiet_modes_sub">设置静音时的来电、消息与屏幕显示效果</string>
+    <string name="people_intro">仅在本应用以“仅限重要通知”模式静音时生效，不会改动你手机原本的勿扰设置。</string>
+    <string name="people_custom">自定义允许打扰对象</string>
+    <string name="people_custom_on">按你在下方的自定义规则放行</string>
+    <string name="people_custom_off">沿用手机系统的勿扰设置</string>
+    <string name="people_conversations">重要对话</string>
+    <string name="people_conversations_sub">你在 WhatsApp、Messenger 等应用中标为优先的聊天</string>
+    <string name="people_convo_all">全部</string>
+    <string name="people_convo_important">优先</string>
+    <string name="people_footer">在通讯录里将重要联系人标为星标，即可放行他们的来电与消息。</string>
+    <string name="people_open_phone">在手机设置中打开</string>
+    <string name="calm_title">护眼静心屏幕</string>
+    <string name="calm_gray">灰度屏幕</string>
+    <string name="calm_gray_sub">降低色彩诱惑，少刷手机</string>
+    <string name="calm_dim">调暗壁纸</string>
+    <string name="calm_dark">深色主题</string>
+    <string name="calm_footer">仅在本应用保持静音期间生效，结束后自动恢复原样。</string>
+    <string name="calm_when">生效时段</string>
+
+    <!-- Home 4.0 -->
+    <string name="att_exact_title">礼拜静音可能会延迟开启</string>
+    <string name="att_exact_text">“闹钟和提醒”尚未开启，Android 最多可能将起止时间推迟 1 小时。请开启以保持准点。</string>
+    <string name="att_mode_title">“%1$s”已关闭</string>
+    <string name="att_mode_text">该模式已在手机系统的勿扰设置中被关闭，应用目前无法在对应时段为你静音。</string>
+    <string name="att_bg_title">手机正在限制本应用后台运行</string>
+    <string name="att_bg_text">电池优化策略会在后台拦截本应用，可能导致静音未能准点开关。</string>
+    <string name="att_setup_title">完成手机后台设置</string>
+    <string name="att_setup_text">%1$s 手机会为了省电自动限制后台应用，花两分钟设好，礼拜静音就能次次准点。</string>
+    <string name="att_setup_action">去设置</string>
+    <string name="quick_card_sub">立即静音，到点自动恢复</string>
+    <string name="quick_start_cta">静音 %1$s</string>
+    <string name="quick_options">更多</string>
+    <string name="quick_sheet_title">立即开始静音</string>
+    <string name="action_plus_10">+10 分钟</string>
+    <string name="snack_plus_ten">静音至 %1$s</string>
+    <string name="snack_plus_ten_max">本次静音已无法继续延长时间</string>
+
+    <!-- Salah 4.0 -->
+    <string name="close">关闭</string>
+    <string name="change">更改</string>
+    <string name="back">返回</string>
+    <string name="salah_part_today">今日</string>
+    <string name="salah_part_setup">设置</string>
+    <string name="salah_nudge_title">改用清真寺的集体礼拜时间</string>
+    <string name="salah_nudge_sub">按公式算出的宣礼时间往往和你常去清真寺的礼拜时间不一致</string>
+    <string name="wizard_open">分步向导设置</string>
+    <string name="wizard_open_sub">三步快速搞定地点、清真寺时间与静音时长</string>
+    <string name="step_x">%1$s. %2$s</string>
+    <string name="wizard_place_title">所在地点</string>
+    <string name="wizard_times_title">清真寺时刻</string>
+    <string name="wizard_length_title">静音持续多久</string>
+    <string name="wizard_place_text">礼拜时刻将根据此地点计算，请选择你居住的城市或地区。</string>
+    <string name="wizard_times_text">选择“按集体礼拜时间”并填好清真寺的礼拜时刻，手机会在每次集体礼拜前片刻自动静音。</string>
+    <string name="wizard_length_text">选择每次礼拜前提前多久静音、结束后多久恢复响铃。</string>
+    <string name="wizard_step_of">第 %1$d 步，共 %2$d 步</string>
+    <string name="wizard_today_fajr">今日晨礼宣礼 %1$s</string>
+    <string name="wizard_have_code">有清真寺分享的时刻码？</string>
+    <string name="wizard_have_code_sub">直接导入，一键填满全部时间</string>
+    <string name="wizard_length_example">今日示例：%1$s</string>
+    <string name="wizard_done">开启礼拜自动静音</string>
+    <string name="season_editing_x">当前编辑的是%1$s，其他方案请在“清真寺时刻表”中查看。</string>
+    <string name="timetables_title">清真寺时刻表</string>
+    <string name="timetables_sub">夏季与斋月时刻表到期自动切换</string>
+    <string name="timetables_on">当前使用：%1$s</string>
+    <string name="share_times_title">分享清真寺时刻</string>
+    <string name="share_times_sub">通过二维码或消息分享，大家不用一个个手输</string>
+    <string name="season_summer">夏季时刻</string>
+    <string name="season_winter">冬季时刻</string>
+    <string name="season_ramadan">斋月时刻</string>
+    <string name="season_main">清真寺时刻</string>
+    <string name="salah_more">算法与伊斯兰历日期</string>
+    <string name="salah_more_sub">计算方法、晡礼学派与见月微调</string>
+    <string name="timetables_intro">许多清真寺会在夏季和斋月调整礼拜时间。把每套时刻表保存一次，应用就会按你设置的日期自动切换。</string>
+    <string name="timetable_summer">夏季时刻表</string>
+    <string name="timetable_summer_sub">炎热月份专用礼拜时刻</string>
+    <string name="timetable_summer_from">夏季时刻起始日期</string>
+    <string name="timetable_winter_from">冬季时刻起始日期</string>
+    <string name="timetable_ramadan">斋月时刻表</string>
+    <string name="timetable_ramadan_sub">整个斋月期间自动启用</string>
+    <string name="timetable_edit">编辑时刻</string>
+    <string name="timetable_in_use">今日生效：%1$s。</string>
+    <string name="share_intro">把这张二维码展示给同一座清真寺的教友：用手机相机扫一下，将识别出的文字分享到 DND Scheduler，就能直接同步全套时刻。</string>
+    <string name="share_qr_desc">包含清真寺时刻的二维码</string>
+    <string name="share_needs_jamaat">你目前使用的是宣礼时间。请先在“设置”中切换为“按集体礼拜时间”，再分享清真寺时刻表。</string>
+    <string name="share_send">发送</string>
+    <string name="share_as_message">以消息形式分享</string>
+    <string name="share_as_message_sub">支持 WhatsApp、Messenger 或短信，文字排版清晰易读</string>
+    <string name="share_get">导入他人分享的时刻</string>
+    <string name="share_scan">扫描二维码</string>
+    <string name="share_scan_sub">用手机相机扫码后分享给本应用</string>
+    <string name="share_paste">粘贴时刻码</string>
+    <string name="share_paste_sub">粘贴别人发给你的消息文本</string>
+    <string name="share_paste_hint">把整条消息粘进来就行，应用会自动识别里面的时刻码。</string>
+    <string name="share_check">识别</string>
+    <string name="share_not_a_code">这段内容里没有 DND Scheduler 的清真寺时刻码。</string>
+    <string name="share_scan_failed">没能识别成功，请改为直接粘贴时刻码。</string>
+    <string name="share_found_title">要使用这套清真寺时刻吗？</string>
+    <string name="share_has_ramadan">包含斋月时刻</string>
+    <string name="share_use_place">同时将礼拜地点设为%1$s</string>
+    <string name="share_use">应用这套时刻</string>
+    <string name="share_used">已生效，礼拜自动静音现已按这套时刻运行。</string>
+    <string name="share_msg_title">%1$s 集体礼拜时间</string>
+    <string name="share_msg_summer">夏季时刻（%1$s 至 %2$s）：</string>
+    <string name="share_msg_how">在 DND Scheduler 中导入方法：礼拜 → 设置 → 分享清真寺时刻 → 粘贴时刻码。</string>
+
+    <!-- First run 4.0 -->
+    <string name="ob_choose_title">你想让哪些时段自动静音？</string>
+    <string name="ob_choose_text">单选或多选都可以，以后随时能改。</string>
+    <string name="ob_choose_prayer">礼拜时段</string>
+    <string name="ob_choose_prayer_sub">每次集体礼拜自动静音，三步即可配好</string>
+    <string name="ob_choose_schedules">自定义定时日程</string>
+    <string name="ob_choose_schedules_sub">睡眠、办公、上课：按你选定的日期和时间自动静音</string>
+    <string name="ob_choose_extra">快速专注、桌面小组件与专注计时器同样随时可用。</string>
+
+    <!-- Friday summary -->
+    <string name="weekly_notif_title">本周小结</string>
+    <plurals name="weekly_prayers">
+        <item quantity="other">为 %s 次礼拜保持了静音</item>
+    </plurals>
+    <string name="weekly_focus">累计专注 %1$s</string>
+    <string name="weekly_all_on_time">每次起止全部准点</string>
+    <plurals name="weekly_late">
+        <item quantity="other">有 %s 次切换出现延迟</item>
+    </plurals>
+
+    <!-- What's new 4.0 -->
+    <string name="wnv4_1_title">礼拜静音，次次准点</string>
+    <string name="wnv4_1_text">底层全面重构：应用现已使用专属勿扰模式，并在每次起止 1 分钟后自动复核状态。</string>
+    <string name="wnv4_2_title">运行情况看得见</string>
+    <string name="wnv4_2_text">前往“设置 → 稳定性”，查看手机还需哪些配置，以及每一次开关的完整日志。</string>
+    <string name="wnv4_3_title">夏季与斋月时刻表</string>
+    <string name="wnv4_3_text">把清真寺不同季节的时刻存好一次，到日子应用自动切换。</string>
+    <string name="wnv4_4_title">二维码分享清真寺时刻</string>
+    <string name="wnv4_4_text">同一座清真寺的教友扫一下就能直接同步时刻，不用自己一条条手输。</string>
+    <string name="wnv4_5_title">一键加 10 分钟</string>
+    <string name="wnv4_5_text">呼图白较长或集体礼拜推迟？直接在通知栏点一下就能延长 10 分钟。</string>
+    <string name="wnv4_6_title">静音期间谁能联系你</string>
+    <string name="wnv4_6_text">单独选择本应用静音时允许放行的人和消息，不动你手机原有的勿扰设置。</string>
+    <string name="wnv4_7_title">统一美观的孟加拉语字体</string>
+    <string name="wnv4_7_text">现已内置 Kalpurush 字体，任何手机上的孟加拉语显示都同样清晰工整。</string>
+    <string name="rel_precise_footer">开启后，部分手机会在状态栏显示闹钟图标，并把下一次静音切换显示为锁屏上的“下一个闹钟”。如果你介意这一点，可以关闭此项，改用普通精准定时（深度休眠时可能会略微延迟）。</string>
+
+    <!-- Privacy 4.0 -->
+    <string name="pp_h6">清真寺时刻码与日志</string>
+    <string name="pp_b6">清真寺二维码由你手机自带相机识别，并由你自主选择分享给本应用。分享码中只包含集体礼拜时间与地点名称，不含任何个人信息。稳定性日志仅在本机保存 14 天，只有当你点击“将报告发给开发者”时才会导出。应用仅在你点击“在线搜索”附近清真寺（会将你的大致位置发往 OpenStreetMap 以查询周边清真寺）或分享 Google Maps 链接（打开该链接读取坐标）时才会联网。</string>
+    <string name="update_popup_title">新版本已就绪</string>
+    <string name="update_popup_text">本次更新进一步提升了礼拜与定时静音的稳定性。安装包会从 Google Play 后台静默下载，不影响你继续使用。</string>
+    <string name="update_popup_now">立即更新</string>
+    <string name="update_popup_later">稍后再说</string>
+    <string name="update_popup_ready_title">更新已下载完成</string>
+    <string name="update_popup_ready_text">重启应用即可完成更新，只需几秒，你的所有设置都会原样保留。</string>
+    <string name="update_popup_restart">立即重启</string>
+    <string name="share_read_title">扫描二维码</string>
+    <string name="share_read_step1">1. 打开手机相机（或 Google Lens），对准二维码。</string>
+    <string name="share_read_step2">2. 点击识别出的文本，选择“分享”并挑选 DND Scheduler。</string>
+    <string name="share_read_step3">没有分享按钮？直接复制这段文本，回到这里粘贴即可。</string>
+    <string name="share_read_paste">粘贴时刻码</string>
+    <string name="share_received_none">这段文字里没有清真寺时刻码。</string>
+    <string name="att_late_title">本周静音曾出现延迟</string>
+    <string name="att_late_text_brand">%1$s 手机为省电限制了后台应用。补设一项即可恢复准点触发。</string>
+    <string name="att_late_text">系统本周多次限制了本应用后台运行。核对一下设置步骤即可恢复准点。</string>
+    <string name="att_late_action">查看修复方法</string>
+    <string name="wn41_1_title">更像平时说话的孟加拉语</string>
+    <string name="wn41_1_text">每个页面都改写为自然日常的孟加拉语，礼拜名称也统一遵循伊斯兰基金会写法（জোহর、ইশা）。</string>
+    <string name="wn41_2_title">桌面直显封斋与开斋</string>
+    <string name="wn41_2_text">整个斋月期间，“下次礼拜”小组件会自动显示距封斋截止和开斋的倒计时。</string>
+    <string name="wn41_3_title">静音晚点了会主动提醒</string>
+    <string name="wn41_3_text">如果一周内出现两次开启或结束延迟，应用会主动告诉你原因以及手机上的修复方法。</string>
+    <string name="wn41_4_title">响应更快的小组件，再添两款新品</string>
+    <string name="wn41_4_text">小组件按钮点完即刻刷新，倒计时精确到秒，并新增“就寝”与“礼拜时刻”两款小组件。</string>
+    <string name="wn41_5_title">全新开发者页面</string>
+    <string name="wn41_5_text">涵盖直到 4.1 版的完整成长历程、后续计划、一键反馈问题，以及整体更灵动的交互体验。</string>
+    <string name="rel_days_ago">14 天前</string>
+    <string name="next_quiet_at_in">%1$s 开始静音 · %2$s后</string>
+    <string name="widget_bedtime_label">就寝</string>
+    <string name="widget_bedtime_desc">距睡觉还有多久，附带“现在就睡”按钮</string>
+    <string name="bedtime_sleeping">睡眠中</string>
+    <string name="bedtime_sleep_now">现在就睡</string>
+    <string name="bedtime_wake_at">%1$s 起床</string>
+    <string name="bedtime_alarm_at">闹钟 %1$s</string>
+    <string name="bedtime_no_alarm">未设闹钟</string>
+    <string name="bedtime_none">尚未设置睡眠日程 · 点击添加</string>
+    <string name="widget_salah_times_label">礼拜时刻</string>
+    <string name="widget_salah_times_desc">一排尽览每日五番礼拜时间</string>
+    <string name="salah_today">今日礼拜</string>
+    <string name="bedtime_sleep_for">睡眠 %1$s</string>
+    <string name="widget_done_quiet_for">已静音 %1$s</string>
+    <string name="widget_done_quiet_on">手机已静音</string>
+    <string name="widget_done_until_alarm">已静音至下次闹钟</string>
+    <string name="widget_done_added">已延长 %1$s</string>
+    <string name="widget_done_off">静音已关闭</string>
+</resources>

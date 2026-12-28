@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Engine and notifications -->
+    <string name="calendar_event_untitled">日历事件</string>
+    <string name="charging_sleep_label">睡眠（充电触发）</string>
+    <string name="focus_timer">专注计时器</string>
+    <string name="channel_reminder">事前提醒</string>
+    <string name="channel_reminder_desc">礼拜静音前的提前提醒，以及睡前轻提醒</string>
+    <string name="channel_timer_desc">专注计时器运行时的实时倒计时</string>
+    <string name="headsup_title">5 分钟后开始%1$s静音</string>
+    <string name="headsup_text">%1$s 至 %2$s 保持静音</string>
+    <string name="action_skip_this">跳过这一次</string>
+    <string name="winddown_title">该准备休息了</string>
+    <string name="winddown_text">%1$s将在 %2$s 开始，要不要提前放下手机？</string>
+    <string name="action_start_now">立即开始</string>
+    <string name="action_stop">停止</string>
+    <string name="timer_focus_round">专注 · 第 %1$s / %2$s 轮</string>
+    <string name="timer_break_round">休息 · 第 %1$s / %2$s 轮</string>
+    <string name="timer_focus_text">静音至 %1$s</string>
+    <string name="timer_break_text">休息至 %1$s，通知已恢复提醒。</string>
+</resources>
