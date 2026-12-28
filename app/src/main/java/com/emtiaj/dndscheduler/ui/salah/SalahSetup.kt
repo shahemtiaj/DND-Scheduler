@@ -390,11 +390,11 @@ fun MosqueTimetablesScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 }
 
-/** "1 April" in the app's language. */
+/** "1 April" / "4月1日" in the app's language. */
 fun monthDay(ctx: Context, v: Int): String {
-    val locale = ctx.resources.configuration.locales[0]
-    val month = java.time.Month.of((v / 100).coerceIn(1, 12)).getDisplayName(TextStyle.FULL, locale)
-    return TimeFormat.digits(ctx, "${v % 100} $month")
+    val ym = java.time.YearMonth.of(2024, (v / 100).coerceIn(1, 12))
+    val day = (v % 100).coerceIn(1, ym.lengthOfMonth())
+    return TimeFormat.formatDate(ctx, ym.atDay(day), "MMMMd")
 }
 
 @Composable

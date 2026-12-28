@@ -23,7 +23,7 @@
 
     <!-- Reliability screen -->
     <string name="rel_title">稳定性</string>
-    <string name="rel_setup">手机防杀后台设置</string>
+    <string name="rel_setup">手机后台设置</string>
     <string name="rel_setup_footer">每一步都在防止手机延迟或拦截定时任务。一次设好，礼拜静音就不会漏掉。</string>
     <string name="rel_setup_footer_ok">全部就绪，你的手机已允许应用准点切换勿扰模式。</string>
     <string name="rel_timing">定时机制</string>
@@ -35,7 +35,7 @@
     <string name="rel_log_empty">暂时没有记录，之后的每次开始和结束都会显示在这里。</string>
     <string name="rel_log_all">查看完整日志</string>
     <string name="rel_share">将报告发给开发者</string>
-    <string name="rel_share_sub">纯文本格式，仅包含你的手机型号与运行日志，不含其他隐私</string>
+    <string name="rel_share_sub">纯文本格式，仅包含你的手机型号与运行日志</string>
     <string name="rel_log_footer">日志仅在本地保留 14 天，除非你主动分享，否则不会发往任何地方。</string>
     <string name="rel_exact_sub">不开此项时，Android 最多可能把切换延迟 1 小时</string>
     <string name="rel_battery">关闭电池限制</string>
@@ -82,13 +82,13 @@
     <string name="people_custom">自定义允许打扰对象</string>
     <string name="people_custom_on">按你在下方的自定义规则放行</string>
     <string name="people_custom_off">沿用手机系统的勿扰设置</string>
-    <string name="people_conversations">重要对话</string>
+    <string name="people_conversations">对话</string>
     <string name="people_conversations_sub">你在 WhatsApp、Messenger 等应用中标为优先的聊天</string>
     <string name="people_convo_all">全部</string>
     <string name="people_convo_important">优先</string>
     <string name="people_footer">在通讯录里将重要联系人标为星标，即可放行他们的来电与消息。</string>
     <string name="people_open_phone">在手机设置中打开</string>
-    <string name="calm_title">护眼静心屏幕</string>
+    <string name="calm_title">静心屏幕</string>
     <string name="calm_gray">灰度屏幕</string>
     <string name="calm_gray_sub">降低色彩诱惑，少刷手机</string>
     <string name="calm_dim">调暗壁纸</string>
@@ -130,7 +130,7 @@
     <string name="wizard_length_title">静音持续多久</string>
     <string name="wizard_place_text">礼拜时刻将根据此地点计算，请选择你居住的城市或地区。</string>
     <string name="wizard_times_text">选择“按集体礼拜时间”并填好清真寺的礼拜时刻，手机会在每次集体礼拜前片刻自动静音。</string>
-    <string name="wizard_length_text">选择每次礼拜前提前多久静音、结束后多久恢复响铃。</string>
+    <string name="wizard_length_text">设置每次礼拜时手机何时开始静音，以及静音持续多久。</string>
     <string name="wizard_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="wizard_today_fajr">今日晨礼宣礼 %1$s</string>
     <string name="wizard_have_code">有清真寺分享的时刻码？</string>

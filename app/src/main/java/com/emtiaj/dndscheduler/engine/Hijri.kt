@@ -1,6 +1,7 @@
 package com.emtiaj.dndscheduler.engine
 
 import java.time.LocalDate
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -49,9 +50,19 @@ object Hijri {
         "赖哲卜月", "舍尔邦月", "莱麦丹月", "闪瓦鲁月", "都尔喀尔德月", "都尔黑哲月",
     )
 
-    fun months(lang: String): List<String> = when {
-        lang == "bn" -> monthsBn
-        lang == "zh" || lang.startsWith("zh-") -> monthsZh
+    /** True only for Simplified Chinese locales (zh-CN / zh-Hans-* / zh-SG), not Traditional (zh-TW / zh-HK / zh-Hant). */
+    fun isSimplifiedChinese(locale: Locale): Boolean {
+        if (locale.language != "zh") return false
+        if (locale.script.equals("Hans", ignoreCase = true)) return true
+        if (locale.script.equals("Hant", ignoreCase = true)) return false
+        return locale.country.uppercase(Locale.ROOT) !in setOf("TW", "HK", "MO")
+    }
+
+    fun months(locale: Locale): List<String> = when {
+        locale.language == "bn" -> monthsBn
+        isSimplifiedChinese(locale) -> monthsZh
         else -> monthsEn
     }
+
+    fun months(lang: String): List<String> = months(Locale.forLanguageTag(lang))
 }

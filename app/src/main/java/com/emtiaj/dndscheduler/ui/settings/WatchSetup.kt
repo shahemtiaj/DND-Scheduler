@@ -189,7 +189,7 @@ fun WatchSteps(w: Watch, hcAvailable: Boolean, hcGranted: Boolean, onChecked: ()
                         else -> {
                             val latest = r.nights.maxBy { it.end }
                             ctx.getString(R.string.watch_check_old, TimeFormat.number(ctx, r.records), r.apps.joinToString { appLabel(ctx, it) },
-                                latest.start.atZone(zone).toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("d MMM")).let { TimeFormat.digits(ctx, it) }, app)
+                                TimeFormat.formatDate(ctx, latest.start.atZone(zone).toLocalDate(), "MMMd"), app)
                         }
                     }
                     showHc = night == null

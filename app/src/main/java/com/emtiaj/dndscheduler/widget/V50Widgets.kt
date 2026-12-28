@@ -42,9 +42,7 @@ import com.emtiaj.dndscheduler.engine.PrayerTracker
 import com.emtiaj.dndscheduler.engine.PrayerTracker.Mark
 import com.emtiaj.dndscheduler.ui.util.TimeFormat
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 
 // =====================================================================
 // 5.0 · Prayer tracker: tap a circle to mark today's prayer
@@ -129,19 +127,20 @@ class HijriWidget : LiveWidget() {
         val ctx = LocalContext.current
         val wide = LocalSize.current.width >= 200.dp
         val h = cfg.hijri(today)
-        val lang = ctx.resources.configuration.locales[0].language
-        val months = com.emtiaj.dndscheduler.engine.Hijri.months(lang)
+        val loc = TimeFormat.locale(ctx)
+        val zh = TimeFormat.isChinese(ctx)
+        val months = com.emtiaj.dndscheduler.engine.Hijri.months(loc)
         val open = actionStartActivity<MainActivity>(actionParametersOf(androidx.glance.action.ActionParameters.Key<String>(MainActivity.EXTRA_ROUTE) to Routes.CALENDAR))
         Frame(WidgetFamily.NIGHT, live = false, stars = true, padding = 14.dp, modifier = GlanceModifier.clickable(open)) {
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Text(TimeFormat.number(ctx, h.day), style = TextStyle(color = White, fontSize = if (wide) 40.sp else 34.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                 val monthYear = when {
-                    lang == "zh" && wide -> "${h.year}年${months[h.month - 1]}"
-                    lang == "zh" -> "${h.year}年${h.month}月"
+                    zh && wide -> "${h.year}年${months[h.month - 1]}"
+                    zh -> "${h.year}年${h.month}月"
                     else -> months[h.month - 1] + " " + TimeFormat.number(ctx, h.year)
                 }
                 Text(monthYear, style = TextStyle(color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                Text(com.emtiaj.dndscheduler.ui.util.TimeFormat.digits(ctx, today.format(DateTimeFormatter.ofPattern(if (wide) "EEEE, d MMMM" else "EEE d MMM", Locale.getDefault()))),
+                Text(TimeFormat.formatDate(ctx, today, if (wide) "MMMMEEEEd" else "MMMEd"),
                     style = TextStyle(color = WhiteSoft, fontSize = 12.sp), maxLines = 1)
                 if (next != null) {
                     Spacer(GlanceModifier.height(8.dp))

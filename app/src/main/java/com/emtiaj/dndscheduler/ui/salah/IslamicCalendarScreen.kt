@@ -71,10 +71,8 @@ import com.emtiaj.dndscheduler.ui.theme.AppTheme
 import com.emtiaj.dndscheduler.ui.util.TimeFormat
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 private val Gold = Color(0xFFE9B949)
 
@@ -124,14 +122,13 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Arrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "cal-prev") { offset-- }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        val lang = ctx.resources.configuration.locales[0].language
-                        val months = Hijri.months(lang)
-                        val title = if (lang == "zh") "${h.year}年${months[h.month - 1]}" else months[h.month - 1] + " " + TimeFormat.number(ctx, h.year)
+                        val loc = TimeFormat.locale(ctx)
+                        val months = Hijri.months(loc)
+                        val title = if (TimeFormat.isChinese(ctx)) "${h.year}年${months[h.month - 1]}" else months[h.month - 1] + " " + TimeFormat.number(ctx, h.year)
                         Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
                         val end = start.plusDays(28)
-                        val fmt = DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())
                         Text(
-                            TimeFormat.digits(ctx, listOf(start.format(fmt), end.format(fmt)).distinct().joinToString(" – ")),
+                            listOf(TimeFormat.formatDate(ctx, start, "yMMM"), TimeFormat.formatDate(ctx, end, "yMMM")).distinct().joinToString(" – "),
                             style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f),
                         )
                     }
@@ -160,10 +157,11 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
                         days == 1 -> stringResource(R.string.cal_tomorrow)
                         else -> stringResource(R.string.cal_in_days, TimeFormat.number(ctx, days))
                     }
+                    val nightSep = if (TimeFormat.isChinese(ctx)) " · " else ", "
                     ListRow(
                         FocusEngine.eventName(ctx, ev.kind),
-                        subtitle = TimeFormat.hijri(ctx, cfg.hijri(ev.date)) + " · " + TimeFormat.digits(ctx, shown.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))) +
-                            (if (ev.night) ", " + stringResource(R.string.cal_night_word) else "") +
+                        subtitle = TimeFormat.hijri(ctx, cfg.hijri(ev.date)) + " · " + TimeFormat.formatDate(ctx, shown, "MMMEd") +
+                            (if (ev.night) nightSep + stringResource(R.string.cal_night_word) else "") +
                             (if (count > 1) " · " + stringResource(R.string.ux_more_nights, TimeFormat.number(ctx, count - 1)) else ""),
                         leading = { IconTile(if (ev.night) Icons.Rounded.NightsStay else if (ev.fasting) Icons.Rounded.Restaurant else Icons.Rounded.Mosque, if (ev.night) Color(0xFF6366F1) else Emerald) },
                         trailing = { Text(whenText, style = MaterialTheme.typography.labelLarge, color = if (days <= 1) Emerald else AppTheme.ext.textSecondary) },
@@ -211,7 +209,8 @@ private fun Arrow(icon: androidx.compose.ui.graphics.vector.ImageVector, tag: St
 @Composable
 private fun MonthGrid(cfg: PrayerConfig, start: LocalDate, today: LocalDate) {
     val ctx = LocalContext.current
-    val first = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    val loc = TimeFormat.locale(ctx)
+    val first = WeekFields.of(loc).firstDayOfWeek
     val lead = ((start.dayOfWeek.value - first.value) + 7) % 7
     var len = 29
     while (len < 30 && cfg.hijri(start.plusDays(len.toLong())).day != 1) len++
@@ -220,7 +219,7 @@ private fun MonthGrid(cfg: PrayerConfig, start: LocalDate, today: LocalDate) {
             for (i in 0 until 7) {
                 val dow = first.plus(i.toLong())
                 Text(
-                    dow.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()),
+                    dow.getDisplayName(java.time.format.TextStyle.NARROW, loc),
                     Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.55f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )

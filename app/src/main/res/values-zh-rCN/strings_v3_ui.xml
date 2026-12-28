@@ -85,7 +85,7 @@
     <string name="choose_place">所在位置</string>
     <string name="use_my_location">使用我的位置</string>
     <string name="use_my_location_sub">只获取一次，仅保存在本地手机上</string>
-    <string name="search_city">搜索任意城市</string>
+    <string name="search_city">搜索城市（可尝试英文名或拼音）</string>
     <string name="location_failed">暂时无法获取定位。请到室外再试，或直接搜索你的城市。</string>
     <string name="location_denied">本应用的位置权限已关闭，请直接搜索城市。</string>
     <string name="salah_promo_title">礼拜自动静音</string>

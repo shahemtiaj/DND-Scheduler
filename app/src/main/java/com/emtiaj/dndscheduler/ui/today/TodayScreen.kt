@@ -469,7 +469,7 @@ fun TodayScreen(
                             !settings.masterEnabled -> stringResource(R.string.schedules_paused)
                             settings.vacationUntil > status.now.toEpochMilli() -> {
                                 val day = Instant.ofEpochMilli(settings.vacationUntil).atZone(ZoneId.systemDefault()).toLocalDate().minusDays(1)
-                                stringResource(R.string.chip_vacation, TimeFormat.dayShort(ctx, day.dayOfWeek) + " " + TimeFormat.number(ctx, day.dayOfMonth))
+                                stringResource(R.string.chip_vacation, TimeFormat.shortDay(ctx, day))
                             }
                             else -> stringResource(R.string.auto_schedules_on)
                         },
@@ -564,7 +564,7 @@ fun TodayScreen(
             if (until == 0L) say(ctx.getString(R.string.snack_schedules_back))
             else {
                 val day = Instant.ofEpochMilli(until).atZone(ZoneId.systemDefault()).toLocalDate().minusDays(1)
-                say(ctx.getString(R.string.snack_vacation, TimeFormat.dayShort(ctx, day.dayOfWeek) + " " + TimeFormat.number(ctx, day.dayOfMonth)), ctx.getString(R.string.undo)) { vm.setVacation(0, keep) }
+                say(ctx.getString(R.string.snack_vacation, TimeFormat.shortDay(ctx, day)), ctx.getString(R.string.undo)) { vm.setVacation(0, keep) }
             }
         }
     }

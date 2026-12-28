@@ -636,12 +636,88 @@ object MosquePoster {
     }
 
     private fun drawWrapped(c: android.graphics.Canvas, text: String, x: Float, top: Float, width: Int, p: Paint, line: Float) {
+        val closing = setOf('，'.code, '。'.code, '、'.code, '；'.code, '：'.code, '！'.code, '？'.code, '）'.code, '》'.code, '”'.code, '】'.code, '·'.code)
+        val opening = setOf('（'.code, '《'.code, '“'.code, '【'.code)
+        fun isHanOrFullwidth(cp: Int): Boolean =
+            Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN || cp in closing || cp in opening
+
+        val tokens = mutableListOf<Pair<String, Boolean>>()
+        val word = StringBuilder()
+        var pendingSpace = false
+
+        fun flushWord() {
+            if (word.isNotEmpty()) {
+                tokens += word.toString() to pendingSpace
+                word.setLength(0)
+                pendingSpace = false
+            }
+        }
+
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            val step = Character.charCount(cp)
+            val ch = text.substring(i, i + step)
+            when {
+                Character.isWhitespace(cp) -> {
+                    flushWord()
+                    pendingSpace = true
+                }
+                cp in closing -> {
+                    if (word.isNotEmpty()) {
+                        word.append(ch)
+                        flushWord()
+                    } else if (tokens.isNotEmpty() && !pendingSpace) {
+                        val last = tokens.removeAt(tokens.lastIndex)
+                        tokens += (last.first + ch) to last.second
+                    } else {
+                        tokens += ch to pendingSpace
+                        pendingSpace = false
+                    }
+                }
+                isHanOrFullwidth(cp) -> {
+                    flushWord()
+                    tokens += ch to pendingSpace
+                    pendingSpace = false
+                }
+                else -> word.append(ch)
+            }
+            i += step
+        }
+        flushWord()
+
         var y = top
-        val words = text.split(" ")
         var cur = ""
-        for (w in words) {
-            val next = if (cur.isEmpty()) w else "$cur $w"
-            if (p.measureText(next) > width && cur.isNotEmpty()) { c.drawText(cur, x, y, p); y += line; cur = w } else cur = next
+        fun emitLongToken(tok: String) {
+            var j = 0
+            while (j < tok.length) {
+                val cp = tok.codePointAt(j)
+                val step = Character.charCount(cp)
+                val part = tok.substring(j, j + step)
+                val next = cur + part
+                if (p.measureText(next) > width && cur.isNotEmpty()) {
+                    c.drawText(cur, x, y, p)
+                    y += line
+                    cur = part
+                } else {
+                    cur = next
+                }
+                j += step
+            }
+        }
+
+        for ((tok, spaceBefore) in tokens) {
+            val next = if (cur.isEmpty()) tok else if (spaceBefore) "$cur $tok" else "$cur$tok"
+            if (p.measureText(next) <= width) {
+                cur = next
+            } else {
+                if (cur.isNotEmpty()) {
+                    c.drawText(cur, x, y, p)
+                    y += line
+                    cur = ""
+                }
+                if (p.measureText(tok) <= width) cur = tok else emitLongToken(tok)
+            }
         }
         if (cur.isNotEmpty()) c.drawText(cur, x, y, p)
     }
