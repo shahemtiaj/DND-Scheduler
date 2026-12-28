@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="when_quiet">何时开始静音</string>
+    <string name="timing_adhan">宣礼时开始</string>
+    <string name="timing_jamaat">按集体礼拜时间</string>
+    <string name="timing_adhan_footer">宣礼一响就开始静音，适合在家或办公室立刻礼拜的情况。</string>
+    <string name="timing_jamaat_footer">跟着所在清真寺的时间走：集体礼拜前片刻自动静音，礼拜结束后恢复响铃。</string>
+    <string name="adhan_x">宣礼 %1$s</string>
+    <string name="times_are_jamaat">右侧显示的是集体礼拜时间。</string>
+    <string name="jamaat_times">清真寺集体礼拜时间</string>
+    <string name="jamaat_adjusted">今日：%1$s（已限制在礼拜时段内）</string>
+    <string name="jumuah">主麻</string>
+    <string name="jamaat_footer">全年时间固定的礼拜（如 13:30 晌礼）可选“固定时间”；随日落每日变动的昏礼适合选“宣礼后”。固定时间不会早于宣礼，也不会晚于该番礼拜结束。</string>
+    <string name="before_jamaat">集体礼拜前</string>
+    <string name="after_jamaat">集体礼拜后</string>
+    <string name="jumuah_before">主麻：集体礼拜前</string>
+    <string name="jumuah_before_sub">提前静音，方便专心听呼图白</string>
+    <string name="adhan_today_x">今日宣礼：%1$s</string>
+    <string name="fixed_time">固定时间</string>
+    <string name="after_adhan">宣礼后</string>
+    <string name="fixed_time_hint">每天同一时刻，换季时可能需要手动微调。</string>
+    <string name="after_adhan_hint">随每日宣礼时间自动浮动，一年四季都准。</string>
+    <string name="next_jamaat">下一场集体礼拜</string>
+    <string name="perm_sheet_title">先完成几项授权</string>
+    <string name="perm_sheet_text">Android 需要你手动开启这些权限。逐个点进去打开，然后返回这里即可。</string>
+    <string name="perm_sheet_dnd">用于自动开关勿扰模式</string>
+    <string name="perm_sheet_notif">显示倒计时、礼拜前提醒及快捷结束按钮</string>
+    <string name="perm_sheet_exact">让日程和礼拜静音分秒不差</string>
+    <string name="perm_sheet_battery">防止系统把应用在后台休眠</string>
+    <string name="recommended">推荐</string>
+    <string name="not_now">以后再说</string>
+    <string name="continue_label">继续</string>
+    <string name="live_chip_min">%s分</string>
+    <string name="live_chip_hm">%1$s时%2$s分</string>
+    <string name="a11y_less">减少 %s</string>
+    <string name="a11y_more">增加 %s</string>
+    <string name="perm_sheet_allow">去允许</string>
+    <string name="wn7_title">实时进度通知</string>
+    <string name="wn7_text">快速专注、专注计时器和每个静音时段都会显示随时间推进的进度条和对应图标；礼拜时段还会在集体礼拜开始处标出金色圆点。Android 16 手机更可在状态栏直接看到剩余时间胶囊。</string>
+    <string name="live_jamaat_x">集体礼拜 %1$s</string>
+    <string name="salah_tip_title">填上你常去清真寺的时间</string>
+    <string name="salah_tip_text">应用是根据太阳位置推算礼拜时刻的，但你附近清真寺的集体礼拜时间可能略有不同。填上当地清真寺的集体礼拜时刻，就能在你真正礼拜时精准静音。</string>
+    <string name="salah_tip_note">清真寺的时间会随季节调整，寺里改时间时别忘了也来这里改一下。</string>
+    <string name="salah_tip_set">设置集体礼拜时间</string>
+    <string name="later">稍后再说</string>
+</resources>

@@ -82,9 +82,11 @@ object TimeFormat {
         return if (sa.isNotEmpty() && sa == sb) "$ca - $fb" else "$fa - $fb"
     }
 
-    /** "6 Rajab 1448" / "৬ রজব ১৪৪৮". */
+    /** "6 Rajab 1448" / "৬ রজব ১৪৪৮" / "1448年赖哲卜月6日". */
     fun hijri(context: Context, h: com.emtiaj.dndscheduler.engine.HijriDate): String {
-        val month = (if (isBangla(context)) com.emtiaj.dndscheduler.engine.Hijri.monthsBn else com.emtiaj.dndscheduler.engine.Hijri.monthsEn)[h.month - 1]
+        val lang = context.resources.configuration.locales[0].language
+        val month = com.emtiaj.dndscheduler.engine.Hijri.months(lang)[h.month - 1]
+        if (lang == "zh") return "${h.year}年${month}${h.day}日"
         return digits(context, "${h.day} $month ${h.year}")
     }
 

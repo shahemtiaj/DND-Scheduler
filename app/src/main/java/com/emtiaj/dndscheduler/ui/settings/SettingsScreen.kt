@@ -313,7 +313,7 @@ fun SettingsScreen(
                         leading = { IconTile(Icons.Rounded.Language, Blue) },
                         trailing = {
                             Text(
-                                when (AppLocales.current(ctx)) { "bn" -> "বাংলা"; "en" -> "English"; else -> stringResource(R.string.lang_system) },
+                                when (AppLocales.current(ctx)) { "bn" -> "বাংলা"; "en" -> "English"; "zh-CN" -> "简体中文"; else -> stringResource(R.string.lang_system) },
                                 color = AppTheme.ext.textSecondary, style = MaterialTheme.typography.bodyMedium,
                             )
                         },
@@ -370,10 +370,10 @@ fun SettingsScreen(
     if (langDialog) {
         ChoiceDialog(
             title = stringResource(R.string.language),
-            options = listOf(stringResource(R.string.lang_system), "English", "বাংলা"),
-            selected = when (AppLocales.current(ctx)) { "en" -> 1; "bn" -> 2; else -> 0 },
+            options = listOf(stringResource(R.string.lang_system), "English", "বাংলা", "简体中文"),
+            selected = when (AppLocales.current(ctx)) { "en" -> 1; "bn" -> 2; "zh-CN" -> 3; else -> 0 },
             onDismiss = { langDialog = false },
-        ) { i -> langDialog = false; AppLocales.set(ctx, listOf(null, "en", "bn")[i]) }
+        ) { i -> langDialog = false; AppLocales.set(ctx, listOf(null, "en", "bn", "zh-CN")[i]) }
     }
     if (tileDialog) {
         val opts = listOf(15, 30, 45, 60, 90, 120, 180)

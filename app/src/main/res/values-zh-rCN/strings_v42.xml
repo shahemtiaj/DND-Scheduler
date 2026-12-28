@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.2: crash report -->
+    <string name="crash_title">上次运行时遇到了异常</string>
+    <string name="crash_text">应用上次意外退出了。愿意发送一份简短报告帮助修复吗？报告将通过你的邮箱发出，仅包含报错信息与手机型号。</string>
+    <string name="crash_send">发送报告</string>
+    <!-- 4.2: Tahajjud and Eid -->
+    <string name="tahajjud">夜间拜</string>
+    <string name="tahajjud_sub">晨礼前的深夜时段自动静音</string>
+    <string name="tahajjud_length">夜间拜静音时长</string>
+    <string name="tahajjud_before_fajr">在晨礼宣礼前结束</string>
+    <string name="eid_prayer">节日会礼</string>
+    <string name="eid_prayer_sub">开斋节与古尔邦节清晨自动静音</string>
+    <string name="eid_time">会礼集体礼拜时间</string>
+    <string name="eid_length">会礼静音时长</string>
+    <string name="eid_fitr">开斋节</string>
+    <string name="eid_adha">古尔邦节</string>
+    <string name="extra_prayers">夜间拜与节日会礼</string>
+    <string name="extra_prayers_footer">节日日期遵循伊斯兰历，包含你在上方设置的日期微调。</string>
+    <!-- 4.2: at the mosque, shortcuts -->
+    <string name="at_mosque">我正在清真寺</string>
+    <string name="at_mosque_short">在清真寺</string>
+    <string name="at_mosque_sub">静音至本场集体礼拜结束，再多留 10 分钟</string>
+    <string name="mosque_done">静音至 %1$s</string>
+    <string name="shortcut_quick">静音 %1$s</string>
+    <!-- 4.2 What's new -->
+    <string name="wn42_1_title">“我正在清真寺”快捷按钮</string>
+    <string name="wn42_1_text">进门前点一下，手机就会一直静音到本场集体礼拜结束后再多 10 分钟。首页、礼拜小组件和桌面图标长按菜单里都有它。</string>
+    <string name="wn42_2_title">夜间拜与节日会礼</string>
+    <string name="wn42_2_text">支持晨礼前夜间拜静音，以及开斋节、古尔邦节清晨的会礼静音，可在“礼拜”中开启。</string>
+    <string name="wn42_3_title">长按应用图标快捷操作</string>
+    <string name="wn42_3_text">不用打开应用，长按图标就能按常用时长静音、开启“在清真寺”或“现在就睡”。</string>
+    <string name="wn42_4_title">手机体检更顺手</string>
+    <string name="wn42_4_text">小米、OPPO、realme 和 vivo 手机在体检时现在可直接跳到对应的系统设置页。</string>
+    <string name="wn42_5_title">出问题时随手反馈</string>
+    <string name="wn42_5_text">万一应用闪退，下次打开时会询问是否通过邮件发送简短报告；未经你同意绝不自动发送。</string>
+    <!-- 4.2: travel, prayer tracker -->
+    <string name="travel_title">你进入了新的时区</string>
+    <string name="travel_text">礼拜时间目前仍按你之前的城市计算，要切换到%1$s以便按当地时间准点静音吗？</string>
+    <string name="travel_switch_short">改用%1$s</string>
+    <string name="travel_keep">保留原城市</string>
+    <string name="travel_switched">礼拜时间已切换为%1$s</string>
+    <string name="checkin_title">你完成%1$s了吗？</string>
+    <string name="checkin_text">点一下即可记录，数据仅保存在你手机本地。</string>
+    <string name="checkin_streak">你已连续坚持 %1$s 天，继续加油！</string>
+    <string name="checkin_prayed">已礼 ✓</string>
+    <string name="checkin_missed">未礼</string>
+    <!-- 4.2: smart suggestions -->
+    <string name="suggest_title">要设为定时日程吗？</string>
+    <string name="suggest_text">最近你在 %2$s 个不同日子里都在 %1$s 左右手动开启了静音，要让应用每天 %1$s 至 %3$s 自动帮你静音吗？</string>
+    <string name="suggest_make">创建日程</string>
+    <string name="suggest_no">暂时不用</string>
+    <string name="suggest_name">我的静音时段</string>
+    <string name="suggest_done">已添加日程：每天 %1$s 至 %2$s</string>
+    <!-- 4.2: tracker, Qibla, poster -->
+    <string name="tracker_title">礼拜打卡</string>
+    <string name="tracker_today">今日已完成 %1$s / 5 · 点击标记</string>
+    <string name="tracker_streak">%1$s 天</string>
+    <string name="tracker_best">最佳记录 %1$s 天</string>
+    <string name="tracker_month">近 30 天：%1$s%%</string>
+    <string name="tracker_owed">待补礼：%1$s 次</string>
+    <string name="tracker_made_up">已补礼一次</string>
+    <string name="tracker_ask">每次礼拜后轻声询问</string>
+    <string name="tracker_ask_sub">礼拜静音结束后发一条静音小提示，记录只留在本机。</string>
+    <string name="qibla">礼拜朝向</string>
+    <string name="qibla_tile_sub">方位角 %1$s°</string>
+    <string name="qibla_from">当前位于%1$s · 距天房 %2$s 公里</string>
+    <string name="qibla_hold_flat">请将手机水平拿稳</string>
+    <string name="qibla_facing">你已面向礼拜朝向</string>
+    <string name="qibla_turn_right">向右转 %1$s°</string>
+    <string name="qibla_turn_left">向左转 %1$s°</string>
+    <string name="qibla_bearing">礼拜朝向位于北起顺时针 %1$s°</string>
+    <string name="qibla_calibrate">手持手机画“8”字，可让指南针更精准</string>
+    <string name="qibla_no_sensor">这部手机没有指南针传感器。礼拜朝向位于北起顺时针 %1$s°。</string>
+    <string name="compass_n">北</string>
+    <string name="poster">清真寺海报</string>
+    <string name="poster_tile_sub">打印或分享集体礼拜时刻表</string>
+    <string name="poster_heading">集体礼拜时刻表</string>
+    <string name="poster_qr_title">扫一扫，礼拜时手机自动静音</string>
+    <string name="poster_qr_text">用手机相机扫描此二维码，分享给 DND Scheduler，即可自动同步本寺礼拜时刻。</string>
+    <string name="poster_hint">可以打印出来贴在公告栏上，或者直接发到清真寺的群聊里。</string>
+    <string name="poster_share">分享</string>
+    <string name="wn42_6_title">礼拜打卡记录</string>
+    <string name="wn42_6_text">一键勾选每次礼拜，或在静音结束后快捷回复“已礼”。随时查看连续坚持天数、近 30 天完成度以及待补礼统计。</string>
+    <string name="wn42_7_title">礼拜朝向指南针</string>
+    <string name="wn42_7_text">身在何处都能快速找准礼拜朝向，对准方向时手机会轻振提示。</string>
+    <string name="wn42_8_title">智能日程建议与时区切换</string>
+    <string name="wn42_8_text">经常在同一时间手动静音？应用会建议帮你建成定时日程；飞到新时区，也会贴心提醒切换当地礼拜时刻。</string>
+    <string name="wn42_9_title">清真寺时刻海报</string>
+    <string name="wn42_9_text">一键生成带二维码的清真寺集体礼拜时刻海报，教友扫码就能导入应用。</string>
+</resources>

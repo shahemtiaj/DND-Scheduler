@@ -40,7 +40,7 @@ class ReliabilityLog(private val context: Context) {
                 R.string.tahajjud, R.string.eid_fitr, R.string.eid_adha,
             )
             mapOf("যোহর" to 1, "এশা" to 4)[label]?.let { return ctx.getString(ids[it]) }
-            for (loc in listOf(java.util.Locale.ENGLISH, java.util.Locale.forLanguageTag("bn"))) {
+            for (loc in listOf(java.util.Locale.ENGLISH, java.util.Locale.forLanguageTag("bn"), java.util.Locale.forLanguageTag("zh-CN"))) {
                 val conf = android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(loc) }
                 val res = ctx.createConfigurationContext(conf).resources
                 ids.forEach { id -> if (res.getString(id) == label) return ctx.getString(id) }

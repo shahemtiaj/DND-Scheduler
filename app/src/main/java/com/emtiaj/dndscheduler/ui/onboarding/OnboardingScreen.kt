@@ -97,8 +97,13 @@ fun OnboardingScreen(vm: MainViewModel, onDone: (prayer: Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().background(AppTheme.ext.groupedBackground).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (AppLocales.supported) {
-                val cur = AppLocales.current(ctx) ?: ctx.resources.configuration.locales[0].language
-                LangToggle(cur == "bn") { AppLocales.set(ctx, if (it) "bn" else "en") }
+                val raw = AppLocales.current(ctx) ?: ctx.resources.configuration.locales[0].language
+                val cur = when {
+                    raw == "bn" -> "bn"
+                    raw == "zh" || raw.startsWith("zh-") -> "zh-CN"
+                    else -> "en"
+                }
+                LangToggle(cur) { AppLocales.set(ctx, it) }
             }
             Spacer(Modifier.weight(1f))
             if (pager.currentPage < 2) TextButton(onClick = { scope.launch { pager.animateScrollToPage(2) } }) { Text(stringResource(R.string.skip)) }
@@ -131,13 +136,13 @@ fun OnboardingScreen(vm: MainViewModel, onDone: (prayer: Boolean) -> Unit) {
 }
 
 @Composable
-private fun LangToggle(bangla: Boolean, onChange: (Boolean) -> Unit) {
+private fun LangToggle(selectedTag: String, onChange: (String) -> Unit) {
     Row(Modifier.clip(RoundedCornerShape(50)).background(AppTheme.ext.card).padding(3.dp)) {
-        listOf(false to "EN", true to "বাং").forEach { (b, label) ->
-            val sel = b == bangla
+        listOf("en" to "EN", "bn" to "বাং", "zh-CN" to "中文").forEach { (tag, label) ->
+            val sel = tag == selectedTag
             Box(
                 Modifier.clip(RoundedCornerShape(50)).background(if (sel) MaterialTheme.colorScheme.primary else Color.Transparent)
-                    .clickable { if (!sel) onChange(b) }.padding(horizontal = 12.dp, vertical = 6.dp)
+                    .clickable { if (!sel) onChange(tag) }.padding(horizontal = 12.dp, vertical = 6.dp)
             ) { Text(label, style = MaterialTheme.typography.labelMedium, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
         }
     }

@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tabs -->
+    <string name="tab_today">今天</string>
+    <string name="tab_insights">统计</string>
+    <string name="tab_settings">设置</string>
+
+    <!-- State -->
+    <string name="focus_on">已开启</string>
+    <string name="focus_off">正常响铃</string>
+    <string name="state_off_short">关闭</string>
+    <string name="state_quiet_now">静音中</string>
+    <string name="state_paused">你已暂停</string>
+    <string name="needs_access_short">需要权限</string>
+    <string name="next_up">即将开始</string>
+    <string name="all_clear">暂无安排</string>
+    <string name="until_x">持续至 %1$s</string>
+    <string name="until_off">直到你手动关闭</string>
+    <string name="next_x_at_y_in_z">%1$s · %2$s（%3$s后）</string>
+    <string name="nothing_planned">暂无静音计划</string>
+    <string name="nothing_planned_long">当前没有静音安排，可以添加一个定时日程，或直接开启快速专注。</string>
+    <string name="resume_schedule">恢复日程</string>
+
+    <!-- Quick Focus -->
+    <string name="quick_focus">快速专注</string>
+    <string name="quick_focus_on">快速专注已开启</string>
+    <string name="until_off_short">不限时</string>
+    <string name="until_next_alarm">直到下次闹钟</string>
+    <string name="custom">自定义</string>
+    <string name="custom_quick_title">静音时长…</string>
+    <string name="no_alarm_set">手机目前没有设置闹钟。</string>
+    <string name="unit_h">小时</string>
+    <string name="unit_m">分钟</string>
+    <string name="start">开始</string>
+
+    <!-- Actions -->
+    <string name="action_end">结束</string>
+    <string name="action_plus_15">+15 分钟</string>
+    <string name="action_turn_off_now">立即关闭</string>
+    <string name="allow">允许</string>
+    <string name="fix">去修复</string>
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="done">完成</string>
+    <string name="undo">撤销</string>
+    <string name="delete">删除</string>
+    <string name="duplicate">复制</string>
+    <string name="reset">重置</string>
+    <string name="skip">跳过</string>
+    <string name="open_settings">打开设置</string>
+
+    <!-- Banners -->
+    <string name="banner_access_title">允许“勿扰模式”权限</string>
+    <string name="banner_exact_title">让定时日程分秒不差</string>
+    <string name="banner_exact_text">开启“闹钟和提醒”权限后，定时日程就能准点启动，不会晚几分钟。</string>
+
+    <!-- Schedules -->
+    <string name="schedules">定时日程</string>
+    <string name="auto_schedules">自动定时日程</string>
+    <string name="auto_schedules_on">正按计划自动运行</string>
+    <string name="schedules_paused">全部日程已暂停</string>
+    <string name="schedule_hint">点击日程上的 ⋯ 可跳过下一次、复制或删除，也可以直接左滑删除。</string>
+    <string name="deleted_x">已删除“%1$s”</string>
+    <string name="copy_of">%1$s 副本</string>
+    <string name="skip_next">跳过下一次</string>
+    <string name="dont_skip">取消跳过</string>
+    <string name="skipping_next_tap_undo">将跳过下一次 · 点击撤销</string>
+    <string name="empty_title">还没有定时日程</string>
+    <string name="empty_text">可以直接选一个下方模板，或者自己新建。</string>
+    <string name="custom_schedule">自定义日程</string>
+
+    <!-- Editor -->
+    <string name="new_schedule">新建日程</string>
+    <string name="edit_schedule">编辑日程</string>
+    <string name="start_from_template">从模板开始</string>
+    <string name="name">名称</string>
+    <string name="name_hint">如：睡眠、办公、上课</string>
+    <string name="untitled_schedule">静音时段</string>
+    <string name="time">时间</string>
+    <string name="starts">开始</string>
+    <string name="ends">结束</string>
+    <string name="ends_next_day">次日结束</string>
+    <string name="repeat">重复</string>
+    <string name="pick_a_day">请至少选择一天。</string>
+    <string name="how_quiet">静音级别</string>
+    <string name="icon_and_color">图标与颜色</string>
+    <string name="overlaps_with">与“%1$s”时间有重叠，没关系，重叠期间会按更严格的静音级别生效。</string>
+    <string name="delete_schedule">删除日程</string>
+    <string name="am">上午</string>
+    <string name="pm">下午</string>
+
+    <string name="tpl_sleep">睡眠</string>
+    <string name="tpl_work">工作</string>
+    <string name="tpl_study">学习</string>
+    <string name="tpl_jumuah">主麻</string>
+    <string name="tpl_family">陪伴家人</string>
+    <string name="tpl_gym">运动健身</string>
+    <string name="tpl_meeting">开会</string>
+    <string name="tpl_movie">观影之夜</string>
+
+    <!-- Modes -->
+    <string name="mode_priority">仅限重要通知</string>
+    <string name="mode_alarms">仅限闹钟</string>
+    <string name="mode_silence">完全静音</string>
+    <string name="mode_priority_short">重要通知</string>
+    <string name="mode_alarms_short">仅闹钟</string>
+    <string name="mode_silence_short">全静音</string>
+    <string name="mode_priority_desc">手机勿扰设置中星标联系人的来电和消息仍可响铃提醒，闹钟始终正常响铃。</string>
+    <string name="mode_alarms_desc">除闹钟和媒体外全部静音，适合工作与学习。</string>
+    <string name="mode_silence_desc">一切声音均静音，包括闹钟，请谨慎使用。</string>
+
+    <!-- Days -->
+    <string name="days_every_day">每天</string>
+    <string name="days_never">不重复</string>
+    <string name="days_sun_thu">周日至周四</string>
+    <string name="days_weekdays">周一至周五</string>
+    <string name="days_fri_sat">周五和周六</string>
+    <string name="days_weekend">周末</string>
+    <string-array name="days_short">
+        <item>周一</item><item>周二</item><item>周三</item><item>周四</item><item>周五</item><item>周六</item><item>周日</item>
+    </string-array>
+    <string-array name="days_letter">
+        <item>一</item><item>二</item><item>三</item><item>四</item><item>五</item><item>六</item><item>日</item>
+    </string-array>
+    <plurals name="days_count">
+        <item quantity="other">%d 天</item>
+    </plurals>
+
+    <!-- Durations -->
+    <string name="dur_h_m">%1$d小时%2$d分钟</string>
+    <string name="dur_h">%1$d小时</string>
+    <string name="dur_m">%1$d分钟</string>
+
+    <!-- Salah -->
+    <string name="salah_silence">礼拜自动静音</string>
+    <string name="salah_intro">按所在城市离线推算每日礼拜时间，到点自动静音。</string>
+    <string name="salah_sub_off">礼拜时段自动静音</string>
+    <string name="on_for_city">已开启 · %1$s</string>
+    <string name="prayer_fajr">晨礼</string>
+    <string name="prayer_dhuhr">晌礼</string>
+    <string name="prayer_asr">晡礼</string>
+    <string name="prayer_maghrib">昏礼</string>
+    <string name="prayer_isha">宵礼</string>
+    <string name="prayer_jumuah">主麻</string>
+    <string name="todays_times">今日礼拜时刻</string>
+    <string name="sunrise_x">日出 %1$s</string>
+    <string name="quiet_window">静音时段</string>
+    <string name="at_adhan">宣礼时开始</string>
+    <string name="stay_quiet_for">保持静音时长</string>
+    <string name="jumuah_duration">周五主麻时长</string>
+    <string name="jumuah_footer">每周五的晌礼将自动替换为更长的主麻静音时段，从宣礼时刻起生效。</string>
+    <string name="calculation">推算设置</string>
+    <string name="calc_method">计算方法</string>
+    <string name="asr_method">晡礼算法</string>
+    <string name="asr_hanafi">哈乃斐派</string>
+    <string name="asr_standard">沙斐仪派 / 标准</string>
+    <string name="method_karachi">卡拉奇伊斯兰科学大学</string>
+    <string name="method_mwl">世界伊斯兰联盟</string>
+    <string name="method_isna">北美伊斯兰协会（ISNA）</string>
+    <string name="method_egypt">埃及测量总局</string>
+    <string name="method_makkah">麦加乌姆古拉大学</string>
+
+    <!-- Insights -->
+    <string name="insights_title">统计</string>
+    <string name="last_7_days">最近 7 天</string>
+    <string name="stat_quiet_time">静音总时长</string>
+    <string name="stat_daily_avg">日均时长</string>
+    <string name="stat_longest">最长单次</string>
+    <string name="stat_streak">连续坚持</string>
+    <string name="streak_hint">每天专注满 30 分钟的天数</string>
+    <string name="trend_up">↑ 较上周增加 %1$d%%</string>
+    <string name="trend_down">↓ 较上周减少 %1$d%%</string>
+    <string name="this_week">本周</string>
+    <string name="chart_scale">图表上限 = %1$s</string>
+    <string name="where_it_came_from">时长分布</string>
+    <string name="src_schedules">定时日程</string>
+    <string name="top_focus">最常使用</string>
+    <string name="insights_footer">仅统计由本应用开启勿扰模式的时长，历史记录仅保存在本地手机上。</string>
+    <string name="reset_history">清空历史记录</string>
+    <string name="reset_history_q">确定清空历史记录？</string>
+    <string name="reset_history_text">这会清除所有统计数据，你的定时日程不会受到影响。</string>
+
+    <!-- Settings -->
+    <string name="reliability">稳定性检查</string>
+    <string name="reliability_good">所需权限都已开启，即便手机重启，日程也会准点运行。</string>
+    <string name="reliability_fix">请修复上方项目，避免漏掉定时静音。</string>
+    <string name="perm_dnd">勿扰模式权限</string>
+    <string name="perm_dnd_sub">用于自动开启和关闭勿扰模式</string>
+    <string name="perm_exact">闹钟和提醒</string>
+    <string name="perm_exact_sub">确保定时日程准点触发</string>
+    <string name="perm_notif">通知权限</string>
+    <string name="perm_notif_sub">显示快速专注倒计时和起止提醒</string>
+    <string name="perm_battery">电池：无限制</string>
+    <string name="perm_battery_sub">防止系统在后台将本应用休眠</string>
+    <string name="oem_title">%1$s 手机专属设置</string>
+    <string name="oem_sub">部分品牌手机还需多设一项</string>
+    <string name="oem_dialog_title">保持后台常驻</string>
+    <string name="oem_dialog_text">部分手机会为省电自动清理后台应用。如果遇到定时日程漏触发，请按以下步骤检查：\n\n• 将 DND Scheduler 的电池使用设为“无限制”。\n• 如果手机支持，请为其开启“自启动”或“允许后台启动”。\n• 在最近任务列表中锁定本应用（下拉卡片或点击锁图标）。</string>
+    <string name="features">功能</string>
+    <string name="quick_focus_level">快速专注静音级别</string>
+    <string name="tile_duration">快捷设置磁贴</string>
+    <string name="tile_duration_sub">点一下磁贴默认静音多久</string>
+    <string name="notify_transitions">开始与结束提醒</string>
+    <string name="notify_transitions_sub">定时日程开始或结束时发送一条静音通知</string>
+    <string name="appearance">外观</string>
+    <string name="theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="wallpaper_colors">壁纸取色</string>
+    <string name="wallpaper_colors_sub">使用源自壁纸的 Material You 动态配色</string>
+    <string name="language">语言</string>
+    <string name="lang_system">跟随手机语言</string>
+    <string name="haptics">触感反馈</string>
+    <string name="support">支持与关于</string>
+    <string name="rate_app">在 Google Play 评分</string>
+    <string name="share_app">分享给朋友</string>
+    <string name="share_text">我在用 DND Scheduler，重要时刻手机自动静音，推荐试试：%1$s</string>
+    <string name="send_feedback">发送反馈</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="about_developer">关于开发者</string>
+    <string name="version_footer">DND Scheduler %1$s · 孟加拉国独立开发</string>
+
+    <!-- About -->
+    <string name="dev_name">Shah Emtiaj</string>
+    <string name="credits">字体：Inter，以及 Tanbin Islam Siyam（OmicronLab）设计的 Kalpurush（均遵循 SIL 开源字体协议）。</string>
+
+    <!-- Privacy -->
+    <string name="pp_h1">简明摘要</string>
+    <string name="pp_b1">DND Scheduler 不出售也不共享任何个人数据。无需注册账号，无广告，无数据追踪，所有计算均在手机本地完成。位置、睡眠与通知相关功能均为可选项，在你主动开启前全部处于关闭状态。</string>
+    <string name="pp_h2">保存在你手机上的内容</string>
+    <string name="pp_b2">你的定时日程、偏好设置、礼拜地点及专注记录都只存在你自己的设备里，卸载应用即全部清除。备份文件只会在你手动导出时生成，并保存到你指定的位置。</string>
+    <string name="pp_h3">权限说明</string>
+    <string name="pp_b3">“勿扰模式权限”用于开关勿扰模式以及设置允许谁打通电话；“闹钟和提醒”确保日程准点启动；“通知权限”用于显示倒计时与提醒；“开机自启”用于在重启后重新启用日程。仅在你点击“使用我的位置”时申请大致位置权限，读取一次位置信息，并在手机本地计算礼拜时间。“日历”仅在你开启“会议期间自动静音”时在本地读取。</string>
+    <string name="pp_h4">备份说明</string>
+    <string name="pp_b4">如果系统开启了 Android 备份，你的定时日程可能会纳入你的个人 Google 备份中，且仅可由你本人恢复。</string>
+    <string name="pp_h5">联系我们</string>
+    <string name="pp_b5">如有任何疑问，欢迎通过 shahemtiaj.com 联系我。</string>
+    <string name="pp_updated">最后更新：2026 年 12 月（5.0 版）</string>
+
+    <!-- Onboarding -->
+    <string name="ob_welcome_title">安静时段，自动守护</string>
+    <string name="ob_welcome_text">只需设好一次，睡觉、工作、学习和礼拜时手机会自动静音，结束后自动恢复响铃。</string>
+    <string name="ob_features_title">2.0 版新功能</string>
+    <string name="ob_f1_title">真正靠谱的定时日程</string>
+    <string name="ob_f1_text">底层全面重写：衔接日程无缝过渡，如果你自己手动关闭了勿扰，应用也不会跟你对着干。</string>
+    <string name="ob_f2_title">礼拜自动静音</string>
+    <string name="ob_f2_text">按所在城市在每次礼拜时自动静音，周五主麻还支持更长静音窗口。</string>
+    <string name="ob_f3_title">快速专注</string>
+    <string name="ob_f3_text">一键静音 30 分钟、1 小时或直到闹钟响起，并带实时倒计时。</string>
+    <string name="ob_f4_title">桌面小组件与磁贴</string>
+    <string name="ob_f4_text">24 小时表盘一眼看清全天安排，从桌面或下拉快捷设置随时开启专注。</string>
+    <string name="ob_perm_title">先给几个必要权限</string>
+    <string name="ob_perm_text">Android 需要由你亲自授予这些权限。逐个点击开启后返回即可。</string>
+    <string name="ob_perm_dnd_sub">必需，用于开启和关闭勿扰模式</string>
+    <string name="ob_perm_battery_sub">小米、OPPO、vivo、realme 与三星手机强烈建议开启</string>
+    <string name="ob_perm_footer">这些权限之后都可以随时在“设置 → 稳定性检查”中调整。</string>
+    <string name="continue_">继续</string>
+    <string name="get_started">开始使用</string>
+    <string name="continue_without">暂不授权，先看看</string>
+
+    <!-- Notifications -->
+    <string name="channel_status">日程提醒</string>
+    <string name="channel_status_desc">定时日程开始或结束时的静音提醒</string>
+    <string name="channel_quick">快速专注</string>
+    <string name="channel_quick_desc">显示快速专注实时倒计时</string>
+    <string name="notif_started_title">%1$s已开启</string>
+    <string name="notif_until">静音至 %1$s</string>
+    <string name="notif_no_end">持续静音，直到你手动关闭</string>
+    <string name="notif_ended_title">专注已结束</string>
+    <string name="notif_ended_text">手机已恢复正常响铃。</string>
+
+    <!-- Tile & widgets -->
+    <string name="tile_label">快速专注</string>
+    <string name="tile_until">至 %1$s</string>
+    <string name="tile_minutes">点击静音 %1$s</string>
+    <string name="widget_needs_access">请打开应用授予勿扰模式权限</string>
+    <string name="widget_tap_to_quiet">选个时长，马上静音</string>
+    <string name="widget_up_next">即将开始</string>
+    <string name="widget_quick_label">快速专注</string>
+    <string name="widget_quick_desc">一键静音 30 分钟、1 小时或直到下次闹钟</string>
+    <string name="widget_status_label">专注状态</string>
+    <string name="widget_status_desc">在 24 小时表盘上查看全天静音安排</string>
+    <string name="widget_today_label">即将开始</string>
+    <string name="widget_today_desc">查看接下来的静音时段</string>
+</resources>

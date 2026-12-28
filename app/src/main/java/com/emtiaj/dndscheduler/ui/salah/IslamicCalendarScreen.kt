@@ -124,8 +124,10 @@ fun IslamicCalendarScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Arrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "cal-prev") { offset-- }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        val months = if (ctx.resources.configuration.locales[0].language == "bn") Hijri.monthsBn else Hijri.monthsEn
-                        Text(months[h.month - 1] + " " + TimeFormat.number(ctx, h.year), style = MaterialTheme.typography.titleLarge, color = Color.White)
+                        val lang = ctx.resources.configuration.locales[0].language
+                        val months = Hijri.months(lang)
+                        val title = if (lang == "zh") "${h.year}年${months[h.month - 1]}" else months[h.month - 1] + " " + TimeFormat.number(ctx, h.year)
+                        Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
                         val end = start.plusDays(28)
                         val fmt = DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())
                         Text(
