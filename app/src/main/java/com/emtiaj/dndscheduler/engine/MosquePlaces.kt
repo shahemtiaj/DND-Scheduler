@@ -93,6 +93,63 @@ object MosquePlaces {
         if (presence(c)?.mosqueId != id) setPresence(c, Presence(id, now))
     }
 
+    /**
+     * 5.0.2: the second way of knowing, for phones whose geofences come late or never:
+     * a location reading compared with the saved mosques. Pure apart from storage.
+     * Arriving needs the reading to put the phone within the distance (allowing for how
+     * rough the reading is, up to 60 m); leaving needs it clearly outside (distance + 80 m),
+     * so a jumpy reading inside the mosque doesn't switch the sound on and off.
+     * Returns what changed: "arrived", "left" or null.
+     */
+    fun evaluate(c: Context, lat: Double, lng: Double, accuracyM: Float, now: Instant): String? {
+        val s = settings(c)
+        if (!s.enabled) return null
+        val list = mosques(c)
+        val cur = presence(c)
+        val decision = decide(list, s.radius, cur?.mosqueId, lat, lng, accuracyM)
+        saveCheck(c, now, decision.nearest, decision.metres, accuracyM)
+        return when (decision.change) {
+            Change.ARRIVE -> { setPresence(c, Presence(decision.nearest!!.id, now)); "arrived" }
+            Change.LEAVE -> { setPresence(c, null); "left" }
+            null -> null
+        }
+    }
+
+    enum class Change { ARRIVE, LEAVE }
+    data class Decision(val change: Change?, val nearest: Mosque?, val metres: Double?)
+
+    /** Pure, unit tested. */
+    fun decide(list: List<Mosque>, radius: Int, currentId: String?, lat: Double, lng: Double, accuracyM: Float): Decision {
+        val near = list.map { it to MosqueDirectory.metres(lat, lng, it.lat, it.lng) }.minByOrNull { it.second }
+        val slack = accuracyM.coerceIn(0f, 60f)
+        val here = list.firstOrNull { it.id == currentId }
+        if (here != null) {
+            val d = MosqueDirectory.metres(lat, lng, here.lat, here.lng)
+            // Out of this mosque's circle, and clearly so for a reading that rough.
+            val gone = d > radius + 80 && accuracyM <= 150f && d - accuracyM > radius
+            return Decision(if (gone) Change.LEAVE else null, here, d)
+        }
+        if (near == null) return Decision(null, null, null)
+        val arrive = accuracyM <= maxOf(150f, radius.toFloat()) && near.second - slack <= radius
+        return Decision(if (arrive && currentId == null) Change.ARRIVE else null, near.first, near.second)
+    }
+
+    /** The last reading, shown on the screen so people can see the feature working. */
+    data class Check(val at: Instant, val mosqueName: String?, val metres: Double?, val accuracyM: Float)
+
+    fun lastCheck(c: Context): Check? {
+        val at = sp(c).getLong("ck_at", 0L).takeIf { it > 0 } ?: return null
+        return Check(Instant.ofEpochMilli(at), sp(c).getString("ck_name", null), sp(c).getFloat("ck_m", -1f).takeIf { it >= 0 }?.toDouble(), sp(c).getFloat("ck_acc", 0f))
+    }
+
+    private fun saveCheck(c: Context, at: Instant, m: Mosque?, metres: Double?, acc: Float) = sp(c).edit {
+        putLong("ck_at", at.toEpochMilli()); putString("ck_name", m?.name); putFloat("ck_m", metres?.toFloat() ?: -1f); putFloat("ck_acc", acc)
+    }
+
+    /** Whether Google Play services took the geofences: 0 = yes, -1 = not tried, other = its error code. */
+    fun fenceStatus(c: Context): Int = sp(c).getInt("fence", -1)
+    private fun setFenceStatus(c: Context, code: Int) = sp(c).edit { putInt("fence", code) }
+
     /** A geofence said the phone left [ids]. Leaving another mosque doesn't end this stay. */
     fun left(c: Context, ids: List<String>) {
         if (presence(c)?.mosqueId in ids) setPresence(c, null)
@@ -143,9 +200,12 @@ object MosquePlaces {
         val s = settings(app)
         val client = runCatching { LocationServices.getGeofencingClient(app) }.getOrNull() ?: return
         val list = mosques(app)
+        // The location checks run alongside the geofences.
+        runCatching { MosqueCheck.schedule(app) }
         if (!s.enabled || list.isEmpty() || !ready(app)) {
             runCatching { client.removeGeofences(pending(app)) }
             if (!s.enabled || list.isEmpty()) setPresence(app, null)
+            setFenceStatus(app, -1)
             return
         }
         val fences = list.map {
@@ -158,7 +218,12 @@ object MosquePlaces {
         val req = GeofencingRequest.Builder().setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER).addGeofences(fences).build()
         runCatching {
             client.removeGeofences(pending(app)).addOnCompleteListener {
-                runCatching { client.addGeofences(req, pending(app)) }
+                runCatching {
+                    client.addGeofences(req, pending(app))
+                        .addOnSuccessListener { setFenceStatus(app, 0) }
+                        // 1000 = location is off or Google Location Accuracy is off; 1001/1002 = too many.
+                        .addOnFailureListener { e -> setFenceStatus(app, (e as? com.google.android.gms.common.api.ApiException)?.statusCode ?: 13) }
+                }.onFailure { setFenceStatus(app, 13) }
             }
         }
     }

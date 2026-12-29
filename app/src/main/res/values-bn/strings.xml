@@ -238,7 +238,7 @@
     <string name="pp_b4">অ্যান্ড্রয়েড ব্যাকআপ চালু থাকলে আপনার শিডিউল আপনার নিজের গুগল ব্যাকআপে থাকতে পারে, যেটা শুধু আপনিই রিস্টোর করতে পারবেন।</string>
     <string name="pp_h5">যোগাযোগ</string>
     <string name="pp_b5">কোনো প্রশ্ন থাকলে shahemtiaj.com-এ যোগাযোগ করুন।</string>
-    <string name="pp_updated">সর্বশেষ আপডেট: ডিসেম্বর ২০২৬ (ভার্সন ৫.০)</string>
+    <string name="pp_updated">সর্বশেষ আপডেট: ২৯ ডিসেম্বর ২০২৬ (ভার্সন ৫.০.২)</string>
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">ফোন সাইলেন্ট হবে নিজে নিজেই</string>

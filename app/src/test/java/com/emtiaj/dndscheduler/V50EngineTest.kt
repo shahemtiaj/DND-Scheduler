@@ -95,6 +95,32 @@ class V50EngineTest {
         assertFalse("DND should be off after leaving", quiet)
     }
 
+    @Test fun locationChecksSilenceAtTheMosqueEvenWithoutGeofences() = runBlocking {
+        saveMosque()
+        // 2 km away: nothing happens.
+        assertNull(MosquePlaces.evaluate(ctx, 23.7476, 90.4126, 20f, Instant.now()))
+        // Standing in the courtyard, a rough reading.
+        assertEquals("arrived", MosquePlaces.evaluate(ctx, 23.7299, 90.4127, 45f, Instant.now())); reconcile("mosque-place")
+        assertTrue("DND should be on at the mosque", quiet)
+        // Readings jump around indoors: 170 m off with a 90 m accuracy is not leaving.
+        assertNull(MosquePlaces.evaluate(ctx, 23.7311, 90.4127, 90f, Instant.now())); reconcile("mosque-place")
+        assertTrue("still at the mosque", quiet)
+        // Walked home, 600 m away.
+        assertEquals("left", MosquePlaces.evaluate(ctx, 23.7350, 90.4126, 15f, Instant.now())); reconcile("mosque-place")
+        assertFalse("sound back after leaving", quiet)
+        assertNotNull(MosquePlaces.lastCheck(ctx))
+    }
+
+    @Test fun aVeryRoughReadingNeverArrives() = runBlocking {
+        saveMosque()
+        // A cell-tower reading 800 m rough that happens to land on the mosque.
+        assertNull(MosquePlaces.evaluate(ctx, 23.7296, 90.4126, 800f, Instant.now()))
+        assertNull(MosquePlaces.presence(ctx))
+        // Feature off: readings are ignored.
+        MosquePlaces.setSettings(ctx, MosquePlaces.Settings(enabled = false))
+        assertNull(MosquePlaces.evaluate(ctx, 23.7296, 90.4126, 10f, Instant.now()))
+    }
+
     @Test fun mosqueStayIgnoresUnknownAndOtherMosques() = runBlocking {
         saveMosque()
         MosquePlaces.arrived(ctx, listOf("removed-long-ago"), Instant.now())

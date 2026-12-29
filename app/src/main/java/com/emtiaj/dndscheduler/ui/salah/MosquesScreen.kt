@@ -97,10 +97,36 @@ fun MosquesScreen(onBack: () -> Unit) {
     var here by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var confirm by remember { mutableStateOf<MosqueDirectory.Shared?>(null) }
     var mapsHelp by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
+    var tick by remember { mutableIntStateOf(0) }
+    val fence = remember(version, tick) { MosquePlaces.fenceStatus(ctx) }
+    val last = remember(version, tick) { MosquePlaces.lastCheck(ctx) }
 
     LifecycleResumeEffect(Unit) {
         fine = MosquePlaces.hasFine(ctx); background = MosquePlaces.hasBackground(ctx)
+        tick++
         onPauseOrDispose { }
+    }
+    // Geofence results arrive a moment after saving; refresh the status line while the screen is open.
+    LaunchedEffect(version) { repeat(6) { kotlinx.coroutines.delay(1_500); tick++ } }
+
+    // Google's "turn on location accuracy" prompt, when geofences can't run.
+    val accuracyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        MosquePlaces.sync(ctx); version++
+    }
+    fun fixLocationSettings() {
+        val act = ctx as? android.app.Activity
+        val req = com.google.android.gms.location.LocationSettingsRequest.Builder()
+            .addLocationRequest(com.google.android.gms.location.LocationRequest.Builder(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, 60_000L).build())
+            .setAlwaysShow(true).build()
+        val client = com.google.android.gms.location.LocationServices.getSettingsClient(act ?: ctx)
+        client.checkLocationSettings(req)
+            .addOnSuccessListener { MosquePlaces.sync(ctx); version++ }
+            .addOnFailureListener { e ->
+                val r = e as? com.google.android.gms.common.api.ResolvableApiException
+                if (r != null) runCatching { accuracyLauncher.launch(androidx.activity.result.IntentSenderRequest.Builder(r.resolution).build()) }
+                else runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
     }
 
     fun changed() {
@@ -165,7 +191,11 @@ fun MosquesScreen(onBack: () -> Unit) {
             GroupedCard {
                 ListRow(
                     stringResource(R.string.mosque_auto_switch),
-                    subtitle = if (saved.isEmpty()) stringResource(R.string.mosque_auto_none) else stringResource(R.string.mosque_auto_count, TimeFormat.number(ctx, saved.size)),
+                    subtitle = when (saved.size) {
+                        0 -> stringResource(R.string.mosque_auto_none)
+                        1 -> stringResource(R.string.mosque_auto_one)
+                        else -> stringResource(R.string.mosque_auto_count, TimeFormat.number(ctx, saved.size))
+                    },
                     leading = { IconTile(Icons.Rounded.Mosque, Emerald) },
                     trailing = {
                         AppSwitch(settings.enabled, {
@@ -181,6 +211,37 @@ fun MosquesScreen(onBack: () -> Unit) {
                         stringResource(R.string.mosque_perm_title), subtitle = stringResource(R.string.mosque_perm_sub),
                         titleColor = Color(0xFFE5484D), chevron = true, modifier = Modifier.testTag("places-perm"),
                     ) { disclosure = true }
+                }
+                if (settings.enabled && fine && background && saved.isNotEmpty()) {
+                    RowDivider(16.dp)
+                    if (fence == 1000) ListRow(
+                        stringResource(R.string.mosque_accuracy_title), subtitle = stringResource(R.string.mosque_accuracy_sub),
+                        titleColor = Color(0xFFE5484D), chevron = true, modifier = Modifier.testTag("places-accuracy"),
+                    ) { fixLocationSettings() }
+                    else ListRow(
+                        stringResource(R.string.mosque_status_title),
+                        subtitle = statusText(ctx, last, MosquePlaces.presence(ctx)?.let { p -> saved.firstOrNull { it.id == p.mosqueId }?.name }),
+                        leading = { IconTile(Icons.Rounded.MyLocation, Color(0xFF0EA5E9)) },
+                        trailing = {
+                            if (checking) CircularProgressIndicator(Modifier.size(22.dp), color = Emerald, strokeWidth = 2.dp)
+                            else Text(stringResource(R.string.mosque_check_now), style = MaterialTheme.typography.labelLarge, color = Emerald)
+                        },
+                        modifier = Modifier.testTag("places-status"),
+                    ) {
+                        if (checking) return@ListRow
+                        checking = true
+                        scope.launch {
+                            val r = com.emtiaj.dndscheduler.engine.MosqueCheck.check(ctx)
+                            checking = false; version++
+                            message = ctx.getString(when (r) {
+                                com.emtiaj.dndscheduler.engine.MosqueCheck.Outcome.ARRIVED -> R.string.mosque_check_arrived
+                                com.emtiaj.dndscheduler.engine.MosqueCheck.Outcome.LEFT -> R.string.mosque_check_left
+                                com.emtiaj.dndscheduler.engine.MosqueCheck.Outcome.STILL_HERE -> R.string.mosque_check_here
+                                com.emtiaj.dndscheduler.engine.MosqueCheck.Outcome.NO_LOCATION -> R.string.mosque_no_location
+                                else -> R.string.mosque_check_not_near
+                            })
+                        }
+                    }
                 }
                 RowDivider(16.dp)
                 StepperRow(stringResource(R.string.mosque_radius), settings.radius, MosquePlaces.MIN_RADIUS, MosquePlaces.MAX_RADIUS, 10,
@@ -232,13 +293,21 @@ fun MosquesScreen(onBack: () -> Unit) {
                     if (!fine) { disclosure = true; return@ListRow }
                     scope.launch {
                         busy = true
+                        message = null
                         val p = locate()
-                        results = if (p == null) emptyList() else MosqueDirectory.nearest(MosqueDirectory.all(ctx), p.first, p.second).map { Found(it.first, it.second) }
+                        results = if (p == null) emptyList() else MosqueDirectory.nearest(MosqueDirectory.all(ctx), p.first, p.second, 30, 10_000.0).map { Found(it.first, it.second) }
+                        // Nothing in the built-in list nearby: look online straight away.
+                        var online: MosqueDirectory.OnlineResult? = null
+                        if (p != null && results.isEmpty()) {
+                            online = runCatching { MosqueDirectory.onlineSearch(p.first, p.second) }.getOrNull()
+                            results = online?.list.orEmpty().map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }.sortedBy { it.metres }
+                        }
                         busy = false
                         message = when {
                             p == null -> ctx.getString(R.string.mosque_no_location)
-                            results.isEmpty() -> ctx.getString(R.string.mosque_none_offline)
-                            else -> null
+                            results.isNotEmpty() -> null
+                            online == null -> ctx.getString(R.string.mosque_none_offline_noweb)
+                            else -> ctx.getString(R.string.mosque_none_anywhere)
                         }
                     }
                 }
@@ -248,14 +317,15 @@ fun MosquesScreen(onBack: () -> Unit) {
                     if (!fine) { disclosure = true; return@ListRow }
                     scope.launch {
                         busy = true
+                        message = null
                         val p = locate()
-                        val r = if (p == null) null else runCatching { MosqueDirectory.online(p.first, p.second) }.getOrNull()
+                        val r = if (p == null) null else runCatching { MosqueDirectory.onlineSearch(p.first, p.second) }.getOrNull()
                         busy = false
                         if (p == null) message = ctx.getString(R.string.mosque_no_location)
                         else if (r == null) message = ctx.getString(R.string.mosque_online_failed)
                         else {
-                            results = r.map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }.sortedBy { it.metres }
-                            if (r.isEmpty()) message = ctx.getString(R.string.mosque_none_online)
+                            results = r.list.map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }.sortedBy { it.metres }
+                            if (r.list.isEmpty()) message = ctx.getString(R.string.mosque_none_anywhere)
                         }
                     }
                 }
@@ -375,6 +445,16 @@ fun MosquesScreen(onBack: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = { mapsHelp = false }) { Text(stringResource(R.string.close)) } },
     )
+}
+
+/** "Checked 3 min ago · 850 m from Rajbari Jame Masjid" */
+fun statusText(ctx: android.content.Context, last: MosquePlaces.Check?, hereName: String?): String {
+    if (hereName != null) return ctx.getString(R.string.mosque_here_now_at, hereName)
+    if (last == null) return ctx.getString(R.string.mosque_status_waiting)
+    val mins = java.time.Duration.between(last.at, java.time.Instant.now()).toMinutes().coerceAtLeast(0)
+    val ago = if (mins < 1) ctx.getString(R.string.mosque_just_now) else ctx.getString(R.string.mosque_min_ago, TimeFormat.number(ctx, mins.toInt()))
+    val where = if (last.metres != null && last.mosqueName != null) ctx.getString(R.string.mosque_from, distanceText(ctx, last.metres), last.mosqueName) else null
+    return listOfNotNull(ctx.getString(R.string.mosque_checked, ago), where).joinToString(" · ")
 }
 
 fun distanceText(ctx: android.content.Context, m: Double): String =

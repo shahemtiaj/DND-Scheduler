@@ -240,7 +240,7 @@
     <string name="pp_b4">If Android backup is on, your schedules may be included in your personal Google backup, which only you can restore.</string>
     <string name="pp_h5">Contact</string>
     <string name="pp_b5">Questions? Reach me through shahemtiaj.com.</string>
-    <string name="pp_updated">Last updated: December 2026 (version 5.0)</string>
+    <string name="pp_updated">Last updated: 29 December 2026 (version 5.0.2)</string>
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">Quiet hours, on autopilot</string>

@@ -168,6 +168,9 @@ object FocusEngine {
         Extensions.prune(prefs, now)
 
         val windows = timeline(app, now)
+        // 5.0.2: a prayer's quiet time is starting: look whether the phone is at a saved mosque.
+        if (reason != "mosque-place" && windows.any { it.prayer != null && kotlin.math.abs(it.start.epochSecond - now.epochSecond) <= 180 })
+            runCatching { MosqueCheck.runNow(app) }
         val ctx = Run(app, prefs, now, reason, windows, ReliabilityLog(app))
         var desired = withOverride(prefs, FocusPlanner.stateAt(windows, now), now)
 

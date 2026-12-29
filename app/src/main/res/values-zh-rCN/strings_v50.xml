@@ -21,7 +21,7 @@
     <string name="mosque_here_now_at">正位于%1$s · 手机已静音</string>
     <string name="mosque_add">添加清真寺</string>
     <string name="mosque_near_me">附近的清真寺</string>
-    <string name="mosque_near_me_sub">内置孟加拉国 12,000+ 座清真寺数据，离线可用</string>
+    <string name="mosque_near_me_sub">内置孟加拉国 12,000+ 座清真寺数据；附近没有时自动在线搜索</string>
     <string name="mosque_online">在线搜索</string>
     <string name="mosque_online_sub">由 OpenStreetMap 提供，全球通用</string>
     <string name="mosque_from_maps">从 Google Maps 导入</string>
@@ -33,10 +33,10 @@
     <string name="mosque_added">已添加%1$s，以后到达这里时手机会自动静音。</string>
     <string name="mosque_full">最多可保存 30 座清真寺，请先删除一座再添加。</string>
     <string name="mosque_no_location">未能获取到你的位置，请开启系统定位后再试。</string>
-    <string name="mosque_none_offline">内置列表中附近 5 公里内未找到清真寺，请尝试“在线搜索”。</string>
-    <string name="mosque_none_online">附近 2 公里内未找到清真寺。</string>
+    <string name="mosque_none_offline">内置数据中 10 公里内没有清真寺，请试试在线搜索。</string>
+    <string name="mosque_none_online">10 公里内未找到清真寺。</string>
     <string name="mosque_online_failed">无法连接 OpenStreetMap，请检查网络后再试。</string>
-    <string name="mosque_maps_failed">无法从该链接中读取位置。你可以到达清真寺后直接使用“我现在就在清真寺”。</string>
+    <string name="mosque_maps_failed">无法从该链接中读取位置。请在 Google Maps 中长按清真寺放置图钉，然后分享该图钉；或到达后使用“我现在就在清真寺”。</string>
     <string name="mosque_maps_name_only">该链接不包含坐标信息，以下为你找到的同名清真寺。</string>
     <string name="mosque_maps_steps">1. 在 Google Maps 中打开目标清真寺。
 2. 点击“分享”。
@@ -48,9 +48,7 @@
     <string name="mosque_confirm_text">位置：%1$s</string>
     <string name="mosque_name">清真寺名称</string>
     <string name="mosque_disclosure_title">自动静音所需位置权限说明</string>
-    <string name="mosque_disclosure_text">DND Scheduler 使用你的位置信息，在你到达已保存的清真寺时自动开启静音模式（离开后恢复）——即使应用已关闭或未在使用也能工作。你的位置数据只留在手机本地，绝不共享，也不用于广告。
-
-请按提示允许访问位置信息。如需开启后台位置权限，请在应用的位置权限设置中选择“始终允许”。</string>
+    <string name="mosque_disclosure_text">DND Scheduler 使用你的位置信息，在你到达已保存的清真寺时自动开启静音，离开后恢复声音——即使应用已关闭或未在使用也能工作。位置只在手机本地比对，不会存储到任何服务器，不会共享，也不用于广告。\n\n请在接下来的页面中选择“始终允许”。</string>
     <string name="mosque_disclosure_ok">继续</string>
     <string name="mosque_osm_credit">清真寺位置数据 © OpenStreetMap 贡献者（ODbL）。如有遗漏，任何人都可以在 openstreetmap.org 上补充。</string>
     <!-- 5.0: Islamic calendar -->
@@ -149,7 +147,7 @@
     <string name="sleep_live_sub">夜间察觉你睡着后自动静音，醒来后自动恢复响铃</string>
     <string name="sleep_watch_footer">睡眠数据仅保存在手机本地。手机自带的睡眠检测只在夜间工作，白天午睡不会误静音。</string>
     <string name="pp_h7">位置、睡眠与通知说明（5.0 版）</string>
-    <string name="pp_b7">“精确位置”（含后台定位）仅在你开启“到达清真寺自动静音”时使用：由 Google Play 服务通知应用你进入或离开了已保存的清真寺，随后自动切换静音，不会记录轨迹、存储定位或上传到任何地方。“健身运动”仅在你开启“驾驶期间自动静音”时用于判断是否正在乘车，以及在开启“入睡后自动静音”时借助 Google Play 服务的睡眠检测判断是否入睡。“睡眠数据”仅在你主动授权后从 Health Connect 本地读取，用于让睡眠日程贴合真实作息，绝不保存外传。“通知使用权”仅在你开启“静音结束后汇总通知”时用于统计静音期间的来电、消息数量与来源应用，绝不读取内容，汇总展示后即刻清除。如果你在 Wear OS 手表上安装了 DND Scheduler 手表端，它只会向手机发送“已入睡”或“已醒来”两种状态。</string>
+    <string name="pp_b7">“精确位置”（含后台定位）仅在你开启“到达清真寺自动静音”时使用：由 Google Play 服务通知应用你进入或离开了已保存的清真寺；作为备用，应用还会在手机上大约每 15 分钟（在清真寺时每 5 分钟）检查一次位置，仅在靠近已保存的清真寺时才使用 GPS。每次读取的位置只在手机上与你的清真寺比对后即丢弃，只保留已保存的清真寺和最后一次检查结果。位置不会被保存为历史记录、不会记录路线，也不会发送到任何地方。仅在开启“驾驶期间自动静音”或“入睡后自动静音”时使用身体活动权限。仅在你连接 Health Connect 后读取睡眠数据：只读取每晚的开始和结束时间，最多在手机上保留 14 晚，用于显示睡眠并调整睡眠日程，绝不上传或共享。仅在开启“静音结束后汇总通知”时使用通知访问权限：只统计静音期间收到的来电、消息数量及来源应用，绝不读取内容，汇总显示后即清除。若在 Wear OS 手表上安装 DND Scheduler 手表应用，它只会告诉手机“已入睡”或“已醒来”。</string>
     <string name="help_translate">参与翻译这款应用</string>
     <string name="help_translate_sub">懂乌尔都语、阿拉伯语、印尼语或其他语言？欢迎加入志愿者</string>
     <!-- 5.0 What's new -->
@@ -174,4 +172,21 @@
     <string name="until_leave">直到离开清真寺</string>
     <string name="while_driving">驾驶期间</string>
     <string name="until_wake">直到你醒来</string>
+    <string name="mosque_none_offline_noweb">内置数据中 10 公里内没有清真寺，且无法连接 OpenStreetMap。请从 Google Maps 分享清真寺，或到达后使用“我现在就在清真寺”。</string>
+    <string name="mosque_none_anywhere">10 公里内暂无已标注的清真寺。请从 Google Maps 分享清真寺，或到达后使用“我现在就在清真寺”。</string>
+    <string name="mosque_accuracy_title">开启位置精确度</string>
+    <string name="mosque_accuracy_sub">手机的位置服务或 Google 位置精确度已关闭，因此无法检测清真寺。点按开启。</string>
+    <string name="mosque_status_title">正在留意你的清真寺</string>
+    <string name="mosque_status_waiting">正在等待第一次位置检查</string>
+    <string name="mosque_check_now">立即检查</string>
+    <string name="mosque_checked">%1$s检查过</string>
+    <string name="mosque_just_now">刚刚</string>
+    <string name="mosque_min_ago">%1$s 分钟前</string>
+    <string name="mosque_from">距 %2$s %1$s</string>
+    <string name="mosque_check_arrived">你已在清真寺，手机已静音。</string>
+    <string name="mosque_check_left">你已离开清真寺，声音已恢复。</string>
+    <string name="mosque_check_here">你仍在清真寺，手机保持静音。</string>
+    <string name="mosque_check_not_near">你现在不在已保存的清真寺。到达后手机会自动静音。</string>
+    <string name="pp_full_online">在线阅读完整隐私政策</string>
+    <string name="mosque_auto_one">已保存 1 座清真寺</string>
 </resources>
