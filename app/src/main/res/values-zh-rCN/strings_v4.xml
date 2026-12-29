@@ -221,7 +221,7 @@
 
     <!-- Privacy 4.0 -->
     <string name="pp_h6">清真寺时刻码与日志</string>
-    <string name="pp_b6">清真寺二维码由你手机自带相机识别，并由你自主选择分享给本应用。分享码中只包含集体礼拜时间与地点名称，不含任何个人信息。可靠性日志仅在手机上保留 14 天，只有点按“发送报告”时才会离开手机。应用仅在以下情况联网：在 OpenStreetMap 上搜索清真寺（你的大致位置会发送到 OpenStreetMap 服务器以查找附近的清真寺；当内置数据附近没有清真寺时，“附近的清真寺”也会这样做），以及你分享 Google Maps 链接时（应用会打开该链接；若链接中没有坐标，会在 Google 地点搜索中查找该地点名称）。</string>
+    <string name="pp_b6">清真寺二维码由你手机自带相机识别，并由你自主选择分享给本应用。分享码中只包含集体礼拜时间与地点名称，不含任何个人信息。可靠性日志仅在手机上保留 14 天，只有点按“发送报告”时才会离开手机。应用仅在以下情况联网：查找附近的清真寺时（你的大致位置会四舍五入到约 1 公里，发送到 Google Maps 搜索和 OpenStreetMap，以列出周边的清真寺），以及你分享 Google Maps 链接时（应用会打开该链接；若链接中没有坐标，会从 Google Maps 加载该地点的信息）。无网络时使用内置数据，不会发送任何内容。</string>
     <string name="update_popup_title">新版本已就绪</string>
     <string name="update_popup_text">本次更新进一步提升了礼拜与定时静音的稳定性。安装包会从 Google Play 后台静默下载，不影响你继续使用。</string>
     <string name="update_popup_now">立即更新</string>

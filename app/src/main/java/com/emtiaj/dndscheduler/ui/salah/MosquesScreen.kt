@@ -295,16 +295,16 @@ fun MosquesScreen(onBack: () -> Unit) {
                         busy = true
                         message = null
                         val p = locate()
-                        results = if (p == null) emptyList() else MosqueDirectory.nearest(MosqueDirectory.all(ctx), p.first, p.second, 30, 10_000.0).map { Found(it.first, it.second) }
-                        // Nothing in the built-in list nearby: look online straight away.
-                        var online: MosqueDirectory.OnlineResult? = null
-                        if (p != null && results.isEmpty()) {
-                            online = runCatching { MosqueDirectory.onlineSearch(p.first, p.second) }.getOrNull()
-                            results = online?.list.orEmpty().map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }.sortedBy { it.metres }
-                        }
+                        if (p == null) { busy = false; message = ctx.getString(R.string.mosque_no_location); return@launch }
+                        // The built-in list first (instant, offline), then Google Maps and OpenStreetMap.
+                        val local = MosqueDirectory.nearest(MosqueDirectory.all(ctx), p.first, p.second, 30, 3_000.0).map { it.first }
+                        results = local.map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }
+                        val online = runCatching { MosqueDirectory.nearbyOnline(p.first, p.second) }.getOrNull()
+                        results = MosqueDirectory.dedupe(online.orEmpty() + local)
+                            .map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }
+                            .filter { (it.metres ?: 0.0) <= 10_000.0 }.sortedBy { it.metres }.take(40)
                         busy = false
                         message = when {
-                            p == null -> ctx.getString(R.string.mosque_no_location)
                             results.isNotEmpty() -> null
                             online == null -> ctx.getString(R.string.mosque_none_offline_noweb)
                             else -> ctx.getString(R.string.mosque_none_anywhere)
@@ -319,13 +319,14 @@ fun MosquesScreen(onBack: () -> Unit) {
                         busy = true
                         message = null
                         val p = locate()
-                        val r = if (p == null) null else runCatching { MosqueDirectory.onlineSearch(p.first, p.second) }.getOrNull()
+                        val r = if (p == null) null else runCatching { MosqueDirectory.nearbyOnline(p.first, p.second) }.getOrNull()
                         busy = false
                         if (p == null) message = ctx.getString(R.string.mosque_no_location)
                         else if (r == null) message = ctx.getString(R.string.mosque_online_failed)
                         else {
-                            results = r.list.map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }.sortedBy { it.metres }
-                            if (r.list.isEmpty()) message = ctx.getString(R.string.mosque_none_anywhere)
+                            results = r.map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }
+                                .filter { (it.metres ?: 0.0) <= 10_000.0 }.sortedBy { it.metres }.take(40)
+                            if (results.isEmpty()) message = ctx.getString(R.string.mosque_none_anywhere)
                         }
                     }
                 }

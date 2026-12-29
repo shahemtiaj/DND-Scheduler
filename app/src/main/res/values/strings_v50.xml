@@ -21,9 +21,9 @@
     <string name="mosque_here_now_at">At %1$s now · phone is quiet</string>
     <string name="mosque_add">Add a mosque</string>
     <string name="mosque_near_me">Mosques near me</string>
-    <string name="mosque_near_me_sub">From the built-in list of 12,000+ mosques in Bangladesh. Searches online if none is close.</string>
-    <string name="mosque_online">Search online</string>
-    <string name="mosque_online_sub">OpenStreetMap, anywhere in the world</string>
+    <string name="mosque_near_me_sub">Mosques around you from Google Maps and OpenStreetMap. Without internet, from the built-in list of 12,000+ in Bangladesh.</string>
+    <string name="mosque_online">Search a wider area</string>
+    <string name="mosque_online_sub">Google Maps and OpenStreetMap, up to 10 km</string>
     <string name="mosque_from_maps">From Google Maps</string>
     <string name="mosque_from_maps_sub">Share any mosque from the Maps app</string>
     <string name="mosque_standing">I’m at the mosque now</string>
@@ -35,7 +35,7 @@
     <string name="mosque_no_location">Couldn’t find your location. Turn on location and try again.</string>
     <string name="mosque_none_offline">No mosque from the built-in list within 10 km. Try Search online.</string>
     <string name="mosque_none_online">No mosques found within 10 km.</string>
-    <string name="mosque_online_failed">Couldn’t reach OpenStreetMap. Check your internet and try again.</string>
+    <string name="mosque_online_failed">Couldn’t reach Google Maps or OpenStreetMap. Check your internet and try again.</string>
     <string name="mosque_maps_failed">Couldn’t read a location from that link. In Google Maps, press and hold on the mosque to drop a pin, then share the pin. Or tap “I’m at the mosque now” when you’re there.</string>
     <string name="mosque_maps_name_only">That link had no location, so here are mosques with that name.</string>
     <string name="mosque_maps_steps">1. Open the mosque in Google Maps.

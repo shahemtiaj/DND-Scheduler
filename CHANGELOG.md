@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.3 (versionCode 11)
+- Fixed: mosques shared from the Google Maps app (links like maps.app.goo.gl/…, which open a named place with no coordinates) are now read with their exact spot. The app loads the place's details the way the Maps page does, asks for them in readable form (signed links come back in a binary format) and unpacks gzip answers itself. Tested 30 times in a row on a real shared link.
+- Fixed: "Mosques near me" now lists the mosques Google Maps knows around you (in Gunoi, Habiganj, twenty within 3 km where OpenStreetMap has none within 5 km), together with OpenStreetMap and the built-in list. Only a position rounded to about 1 km is sent. "Search online" is now "Search a wider area".
+- Privacy policy updated for the Google Maps search.
+
 ## 5.0.2 (versionCode 10)
 - Fixed: auto-silence at mosques. Google Maps shares of a named place (the usual share from the Maps app) carry no coordinates; the app now looks the place up by its Google place id, so they work. Pages with a stray "%" no longer break the link reader.
 - Fixed: mosques weren't found in many towns and villages. "Mosques near me" now looks up to 10 km in the built-in list and searches OpenStreetMap by itself when the list has none close by; online search widens from 2 to 5 to 10 km, also finds mosques mapped as buildings or by name, and tries three servers.

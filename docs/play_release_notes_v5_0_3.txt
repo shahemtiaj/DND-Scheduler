@@ -1,0 +1,18 @@
+<en-US>
+5.0 is our biggest update:
+• Auto-silence at your mosque: walk in, phone goes quiet, walk out, sound comes back
+• 12,000+ Bangladesh mosques built in, or share from Google Maps
+• Islamic calendar: Qadr nights, Shab-e-Barat, Ashura, Surah Kahf
+• New Sleep tracker: last night and your week from any watch (Redmi, Galaxy, Wear OS…)
+• Sehri alarm, qaza planner, driving mode, new widgets
+• Setup steps made for your phone, and they tick themselves
+</en-US>
+<bn-BD>
+৫.০ আমাদের সবচেয়ে বড় আপডেট:
+• মসজিদে ঢুকলেই ফোন সাইলেন্ট, বের হলে সাউন্ড ফেরে
+• বাংলাদেশের ১২,০০০+ মসজিদ অ্যাপেই, বা Google Maps থেকে শেয়ার
+• ইসলামিক ক্যালেন্ডার: শবে কদর, শবে বরাত, আশুরা, সূরা কাহফ
+• নতুন ঘুম ট্র্যাকার: যেকোনো ঘড়ি থেকে গত রাত আর পুরো সপ্তাহ (Redmi, Galaxy, Wear OS…)
+• সেহরির অ্যালার্ম, কাজার হিসাব, গাড়িতে সাইলেন্ট, নতুন উইজেট
+• আপনার ফোন অনুযায়ী সেটআপ, টিকও পড়ে নিজে থেকেই
+</bn-BD>
