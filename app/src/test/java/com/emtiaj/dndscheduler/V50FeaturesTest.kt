@@ -316,4 +316,18 @@ class V50FeaturesTest {
         assertTrue(near.first().second < 1_000)
         assertTrue("the 8.7 km one is in reach", near.any { it.second in 8_000.0..9_500.0 })
     }
+
+    @Test fun signedPlaceLinksAreAskedForInReadableForm() {
+        val page = "<link href=\"/maps/preview/place?authuser=0&amp;hl=en&amp;q=X&amp;pb=%211m1&amp;sig=AMAb123\">"
+        assertEquals("/maps/preview/place?authuser=0&hl=en&q=X&pb=%211m1", MosqueDirectory.embeddedLink(page, "/maps/preview/place?"))
+        val esc = "\"/search?tbm=map\\u0026authuser\\u003d0\\u0026q\\u003dmosque\""
+        assertEquals("/search?tbm=map&authuser=0&q=mosque", MosqueDirectory.embeddedLink(esc, "/search?tbm=map"))
+        val body = ")]}'\n[null,[],null,null,[[3630.4,91.4213036,24.5057024],[0,0,0]],null,[null,null,24.5057024,91.4213036],\"0x1:0x2\"]"
+        assertEquals(24.5057024 to 91.4213036, MosqueDirectory.coordsInPreviewPlace(body))
+        val rows = "[null,null,24.5057024,91.4213036],\"0x37514766ae042c47:0x2f901a597fd9baa2\",\"Baitul Ahrar Jame Mosjid Gunoi\",x,[null,null,24.5046,91.4237],\"0x1:0x2\",\"\\u09ab\\u0995\\u09bf\\u09b0 \\u09ac\\u09be\\u09a1\\u09bc\\u09bf\""
+        val list = MosqueDirectory.parseGooglePlaces(rows)
+        assertEquals(2, list.size)
+        assertEquals("Baitul Ahrar Jame Mosjid Gunoi", list[0].nameEn)
+        assertEquals("ফকির বাড়ি", list[1].nameBn)
+    }
 }

@@ -112,15 +112,104 @@ object MosqueDirectory {
                     requestMethod = "POST"; doOutput = true; connectTimeout = 12_000; readTimeout = 30_000
                     setRequestProperty("User-Agent", "DNDScheduler-Android (github.com/shahemtiaj/DND-Scheduler)")
                     setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+                    setRequestProperty("Accept-Encoding", "gzip")
                 }
                 try {
                     c.outputStream.use { it.write(("data=" + URLEncoder.encode(q, "UTF-8")).toByteArray()) }
-                    if (c.responseCode != 200) null else parseOverpass(c.inputStream.bufferedReader().readText())
+                    if (c.responseCode != 200) null else parseOverpass(readText(c, 4_000_000))
                 } finally { c.disconnect() }
             }.getOrNull()
             if (r != null) return r
         }
         return null
+    }
+
+    // ---- online (Google Maps) ----
+
+    /**
+     * Reads an answer as text, unpacking gzip ourselves: Google sometimes compresses even when not
+     * asked, and Android only unpacks it by itself when it added the header. So ask for gzip
+     * explicitly ([open] does) and always unpack here, on every phone and in tests alike.
+     */
+    fun readText(c: HttpURLConnection, limit: Int): String {
+        val raw = java.io.BufferedInputStream(c.inputStream)
+        raw.mark(2)
+        val b0 = raw.read(); val b1 = raw.read()
+        raw.reset()
+        val gz = c.contentEncoding.equals("gzip", true) || (b0 == 0x1f && b1 == 0x8b)
+        val stream = if (gz) java.util.zip.GZIPInputStream(raw) else raw
+        return stream.bufferedReader(Charsets.UTF_8).use { r ->
+            val sb = StringBuilder(); val buf = CharArray(16_384)
+            while (sb.length < limit) { val n = r.read(buf); if (n < 0) break; sb.append(buf, 0, n) }
+            sb.take(limit).toString()
+        }
+    }
+
+    private fun open(url: String, followRedirects: Boolean = true): HttpURLConnection =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = followRedirects; connectTimeout = 10_000; readTimeout = 15_000
+            setRequestProperty("User-Agent", DESKTOP_UA); setRequestProperty("Accept-Language", "en")
+            setRequestProperty("Accept-Encoding", "gzip")
+            // Java's default Accept list makes Google answer some requests in a binary format.
+            setRequestProperty("Accept", "*/*")
+        }
+
+    /** Google's search result rows: "[null,null,lat,lng],\"0x…:0x…\",\"Name\"". */
+    fun parseGooglePlaces(body: String): List<Entry> {
+        val rx = Regex("""\[null,null,(-?\d+\.\d+),(-?\d+\.\d+)\],"0x[0-9a-fA-F]+:0x[0-9a-fA-F]+","((?:[^"\\]|\\.){0,120})"""")
+        return dedupe(rx.findAll(body).mapNotNull { m ->
+            val la = m.groupValues[1].toDouble(); val lo = m.groupValues[2].toDouble()
+            if (la !in -90.0..90.0 || lo !in -180.0..180.0) return@mapNotNull null
+            val name = unescapeJson(m.groupValues[3])
+            if (name.any { it in '\u0980'..'\u09FF' }) Entry(la, lo, "", name) else Entry(la, lo, name, "")
+        }.toList())
+    }
+
+    private fun unescapeJson(s: String): String = runCatching { org.json.JSONArray("[\"$s\"]").getString(0) }.getOrDefault(s)
+
+    /** The search link a Maps page carries for its own results, made fetchable. */
+    fun embeddedLink(page: String, prefix: String): String? {
+        val raw = Regex(Regex.escape(prefix) + """[^"'\s<>]+""").find(page)?.value ?: return null
+        return raw.replace("&amp;", "&").replace("\\u0026", "&").replace("\u0026", "&").replace("\\u003d", "=").replace("\u003d", "=")
+            // A signed link ("&sig=…") is answered in Google's binary format; without it, in readable JSON.
+            .replace(Regex("""&sig=[^&]*"""), "")
+    }
+
+    private fun get(url: String, limit: Int = 800_000): String? = runCatching {
+        val c = open(url)
+        try { if (c.responseCode == 200) readText(c, limit) else null } finally { c.disconnect() }
+    }.getOrNull()
+
+    /**
+     * 5.0.3: mosques around a point from Google Maps, which knows far more village mosques than
+     * OpenStreetMap (in Gunoi, Habiganj, OpenStreetMap's nearest is 5 km away; Google lists
+     * twenty within 3 km). Only an approximate position (0.01°, about 1 km) is sent; the map
+     * page for that spot carries the link to its own results, which hold each place's
+     * coordinates. null = Google didn't answer.
+     */
+    suspend fun googleNearby(lat: Double, lng: Double): List<Entry>? = withContext(Dispatchers.IO) {
+        val at = "%.2f,%.2f".format(java.util.Locale.ROOT, lat, lng)
+        var answered = false
+        // Google now and then answers with an empty list; a second or third try (a different zoom) fills it.
+        for ((i, zoom) in listOf(14, 15, 13).withIndex()) {
+            if (i > 0) kotlinx.coroutines.delay(700L * i)
+            val page = get("https://www.google.com/maps/search/mosque/@$at,${zoom}z?hl=en") ?: continue
+            answered = true
+            val fromPage = parseGooglePlaces(page)
+            if (fromPage.isNotEmpty()) return@withContext fromPage
+            val link = embeddedLink(page, "/search?tbm=map") ?: continue
+            val found = get("https://www.google.com$link")?.let { parseGooglePlaces(it) }.orEmpty()
+            if (found.isNotEmpty()) return@withContext found
+        }
+        if (answered) emptyList() else null
+    }
+
+    /** All online sources together: Google Maps first, OpenStreetMap to fill gaps. null = neither answered. */
+    suspend fun nearbyOnline(lat: Double, lng: Double): List<Entry>? {
+        val g = googleNearby(lat, lng)
+        val o = if (g.isNullOrEmpty()) onlineSearch(lat, lng)?.list else runCatching { onlineSearch(lat, lng, listOf(2_000))?.list }.getOrNull()
+        if (g == null && o == null) return null
+        return dedupe(g.orEmpty() + o.orEmpty())
     }
 
     /** The same mosque mapped twice (a building and a point) shows once. */
@@ -174,7 +263,7 @@ object MosqueDirectory {
 
     /** The place name: the first line that isn't a link, or the /place/… part of the URL. */
     fun nameIn(text: String): String {
-        text.lines().map { it.trim() }.firstOrNull { it.isNotBlank() && urlRx.find(it) == null && !it.startsWith("geo:") }?.let { return it.take(80) }
+        text.lines().map { it.trim().removePrefix("- ").trim() }.firstOrNull { it.isNotBlank() && urlRx.find(it) == null && !it.startsWith("geo:") }?.let { return it.take(80) }
         Regex("""/place/([^/@?]+)""").find(text)?.let { return URLDecoder.decode(it.groupValues[1], "UTF-8").replace('+', ' ').take(80) }
         return ""
     }
@@ -205,6 +294,12 @@ object MosqueDirectory {
         return (hit.first to hit.second).takeIf { it.first in -90.0..90.0 && it.second in -180.0..180.0 }
     }
 
+    /** A place's own answer: the first "[null,null,lat,lng]" after the map view is the place. */
+    fun coordsInPreviewPlace(body: String): Pair<Double, Double>? =
+        Regex("""\[null,null,(-?\d+\.\d+),(-?\d+\.\d+)\]""").find(body)?.let { m ->
+            (m.groupValues[1].toDouble() to m.groupValues[2].toDouble()).takeIf { it.first in -90.0..90.0 && it.second in -180.0..180.0 }
+        }
+
     private const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
     /**
@@ -213,13 +308,7 @@ object MosqueDirectory {
      * JavaScript. Google's place search for that name returns the coordinates next to each
      * place id, so the place is matched by id.
      */
-    private fun placeSearch(query: String): String? = runCatching {
-        val c = (URL("https://www.google.com/search?tbm=map&hl=en&q=" + URLEncoder.encode(query, "UTF-8")).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000; readTimeout = 15_000
-            setRequestProperty("User-Agent", DESKTOP_UA)
-        }
-        try { if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText().take(600_000) } else null } finally { c.disconnect() }
-    }.getOrNull()
+    private fun placeSearch(query: String): String? = get("https://www.google.com/search?tbm=map&hl=en&q=" + URLEncoder.encode(query, "UTF-8"), 600_000)
 
     /**
      * Tries the place's own name first ("Name" out of "Name, Address"), which Google answers
@@ -243,10 +332,7 @@ object MosqueDirectory {
         var url = urlRx.find(text)?.value ?: return@withContext null
         val seen = mutableListOf(url)
         for (hop in 0 until 6) {
-            val c = (URL(url).openConnection() as HttpURLConnection).apply {
-                instanceFollowRedirects = false; connectTimeout = 10_000; readTimeout = 10_000
-                setRequestProperty("User-Agent", DESKTOP_UA)
-            }
+            val c = open(url, followRedirects = false)
             try {
                 val code = runCatching { c.responseCode }.getOrDefault(-1)
                 val loc = c.getHeaderField("Location")
@@ -258,10 +344,20 @@ object MosqueDirectory {
                     coordsIn(url)?.let { return@withContext Shared(name.ifBlank { nameIn(url) }, it.first, it.second) }
                 } else {
                     if (code == 200) {
-                        val body = c.inputStream.bufferedReader().use { r -> r.readText().take(400_000) }
+                        val body = readText(c, 600_000)
                         // A pin written into the page (old links, dropped pins).
                         Regex("""!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)""").find(body)?.let { m ->
                             return@withContext Shared(name.ifBlank { nameIn(url) }, m.groupValues[1].toDouble(), m.groupValues[2].toDouble())
+                        }
+                        // 5.0.3: a named place. The page carries the link it uses to load the place, whose
+                        // answer starts with the place's coordinates.
+                        embeddedLink(body, "/maps/preview/place?")?.let { link ->
+                            for (attempt in 0 until 3) {
+                                if (attempt > 0) Thread.sleep(600L * attempt)
+                                get("https://www.google.com$link")?.let { place -> coordsInPreviewPlace(place) }?.let {
+                                    return@withContext Shared(name.ifBlank { nameIn(url) }, it.first, it.second)
+                                }
+                            }
                         }
                     }
                     break

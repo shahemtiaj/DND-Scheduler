@@ -21,9 +21,9 @@
     <string name="mosque_here_now_at">এখন %1$s-এ · ফোন সাইলেন্ট</string>
     <string name="mosque_add">মসজিদ যোগ করুন</string>
     <string name="mosque_near_me">আশেপাশের মসজিদ</string>
-    <string name="mosque_near_me_sub">বাংলাদেশের ১২,০০০+ মসজিদের তালিকা অ্যাপেই আছে। কাছে না পেলে অনলাইনে খোঁজে।</string>
-    <string name="mosque_online">অনলাইনে খুঁজুন</string>
-    <string name="mosque_online_sub">OpenStreetMap, পৃথিবীর যেকোনো জায়গায়</string>
+    <string name="mosque_near_me_sub">Google Maps আর OpenStreetMap থেকে আপনার আশেপাশের মসজিদ। ইন্টারনেট না থাকলে অ্যাপের ১২,০০০+ মসজিদের তালিকা থেকে।</string>
+    <string name="mosque_online">আরও বড় এলাকায় খুঁজুন</string>
+    <string name="mosque_online_sub">Google Maps আর OpenStreetMap, ১০ কিমি পর্যন্ত</string>
     <string name="mosque_from_maps">Google Maps থেকে</string>
     <string name="mosque_from_maps_sub">Maps অ্যাপ থেকে যেকোনো মসজিদ শেয়ার করুন</string>
     <string name="mosque_standing">আমি এখন মসজিদে</string>
@@ -35,7 +35,7 @@
     <string name="mosque_no_location">আপনার লোকেশন পাওয়া গেল না। লোকেশন চালু করে আবার চেষ্টা করুন।</string>
     <string name="mosque_none_offline">অ্যাপের তালিকায় ১০ কিমির মধ্যে কোনো মসজিদ নেই। অনলাইনে খুঁজে দেখুন।</string>
     <string name="mosque_none_online">১০ কিমির মধ্যে কোনো মসজিদ পাওয়া যায়নি।</string>
-    <string name="mosque_online_failed">OpenStreetMap-এ যাওয়া গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="mosque_online_failed">Google Maps বা OpenStreetMap-এ ঢোকা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
     <string name="mosque_maps_failed">লিংক থেকে লোকেশন পড়া গেল না। Google Maps-এ মসজিদের ওপর চেপে ধরে পিন বসান, তারপর পিনটা শেয়ার করুন। অথবা মসজিদে গিয়ে “আমি এখন মসজিদে” চাপুন।</string>
     <string name="mosque_maps_name_only">লিংকে লোকেশন ছিল না, তাই এই নামের মসজিদগুলো দেখানো হলো।</string>
     <string name="mosque_maps_steps">১. Google Maps-এ মসজিদটা খুলুন।

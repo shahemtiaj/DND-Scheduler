@@ -24,8 +24,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // v1.0 = 1, v2.0 = 2, v3.0.0 = 3 and 4, v4.0.0 = 5, v4.1.0 = 6, v4.2.0 = 7, v5.0.0 = 8 (the Wear OS app uses 1_000_008). Every new upload needs a higher number.
-        versionCode = 10
-        versionName = "5.0.2"
+        versionCode = 11
+        versionName = "5.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

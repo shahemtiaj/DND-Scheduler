@@ -224,7 +224,7 @@
 
     <!-- Privacy 4.0 -->
     <string name="pp_h6">Mosque codes and the log</string>
-    <string name="pp_b6">A mosque QR code is read by your phone’s own camera, and you choose to share the text to the app. A shared mosque code holds jamaat times and the place name, nothing about you. The reliability log stays on your phone for 14 days and leaves it only if you tap “Send report”. The app goes online only when you search OpenStreetMap for mosques (your approximate position is sent to an OpenStreetMap server to find mosques near it; “Mosques near me” does this too when the built-in list has none close by) or share a Google Maps link (the link is opened, and if it has no coordinates the place’s name is looked up in Google’s place search).</string>
+    <string name="pp_b6">A mosque QR code is read by your phone’s own camera, and you choose to share the text to the app. A shared mosque code holds jamaat times and the place name, nothing about you. The reliability log stays on your phone for 14 days and leaves it only if you tap “Send report”. The app goes online only when you look for mosques near you (your approximate position, rounded to about 1 km, is sent to Google Maps’ search and to OpenStreetMap to list mosques around it) or share a Google Maps link (the link is opened, and if it has no coordinates the place’s details are loaded from Google Maps). Without internet the built-in list is used and nothing is sent.</string>
     <string name="update_popup_title">A new version is ready</string>
     <string name="update_popup_text">This update makes Salah and schedule silence more reliable. It downloads from Google Play in the background, so you can keep using the app.</string>
     <string name="update_popup_now">Update</string>
