@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.2 (versionCode 10)
+- Fixed: auto-silence at mosques. Google Maps shares of a named place (the usual share from the Maps app) carry no coordinates; the app now looks the place up by its Google place id, so they work. Pages with a stray "%" no longer break the link reader.
+- Fixed: mosques weren't found in many towns and villages. "Mosques near me" now looks up to 10 km in the built-in list and searches OpenStreetMap by itself when the list has none close by; online search widens from 2 to 5 to 10 km, also finds mosques mapped as buildings or by name, and tries three servers.
+- More reliable arrival and leaving: on top of Google's geofences, the app checks the phone's location every 15 minutes while the feature is on (GPS only near a saved mosque), every 5 minutes while you're at a mosque, and when a prayer's quiet time starts. Rough readings never switch the sound on and off.
+- New on the mosques screen: "Watching your mosques" shows the last check and your distance to the nearest saved mosque, with a "Check now" button. If the phone's location or Google Location Accuracy is off, it says so and turns it on in one tap.
+- Only an approximate position (about 1 km) is sent to OpenStreetMap when searching online.
+- Simplified Chinese (thanks to @ys1907), and special nights that already passed no longer show "In -1 days".
+- Privacy policy rewritten in full (location, Health Connect, activity, calendar, notifications, online requests), with a link from the app.
+
 ## 5.0.1 (versionCode 9)
 - New: Sleep tracker page (Settings › Sleep tracker, also from Automations and search). Last night's sleep with the app it came from, the past week on an 8 pm to noon chart, your usual hours, "Keep it matched", the live "Quiet when I fall asleep" switch, a quiet morning summary, and the watch setup, all in one place.
 - Sleep is now checked every 30 minutes in the background (WorkManager) while a Health Connect watch is chosen, not only when the app is open. Android 14+ asks for "read in the background" once; older phones read when the app opens.

@@ -48,7 +48,7 @@ object MosqueDirectory {
     }
 
     fun nearest(list: List<Entry>, lat: Double, lng: Double, n: Int = 25, withinM: Double = 5_000.0): List<Pair<Entry, Double>> =
-        list.asSequence().filter { abs(it.lat - lat) < 0.06 && abs(it.lng - lng) < 0.06 }
+        (withinM / 100_000.0 + 0.01).let { box -> list.asSequence().filter { abs(it.lat - lat) < box && abs(it.lng - lng) < box } }
             .map { it to metres(lat, lng, it.lat, it.lng) }.filter { it.second <= withinM }
             .sortedBy { it.second }.take(n).toList()
 
@@ -63,17 +63,71 @@ object MosqueDirectory {
 
     // ---- online (OpenStreetMap) ----
 
-    suspend fun online(lat: Double, lng: Double, radiusM: Int = 2_000): List<Entry> = withContext(Dispatchers.IO) {
-        val q = "[out:json][timeout:20];nwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$radiusM,$lat,$lng);out center 60;"
-        val c = (URL("https://overpass-api.de/api/interpreter").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 25_000
-            setRequestProperty("User-Agent", "DNDScheduler-Android")
-            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+    /** Overpass servers, tried in turn: the main one is often busy. */
+    private val OVERPASS = listOf(
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    )
+
+    /** What an online search found: the mosques, and how far out it had to look. null = no server answered. */
+    data class OnlineResult(val list: List<Entry>, val radiusM: Int)
+
+    /**
+     * 5.0.2: OpenStreetMap search around a point. Starts at 2 km and widens to 5 and then 10 km
+     * when nothing is found, since villages often have no mosque mapped close by.
+     * Mosques are matched by their tags and, for buildings mapped without them, by name.
+     */
+    suspend fun onlineSearch(lat: Double, lng: Double, radii: List<Int> = listOf(2_000, 5_000, 10_000)): OnlineResult? = withContext(Dispatchers.IO) {
+        var answered = false
+        for (r in radii) {
+            val found = overpass(query(lat, lng, r)) ?: continue
+            answered = true
+            if (found.isNotEmpty()) return@withContext OnlineResult(dedupe(found), r)
         }
-        try {
-            c.outputStream.use { it.write(("data=" + URLEncoder.encode(q, "UTF-8")).toByteArray()) }
-            parseOverpass(c.inputStream.bufferedReader().readText())
-        } finally { c.disconnect() }
+        if (answered) OnlineResult(emptyList(), radii.last()) else null
+    }
+
+    /** Kept for callers and tests that want a single radius. */
+    suspend fun online(lat: Double, lng: Double, radiusM: Int = 2_000): List<Entry> =
+        onlineSearch(lat, lng, listOf(radiusM))?.list ?: throw java.io.IOException("OpenStreetMap didn't answer")
+
+    /**
+     * Only an approximate position leaves the phone: rounded to 0.01° (about 1 km), and the
+     * search widened by 1 km to make up for it. Distances are worked out on the phone.
+     */
+    fun query(lat: Double, lng: Double, radiusM: Int): String {
+        val at = "(around:${radiusM + 1_000},${"%.2f".format(java.util.Locale.ROOT, lat)},${"%.2f".format(java.util.Locale.ROOT, lng)})"
+        return "[out:json][timeout:25];(" +
+            "nwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]$at;" +
+            "nwr[\"building\"=\"mosque\"]$at;" +
+            "nwr[\"amenity\"=\"place_of_worship\"][\"name\"~\"mosque|masjid|mosjid|musjid|jame|মসজিদ\",i]$at;" +
+            ");out center 80;"
+    }
+
+    private fun overpass(q: String): List<Entry>? {
+        for (server in OVERPASS) {
+            val r = runCatching {
+                val c = (URL(server).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"; doOutput = true; connectTimeout = 12_000; readTimeout = 30_000
+                    setRequestProperty("User-Agent", "DNDScheduler-Android (github.com/shahemtiaj/DND-Scheduler)")
+                    setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+                }
+                try {
+                    c.outputStream.use { it.write(("data=" + URLEncoder.encode(q, "UTF-8")).toByteArray()) }
+                    if (c.responseCode != 200) null else parseOverpass(c.inputStream.bufferedReader().readText())
+                } finally { c.disconnect() }
+            }.getOrNull()
+            if (r != null) return r
+        }
+        return null
+    }
+
+    /** The same mosque mapped twice (a building and a point) shows once. */
+    fun dedupe(list: List<Entry>): List<Entry> {
+        val out = ArrayList<Entry>()
+        for (e in list) if (out.none { metres(it.lat, it.lng, e.lat, e.lng) < 25 }) out += e
+        return out
     }
 
     fun parseOverpass(json: String): List<Entry> {
@@ -101,13 +155,15 @@ object MosqueDirectory {
 
     /** Coordinates written in a Maps URL, or null. The place pin (!3d…!4d) beats the map view (@…). */
     fun coordsIn(url: String): Pair<Double, Double>? {
-        val u = URLDecoder.decode(url, "UTF-8")
+        // Web pages carry stray "%" signs that make the decoder throw; read those as they are.
+        val u = runCatching { URLDecoder.decode(url, "UTF-8") }.getOrElse { url.replace("%2C", ",").replace("%2c", ",") }
         val pats = listOf(
             Regex("""!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)"""),
             Regex("""[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)"""),
             Regex("""geo:(-?\d+\.\d+),(-?\d+\.\d+)"""),
             Regex("""/search/(-?\d+\.\d+),\+?(-?\d+\.\d+)"""),
             Regex("""@(-?\d+\.\d+),(-?\d+\.\d+)"""),
+            Regex("""[?&]center=(-?\d+\.\d+),(-?\d+\.\d+)"""),
         )
         for (p in pats) p.find(u)?.let { m ->
             val la = m.groupValues[1].toDouble(); val lo = m.groupValues[2].toDouble()
@@ -125,31 +181,98 @@ object MosqueDirectory {
 
     data class Shared(val name: String, val lat: Double, val lng: Double)
 
+    /** Google's id for a place, as Maps links carry it ("ftid=0x…:0x…" or "!1s0x…:0x…"). */
+    fun ftidIn(text: String): String? {
+        val t = runCatching { URLDecoder.decode(text, "UTF-8") }.getOrDefault(text)
+        return Regex("""(0x[0-9a-fA-F]+:0x[0-9a-fA-F]+)""").find(t)?.groupValues?.get(1)?.lowercase()
+    }
+
+    /** The search words of a Maps link (?q=…), without any coordinates. */
+    fun queryIn(url: String): String? {
+        val m = Regex("""[?&]q=([^&#]+)""").find(url) ?: return null
+        val q = runCatching { URLDecoder.decode(m.groupValues[1], "UTF-8") }.getOrDefault(m.groupValues[1]).trim()
+        return q.takeIf { it.isNotBlank() && Regex("""^-?\d+\.\d+,\s*-?\d+\.\d+$""").find(it) == null }
+    }
+
+    /**
+     * Where Google's place search puts a place: each result is "[null,null,lat,lng],\"0x…:0x…\"".
+     * With [ftid], only the place with that id; without, the first result.
+     */
+    fun coordsInPlaceSearch(body: String, ftid: String?): Pair<Double, Double>? {
+        val rx = Regex("""\[null,null,(-?\d+\.\d+),(-?\d+\.\d+)\],"(0x[0-9a-fA-F]+:0x[0-9a-fA-F]+)"""")
+        val all = rx.findAll(body).map { Triple(it.groupValues[1].toDouble(), it.groupValues[2].toDouble(), it.groupValues[3].lowercase()) }.toList()
+        val hit = (if (ftid != null) all.firstOrNull { it.third == ftid } else all.firstOrNull()) ?: return null
+        return (hit.first to hit.second).takeIf { it.first in -90.0..90.0 && it.second in -180.0..180.0 }
+    }
+
+    private const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+    /**
+     * 5.0.2: links to a named place (the usual share from the Maps app) carry its name and
+     * Google's place id but no coordinates; the page that opens finds them later with
+     * JavaScript. Google's place search for that name returns the coordinates next to each
+     * place id, so the place is matched by id.
+     */
+    private fun placeSearch(query: String): String? = runCatching {
+        val c = (URL("https://www.google.com/search?tbm=map&hl=en&q=" + URLEncoder.encode(query, "UTF-8")).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 15_000
+            setRequestProperty("User-Agent", DESKTOP_UA)
+        }
+        try { if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText().take(600_000) } else null } finally { c.disconnect() }
+    }.getOrNull()
+
+    /**
+     * Tries the place's own name first ("Name" out of "Name, Address"), which Google answers
+     * with a list carrying place ids; then the whole text. The place whose id matches wins.
+     */
+    private fun lookUpPlace(query: String, ftid: String?): Pair<Double, Double>? {
+        val tries = listOf(query.substringBefore(',').trim(), query.trim()).filter { it.length >= 2 }.distinct()
+        var fallback: Pair<Double, Double>? = null
+        for (q in tries) {
+            val body = placeSearch(q) ?: continue
+            if (ftid != null) coordsInPlaceSearch(body, ftid)?.let { return it }
+            if (fallback == null) fallback = coordsInPlaceSearch(body, null)
+        }
+        return fallback
+    }
+
     /** Reads a shared Maps text, opening short links to find the location (needs internet). */
     suspend fun fromShare(text: String): Shared? = withContext(Dispatchers.IO) {
         val name = nameIn(text)
         coordsIn(text)?.let { return@withContext Shared(name, it.first, it.second) }
         var url = urlRx.find(text)?.value ?: return@withContext null
-        repeat(6) {
+        val seen = mutableListOf(url)
+        for (hop in 0 until 6) {
             val c = (URL(url).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false; connectTimeout = 10_000; readTimeout = 10_000
-                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) DNDScheduler")
+                setRequestProperty("User-Agent", DESKTOP_UA)
             }
             try {
-                val code = c.responseCode
+                val code = runCatching { c.responseCode }.getOrDefault(-1)
                 val loc = c.getHeaderField("Location")
                 if (code in 300..399 && loc != null) {
                     url = URL(URL(url), loc).toString()
-                    coordsIn(url)?.let { return@withContext Shared(name.ifBlank { nameIn(url) }, it.first, it.second) }
                     // Consent pages carry the real address in ?continue=
-                    Regex("""[?&]continue=([^&]+)""").find(url)?.let { m -> url = URLDecoder.decode(m.groupValues[1], "UTF-8") }
+                    Regex("""[?&]continue=([^&]+)""").find(url)?.let { m -> url = runCatching { URLDecoder.decode(m.groupValues[1], "UTF-8") }.getOrDefault(url) }
+                    seen += url
+                    coordsIn(url)?.let { return@withContext Shared(name.ifBlank { nameIn(url) }, it.first, it.second) }
                 } else {
-                    val body = c.inputStream.bufferedReader().use { r -> r.readText().take(400_000) }
-                    coordsIn(body)?.let { return@withContext Shared(name.ifBlank { nameIn(url) }, it.first, it.second) }
-                    return@withContext null
+                    if (code == 200) {
+                        val body = c.inputStream.bufferedReader().use { r -> r.readText().take(400_000) }
+                        // A pin written into the page (old links, dropped pins).
+                        Regex("""!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)""").find(body)?.let { m ->
+                            return@withContext Shared(name.ifBlank { nameIn(url) }, m.groupValues[1].toDouble(), m.groupValues[2].toDouble())
+                        }
+                    }
+                    break
                 }
             } finally { c.disconnect() }
         }
+        // A named place: look its coordinates up by name and Google's place id.
+        val all = seen.joinToString(" ")
+        val ftid = ftidIn(all)
+        val words = seen.firstNotNullOfOrNull { queryIn(it) } ?: name.ifBlank { null }
+        if (words != null) lookUpPlace(words, ftid)?.let { return@withContext Shared(name.ifBlank { words.substringBefore(',').take(80) }, it.first, it.second) }
         null
     }
 }

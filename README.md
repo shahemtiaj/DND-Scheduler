@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.1)</b></a>
+  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.2)</b></a>
   ·
   <a href="https://play.google.com/store/apps/details?id=com.emtiaj.dndscheduler"><b>Google Play</b></a>
   <br>
@@ -77,7 +77,8 @@ Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install
 
 | Version | Highlights |
 |---|---|
-| [5.0.1](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.1) | Sleep tracker page that checks every 30 minutes, works with every watch brand, setup steps per phone maker that tick themselves. The Google Play version |
+| [5.0.2](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.2) | Auto-silence at mosques fixed: Google Maps shares, village mosques, reliable arrival and leaving with location checks, a status line with "Check now". Simplified Chinese. The Google Play version |
+| [5.0.1](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.1) | Sleep tracker page that checks every 30 minutes, works with every watch brand, setup steps per phone maker that tick themselves |
 | [5.0.0 "Sukoon"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.0) | Auto-silence at mosques, Islamic calendar, smart sleep for every watch brand, Wear OS app, Sehri alarm, driving mode, Settings search, simpler Salah tab |
 | [4.2.0 "Ramadan-ready"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.2.0) | Prayer tracker, Qibla, "I'm at the mosque", Tahajjud and Eid, mosque poster, travel prompt |
 | [4.1.0](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v4.1.0) | Xiaomi crash fix, working widget buttons, new widgets, everyday Bangla |

@@ -21,7 +21,7 @@
     <string name="mosque_here_now_at">At %1$s now · phone is quiet</string>
     <string name="mosque_add">Add a mosque</string>
     <string name="mosque_near_me">Mosques near me</string>
-    <string name="mosque_near_me_sub">From the built-in list of 12,000+ mosques in Bangladesh. Works offline.</string>
+    <string name="mosque_near_me_sub">From the built-in list of 12,000+ mosques in Bangladesh. Searches online if none is close.</string>
     <string name="mosque_online">Search online</string>
     <string name="mosque_online_sub">OpenStreetMap, anywhere in the world</string>
     <string name="mosque_from_maps">From Google Maps</string>
@@ -33,10 +33,10 @@
     <string name="mosque_added">%1$s added. The phone will go quiet when you get there.</string>
     <string name="mosque_full">You can save up to 30 mosques. Remove one first.</string>
     <string name="mosque_no_location">Couldn’t find your location. Turn on location and try again.</string>
-    <string name="mosque_none_offline">No mosque from the built-in list within 5 km. Try Search online.</string>
-    <string name="mosque_none_online">No mosques found within 2 km.</string>
+    <string name="mosque_none_offline">No mosque from the built-in list within 10 km. Try Search online.</string>
+    <string name="mosque_none_online">No mosques found within 10 km.</string>
     <string name="mosque_online_failed">Couldn’t reach OpenStreetMap. Check your internet and try again.</string>
-    <string name="mosque_maps_failed">Couldn’t read a location from that link. Try “I’m at the mosque now” when you’re there.</string>
+    <string name="mosque_maps_failed">Couldn’t read a location from that link. In Google Maps, press and hold on the mosque to drop a pin, then share the pin. Or tap “I’m at the mosque now” when you’re there.</string>
     <string name="mosque_maps_name_only">That link had no location, so here are mosques with that name.</string>
     <string name="mosque_maps_steps">1. Open the mosque in Google Maps.
 2. Tap Share.
@@ -48,9 +48,7 @@ The mosque appears here, ready to add.</string>
     <string name="mosque_confirm_text">Location: %1$s</string>
     <string name="mosque_name">Mosque name</string>
     <string name="mosque_disclosure_title">Location for auto-silence</string>
-    <string name="mosque_disclosure_text">DND Scheduler uses your location to turn on silent mode when you arrive at a mosque you’ve saved, even when the app is closed or not in use. Your location stays on your phone and is never shared or used for ads.
-
-On the next screens, choose “Allow all the time”.</string>
+    <string name="mosque_disclosure_text">DND Scheduler uses your location to turn on silent mode when you arrive at a mosque you’ve saved, and to turn it back off when you leave, even when the app is closed or not in use. Your location is checked on your phone and is never stored on a server, shared or used for ads.\n\nOn the next screens, choose “Allow all the time”.</string>
     <string name="mosque_disclosure_ok">Continue</string>
     <string name="mosque_osm_credit">Mosque locations © OpenStreetMap contributors (ODbL). Something missing? Anyone can add it at openstreetmap.org.</string>
     <!-- 5.0: Islamic calendar -->
@@ -149,7 +147,7 @@ On the next screens, choose “Allow all the time”.</string>
     <string name="sleep_live_sub">The phone notices when you’ve fallen asleep at night, and rings again when you wake up</string>
     <string name="sleep_watch_footer">Sleep data stays on your phone. The phone’s own sleep detection only works at night, so a nap won’t silence your day.</string>
     <string name="pp_h7">Location, sleep and notifications (5.0)</string>
-    <string name="pp_b7">Precise location, including in the background, is used only if you turn on “Auto-silence at mosques”: Google Play services tells the app when you arrive at or leave a mosque you saved, and the phone goes quiet. Your location is not stored, tracked as a route, or sent anywhere. Physical activity is used only if you turn on “Quiet while driving”, to notice when you’re in a vehicle. Sleep is read from Health Connect only if you connect it, to set your Sleep schedule to when you really sleep; it is read on the phone and never stored or shared. Notification access is used only if you turn on “Summary after quiet time”: the app counts calls, messages and which apps sent them while the phone was quiet, never what they say, and clears the counts after showing the summary. If you install the DND Scheduler watch app on a Wear OS watch, it only tells your phone “asleep” or “awake”. Physical activity is also used for “Quiet when I fall asleep”, through the sleep detection in Google Play services, only to know whether you’re asleep.</string>
+    <string name="pp_b7">Precise location, including in the background, is used only if you turn on “Auto-silence at mosques”: Google Play services tells the app when you arrive at or leave a mosque you saved, and as a backup the app reads your location on the phone about every 15 minutes (every 5 minutes while you’re at a mosque), using GPS only near a saved mosque. Each reading is compared with your mosques on the phone and then discarded; only your saved mosques and the last check are kept. Your location is never stored as a history, tracked as a route, or sent anywhere. Physical activity is used only if you turn on “Quiet while driving”, to notice when you’re in a vehicle, or “Quiet when I fall asleep”, through the sleep detection in Google Play services. Sleep is read from Health Connect only if you connect it: just the start and end times of each night, kept on the phone for up to 14 nights to show your sleep and set your Sleep schedule, and never uploaded or shared. Notification access is used only if you turn on “Summary after quiet time”: the app counts calls, messages and which apps sent them while the phone was quiet, never what they say, and clears the counts after showing the summary. If you install the DND Scheduler watch app on a Wear OS watch, it only tells your phone “asleep” or “awake”.</string>
     <string name="help_translate">Help translate the app</string>
     <string name="help_translate_sub">Speak Urdu, Arabic, Indonesian or another language? Volunteers welcome</string>
     <!-- 5.0 What's new -->
@@ -174,4 +172,21 @@ On the next screens, choose “Allow all the time”.</string>
     <string name="until_leave">Until you leave the mosque</string>
     <string name="while_driving">While you’re driving</string>
     <string name="until_wake">Until you wake up</string>
+    <string name="mosque_none_offline_noweb">No mosque in the built-in list within 10 km, and OpenStreetMap couldn’t be reached. Share your mosque from Google Maps, or tap “I’m at the mosque now” when you’re there.</string>
+    <string name="mosque_none_anywhere">No mosque is mapped within 10 km yet. Share your mosque from Google Maps, or tap “I’m at the mosque now” when you’re there.</string>
+    <string name="mosque_accuracy_title">Turn on location accuracy</string>
+    <string name="mosque_accuracy_sub">Your phone’s location or Google Location Accuracy is off, so it can’t watch your mosques. Tap to turn it on.</string>
+    <string name="mosque_status_title">Watching your mosques</string>
+    <string name="mosque_status_waiting">Waiting for the first location check</string>
+    <string name="mosque_check_now">Check now</string>
+    <string name="mosque_checked">Checked %1$s</string>
+    <string name="mosque_just_now">just now</string>
+    <string name="mosque_min_ago">%1$s min ago</string>
+    <string name="mosque_from">%1$s from %2$s</string>
+    <string name="mosque_check_arrived">You’re at your mosque. The phone is quiet now.</string>
+    <string name="mosque_check_left">You’ve left the mosque. Sound is back on.</string>
+    <string name="mosque_check_here">You’re still at the mosque. The phone stays quiet.</string>
+    <string name="mosque_check_not_near">You’re not at a saved mosque right now. The phone will go quiet when you get there.</string>
+    <string name="pp_full_online">Read the full privacy policy online</string>
+    <string name="mosque_auto_one">1 mosque saved</string>
 </resources>

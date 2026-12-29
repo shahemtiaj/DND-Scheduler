@@ -237,7 +237,7 @@
     <string name="pp_b4">如果系统开启了 Android 备份，你的定时日程可能会纳入你的个人 Google 备份中，且仅可由你本人恢复。</string>
     <string name="pp_h5">联系我们</string>
     <string name="pp_b5">如有任何疑问，欢迎通过 shahemtiaj.com 联系我。</string>
-    <string name="pp_updated">最后更新：2026 年 12 月（5.0 版）</string>
+    <string name="pp_updated">最后更新：2026 年 12 月 29 日（5.0.2 版）</string>
 
     <!-- Onboarding -->
     <string name="ob_welcome_title">安静时段，自动守护</string>

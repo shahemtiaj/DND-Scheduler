@@ -21,7 +21,7 @@
     <string name="mosque_here_now_at">এখন %1$s-এ · ফোন সাইলেন্ট</string>
     <string name="mosque_add">মসজিদ যোগ করুন</string>
     <string name="mosque_near_me">আশেপাশের মসজিদ</string>
-    <string name="mosque_near_me_sub">বাংলাদেশের ১২,০০০+ মসজিদের তালিকা অ্যাপেই আছে। ইন্টারনেট ছাড়াই চলে।</string>
+    <string name="mosque_near_me_sub">বাংলাদেশের ১২,০০০+ মসজিদের তালিকা অ্যাপেই আছে। কাছে না পেলে অনলাইনে খোঁজে।</string>
     <string name="mosque_online">অনলাইনে খুঁজুন</string>
     <string name="mosque_online_sub">OpenStreetMap, পৃথিবীর যেকোনো জায়গায়</string>
     <string name="mosque_from_maps">Google Maps থেকে</string>
@@ -33,10 +33,10 @@
     <string name="mosque_added">%1$s যোগ হলো। ওখানে গেলেই ফোন সাইলেন্ট হবে।</string>
     <string name="mosque_full">৩০টা পর্যন্ত মসজিদ সেভ করা যায়। আগে একটা সরান।</string>
     <string name="mosque_no_location">আপনার লোকেশন পাওয়া গেল না। লোকেশন চালু করে আবার চেষ্টা করুন।</string>
-    <string name="mosque_none_offline">৫ কিমির মধ্যে তালিকায় কোনো মসজিদ নেই। অনলাইনে খুঁজে দেখুন।</string>
-    <string name="mosque_none_online">২ কিমির মধ্যে কোনো মসজিদ পাওয়া যায়নি।</string>
+    <string name="mosque_none_offline">অ্যাপের তালিকায় ১০ কিমির মধ্যে কোনো মসজিদ নেই। অনলাইনে খুঁজে দেখুন।</string>
+    <string name="mosque_none_online">১০ কিমির মধ্যে কোনো মসজিদ পাওয়া যায়নি।</string>
     <string name="mosque_online_failed">OpenStreetMap-এ যাওয়া গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
-    <string name="mosque_maps_failed">লিংক থেকে লোকেশন পড়া গেল না। মসজিদে গিয়ে “আমি এখন মসজিদে” চাপুন।</string>
+    <string name="mosque_maps_failed">লিংক থেকে লোকেশন পড়া গেল না। Google Maps-এ মসজিদের ওপর চেপে ধরে পিন বসান, তারপর পিনটা শেয়ার করুন। অথবা মসজিদে গিয়ে “আমি এখন মসজিদে” চাপুন।</string>
     <string name="mosque_maps_name_only">লিংকে লোকেশন ছিল না, তাই এই নামের মসজিদগুলো দেখানো হলো।</string>
     <string name="mosque_maps_steps">১. Google Maps-এ মসজিদটা খুলুন।
 ২. Share চাপুন।
@@ -48,9 +48,7 @@
     <string name="mosque_confirm_text">লোকেশন: %1$s</string>
     <string name="mosque_name">মসজিদের নাম</string>
     <string name="mosque_disclosure_title">অটো সাইলেন্টের জন্য লোকেশন</string>
-    <string name="mosque_disclosure_text">সেভ করা মসজিদে পৌঁছালে ফোন সাইলেন্ট করতে DND Scheduler আপনার লোকেশন ব্যবহার করে, অ্যাপ বন্ধ থাকলেও। লোকেশন শুধু আপনার ফোনেই থাকে, কাউকে দেওয়া হয় না, বিজ্ঞাপনেও ব্যবহার হয় না।
-
-পরের স্ক্রিনে “সবসময় অনুমতি দিন” বেছে নিন।</string>
+    <string name="mosque_disclosure_text">সেভ করা মসজিদে পৌঁছালে ফোন সাইলেন্ট করতে আর বের হলে আবার সাউন্ড চালু করতে DND Scheduler আপনার লোকেশন ব্যবহার করে, অ্যাপ বন্ধ থাকলেও। লোকেশন আপনার ফোনেই মিলিয়ে দেখা হয়, কোনো সার্ভারে রাখা হয় না, কাউকে দেওয়া হয় না, বিজ্ঞাপনেও ব্যবহার হয় না।\n\nপরের স্ক্রিনে “সবসময় অনুমতি দিন” বেছে নিন।</string>
     <string name="mosque_disclosure_ok">এগিয়ে যান</string>
     <string name="mosque_osm_credit">মসজিদের লোকেশন © OpenStreetMap contributors (ODbL)। কোনো মসজিদ নেই? openstreetmap.org-এ যে কেউ যোগ করতে পারে।</string>
     <!-- 5.0: Islamic calendar -->
@@ -149,7 +147,7 @@
     <string name="sleep_live_sub">রাতে ঘুমিয়ে পড়লে ফোন টের পায়, আর ঘুম ভাঙলে আবার রিং হয়</string>
     <string name="sleep_watch_footer">ঘুমের তথ্য আপনার ফোনেই থাকে। ফোনের নিজের ঘুম বোঝার ফিচার শুধু রাতে কাজ করে, তাই দিনের ঘুমে ফোন সাইলেন্ট হবে না।</string>
     <string name="pp_h7">লোকেশন, ঘুম আর নোটিফিকেশন (৫.০)</string>
-    <string name="pp_b7">সঠিক লোকেশন, ব্যাকগ্রাউন্ডসহ, ব্যবহার হয় শুধু “মসজিদে গেলে অটো সাইলেন্ট” চালু করলে: সেভ করা মসজিদে পৌঁছালে বা চলে এলে Google Play services অ্যাপকে জানায়, আর ফোন সাইলেন্ট হয়। আপনার লোকেশন রাখা হয় না, পথ ট্র্যাক করা হয় না, কোথাও পাঠানোও হয় না। শারীরিক অ্যাক্টিভিটি ব্যবহার হয় শুধু “গাড়ি চালানোর সময় সাইলেন্ট” চালু করলে, গাড়িতে আছেন কিনা বুঝতে। ঘুমের তথ্য Health Connect থেকে পড়া হয় শুধু আপনি যুক্ত করলে, ঘুমের শিডিউল আসল ঘুমের সময়ে সেট করতে; ফোনেই পড়া হয়, রাখা বা কাউকে দেওয়া হয় না। নোটিফিকেশন অ্যাক্সেস ব্যবহার হয় শুধু “সাইলেন্টের পর সারাংশ” চালু করলে: সাইলেন্টের সময় কয়টা কল, মেসেজ আর কোন অ্যাপ থেকে এসেছে শুধু গোনা হয়, কী লেখা তা কখনো না, আর সারাংশ দেখানোর পর মুছে যায়। Wear OS ঘড়িতে DND Scheduler-এর ঘড়ির অ্যাপ ইনস্টল করলে সেটা শুধু ফোনকে “ঘুমিয়েছে” বা “জেগেছে” জানায়। “ঘুমিয়ে পড়লেই সাইলেন্ট” চালু করলেও শারীরিক অ্যাক্টিভিটি ব্যবহার হয়, Google Play services-এর ঘুম বোঝার ফিচার দিয়ে, শুধু আপনি ঘুমিয়েছেন কিনা বুঝতে।</string>
+    <string name="pp_b7">সঠিক লোকেশন, ব্যাকগ্রাউন্ডসহ, ব্যবহার হয় শুধু “মসজিদে গেলে অটো সাইলেন্ট” চালু করলে: সেভ করা মসজিদে পৌঁছালে বা বের হলে Google Play services অ্যাপকে জানায়, আর ব্যাকআপ হিসেবে অ্যাপ প্রায় ১৫ মিনিট পরপর (মসজিদে থাকলে ৫ মিনিট পরপর) ফোনেই লোকেশন দেখে, GPS চালায় শুধু সেভ করা মসজিদের কাছে থাকলে। প্রতিবার লোকেশন ফোনেই আপনার মসজিদগুলোর সাথে মিলিয়ে ফেলে দেওয়া হয়; রাখা হয় শুধু সেভ করা মসজিদ আর শেষবার দেখার ফল। লোকেশনের কোনো ইতিহাস বা রাস্তা রাখা হয় না, কোথাও পাঠানোও হয় না। ফিজিক্যাল অ্যাক্টিভিটি ব্যবহার হয় শুধু “গাড়ি চালানোর সময় সাইলেন্ট” বা “ঘুমিয়ে পড়লেই সাইলেন্ট” চালু করলে। Health Connect থেকে ঘুম পড়া হয় শুধু আপনি কানেক্ট করলে: প্রতি রাতের শুধু শুরু আর শেষের সময়, ফোনে ১৪ রাত পর্যন্ত থাকে, ঘুম দেখাতে আর স্লিপ শিডিউল মেলাতে; কোথাও আপলোড বা শেয়ার হয় না। নোটিফিকেশন অ্যাক্সেস লাগে শুধু “সাইলেন্টের পর সারাংশ” চালু করলে: ফোন সাইলেন্ট থাকার সময় কয়টা কল, মেসেজ এল আর কোন অ্যাপ থেকে, সেটা গোনে, কী লেখা আছে কখনো পড়ে না; সারাংশ দেখানোর পর গোনা মুছে যায়। Wear OS ঘড়িতে DND Scheduler-এর ঘড়ির অ্যাপ বসালে সেটা ফোনকে শুধু “ঘুমিয়েছে” বা “জেগেছে” জানায়।</string>
     <string name="help_translate">অনুবাদে সাহায্য করুন</string>
     <string name="help_translate_sub">উর্দু, আরবি, ইন্দোনেশিয়ান বা অন্য ভাষা জানেন? স্বেচ্ছাসেবকদের স্বাগত</string>
     <!-- 5.0 What's new -->
@@ -174,4 +172,21 @@
     <string name="until_leave">মসজিদ থেকে বের হওয়া পর্যন্ত</string>
     <string name="while_driving">গাড়ি চালানোর সময়</string>
     <string name="until_wake">ঘুম ভাঙা পর্যন্ত</string>
+    <string name="mosque_none_offline_noweb">অ্যাপের তালিকায় ১০ কিমির মধ্যে মসজিদ নেই, আর OpenStreetMap-এও ঢোকা গেল না। Google Maps থেকে মসজিদটা শেয়ার করুন, অথবা মসজিদে গিয়ে “আমি এখন মসজিদে” চাপুন।</string>
+    <string name="mosque_none_anywhere">১০ কিমির মধ্যে এখনো কোনো মসজিদ ম্যাপে নেই। Google Maps থেকে মসজিদটা শেয়ার করুন, অথবা মসজিদে গিয়ে “আমি এখন মসজিদে” চাপুন।</string>
+    <string name="mosque_accuracy_title">লোকেশন অ্যাকুরেসি চালু করুন</string>
+    <string name="mosque_accuracy_sub">ফোনের লোকেশন বা Google Location Accuracy বন্ধ, তাই মসজিদে পৌঁছানো ধরা যাচ্ছে না। চালু করতে চাপুন।</string>
+    <string name="mosque_status_title">আপনার মসজিদগুলো দেখা হচ্ছে</string>
+    <string name="mosque_status_waiting">প্রথমবার লোকেশন দেখার অপেক্ষায়</string>
+    <string name="mosque_check_now">এখন দেখুন</string>
+    <string name="mosque_checked">%1$s দেখা হয়েছে</string>
+    <string name="mosque_just_now">এইমাত্র</string>
+    <string name="mosque_min_ago">%1$s মিনিট আগে</string>
+    <string name="mosque_from">%2$s থেকে %1$s দূরে</string>
+    <string name="mosque_check_arrived">আপনি মসজিদে আছেন। ফোন এখন সাইলেন্ট।</string>
+    <string name="mosque_check_left">মসজিদ থেকে বের হয়েছেন। সাউন্ড আবার চালু।</string>
+    <string name="mosque_check_here">আপনি এখনো মসজিদে। ফোন সাইলেন্টই থাকবে।</string>
+    <string name="mosque_check_not_near">এখন কোনো সেভ করা মসজিদে নেই। মসজিদে পৌঁছালেই ফোন সাইলেন্ট হবে।</string>
+    <string name="pp_full_online">পুরো প্রাইভেসি পলিসি অনলাইনে পড়ুন</string>
+    <string name="mosque_auto_one">১টি মসজিদ সেভ আছে</string>
 </resources>

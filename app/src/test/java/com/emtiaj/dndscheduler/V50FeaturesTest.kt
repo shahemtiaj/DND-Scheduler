@@ -266,4 +266,54 @@ class V50FeaturesTest {
         assertEquals("content", uri.scheme)
         assertTrue(uri.toString(), uri.toString().contains("posters"))
     }
+
+    @Test fun mapsLinksToANamedPlaceAreReadFromGooglesPlaceSearch() {
+        // What a share from the Maps app opens: a name and Google's place id, no coordinates.
+        val opened = "https://www.google.com/maps?q=Baniachang+Raj+Bari+Jame+Mosjid,+Raj+Bari+Masjid,+Baniachong&ftid=0x3751377deb3d5ddd:0xc1b1891c3aebf2c8&entry=gps"
+        assertNull(MosqueDirectory.coordsIn(opened))
+        assertEquals("0x3751377deb3d5ddd:0xc1b1891c3aebf2c8", MosqueDirectory.ftidIn(opened))
+        assertEquals("Baniachang Raj Bari Jame Mosjid, Raj Bari Masjid, Baniachong", MosqueDirectory.queryIn(opened))
+        assertNull("coordinates are not words", MosqueDirectory.queryIn("https://maps.google.com/?q=23.81,90.41"))
+        // Trimmed from Google's real answer (Dec 2026): two places, the second is ours.
+        val body = ")]}'\n[[\"x\",[null,null,null,null,null,[null,null,24.5263,91.3611],\"0x1111:0x2222\",\"Another\"],[null,null,24.5259824,91.360356],\"0x3751377deb3d5ddd:0xc1b1891c3aebf2c8\",\"Baniachang Raj Bari Jame Mosjid\"]]"
+        assertEquals(24.5259824 to 91.360356, MosqueDirectory.coordsInPlaceSearch(body, "0x3751377deb3d5ddd:0xc1b1891c3aebf2c8"))
+        assertEquals("without an id, the first place", 24.5263 to 91.3611, MosqueDirectory.coordsInPlaceSearch(body, null))
+        assertNull("a different place id never matches", MosqueDirectory.coordsInPlaceSearch(body, "0xaaaa:0xbbbb"))
+    }
+
+    @Test fun webPagesWithStrayPercentSignsDontBreakTheLinkReader() {
+        // 5.0.1 threw here ("100%" isn't valid URL encoding), so every Maps share failed.
+        val page = "<html><style>width:100%</style><meta content=\"https://maps.google.com/maps/api/staticmap?center=24.5259%2C91.3603&zoom=16\"></html>"
+        assertEquals(24.5259 to 91.3603, MosqueDirectory.coordsIn(page))
+        assertNull(MosqueDirectory.coordsIn("<p>50% off</p>"))
+    }
+
+    @Test fun onlineSearchLooksForMosquesMappedInDifferentWays() {
+        val q = MosqueDirectory.query(24.52331, 91.36042, 5000)
+        assertTrue(q.contains("\"religion\"=\"muslim\""))
+        assertTrue(q.contains("\"building\"=\"mosque\""))
+        assertTrue(q.contains("মসজিদ"))
+        assertTrue("only an approximate position is sent", q.contains("around:6000,24.52,91.36"))
+        val twice = listOf(MosqueDirectory.Entry(24.5, 91.3, "A", ""), MosqueDirectory.Entry(24.50005, 91.30005, "A building", ""), MosqueDirectory.Entry(24.51, 91.3, "B", ""))
+        assertEquals(2, MosqueDirectory.dedupe(twice).size)
+    }
+
+    @Test fun mosqueDecisionsHaveRoomForRoughReadings() {
+        val m = listOf(MosquePlaces.Mosque("a", "A", 24.5259824, 91.360356))
+        fun at(dLatM: Double) = 24.5259824 + dLatM / 111_195.0
+        assertEquals(MosquePlaces.Change.ARRIVE, MosquePlaces.decide(m, 120, null, at(150.0), 91.360356, 40f).change)  // 150 m, 40 m rough
+        assertNull(MosquePlaces.decide(m, 120, null, at(200.0), 91.360356, 40f).change)
+        assertNull("inside, jitter", MosquePlaces.decide(m, 120, "a", at(190.0), 91.360356, 30f).change)
+        assertEquals(MosquePlaces.Change.LEAVE, MosquePlaces.decide(m, 120, "a", at(260.0), 91.360356, 30f).change)
+        assertNull("too rough to say", MosquePlaces.decide(m, 120, "a", at(400.0), 91.360356, 300f).change)
+    }
+
+    @Test fun nearMeFindsVillageMosquesUpToTenKilometresAway() = runBlocking {
+        val all = MosqueDirectory.all(ctx)
+        // Baniachong, Habiganj: three mapped mosques within 2 km, one more 8.7 km out.
+        val near = MosqueDirectory.nearest(all, 24.519, 91.356, 30, 10_000.0)
+        assertTrue(near.size >= 4)
+        assertTrue(near.first().second < 1_000)
+        assertTrue("the 8.7 km one is in reach", near.any { it.second in 8_000.0..9_500.0 })
+    }
 }

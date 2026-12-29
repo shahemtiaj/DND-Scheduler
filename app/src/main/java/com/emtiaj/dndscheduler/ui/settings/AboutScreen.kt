@@ -312,6 +312,8 @@ private fun StoryTimeline() {
     }
 }
 
+const val PRIVACY_URL = "https://dndscheduler.blogspot.com/p/privacy-policy.html"
+
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
     LargeTitleList(title = stringResource(R.string.privacy_policy), onBack = onBack, backLabel = stringResource(R.string.tab_settings)) {
@@ -333,6 +335,14 @@ fun PrivacyScreen(onBack: () -> Unit) {
                         Spacer(Modifier.height(16.dp))
                     }
                     Text(stringResource(R.string.pp_updated), style = MaterialTheme.typography.labelSmall, color = AppTheme.ext.textTertiary)
+                    Spacer(Modifier.height(12.dp))
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    Text(
+                        stringResource(R.string.pp_full_online), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable {
+                            runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        }.padding(vertical = 6.dp).testTag("privacy-online"),
+                    )
                 }
             }
         }
