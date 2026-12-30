@@ -47,9 +47,9 @@
     <string name="mosque_confirm_title">要添加这座清真寺吗？</string>
     <string name="mosque_confirm_text">位置：%1$s</string>
     <string name="mosque_name">清真寺名称</string>
-    <string name="mosque_disclosure_title">自动静音所需位置权限说明</string>
-    <string name="mosque_disclosure_text">DND Scheduler 使用你的位置信息，在你到达已保存的清真寺时自动开启静音，离开后恢复声音——即使应用已关闭或未在使用也能工作。位置只在手机本地比对，不会存储到任何服务器，不会共享，也不用于广告。\n\n请在接下来的页面中选择“始终允许”。</string>
-    <string name="mosque_disclosure_ok">继续</string>
+    <string name="mosque_disclosure_title">自动静音所需的位置权限</string>
+    <string name="mosque_disclosure_text">DND Scheduler 会收集并使用你的位置信息，用于：\n\n• 在你到达已保存的清真寺时开启静音，离开后恢复声音——即使应用已关闭或未在使用\n• 在你点按“附近的清真寺”或“扩大搜索范围”时查找你附近的清真寺\n\n搜索清真寺时，你的大致位置（取整到约 1 公里）会发送给 Google 地图和 OpenStreetMap。其余判断都在手机上完成。我们不会存储、出售你的位置，也不会将其用于广告。\n\n如需使用自动静音，请在下一个页面选择“始终允许”。</string>
+    <string name="mosque_disclosure_ok">同意</string>
     <string name="mosque_osm_credit">清真寺位置数据 © OpenStreetMap 贡献者（ODbL）。如有遗漏，任何人都可以在 openstreetmap.org 上补充。</string>
     <!-- 5.0: Islamic calendar -->
     <string name="ev_new_year">伊斯兰新年</string>
@@ -189,4 +189,12 @@
     <string name="mosque_check_not_near">你现在不在已保存的清真寺。到达后手机会自动静音。</string>
     <string name="pp_full_online">在线阅读完整隐私政策</string>
     <string name="mosque_auto_one">已保存 1 座清真寺</string>
+    <string name="mosque_disclosure_no">不用了</string>
+    <string name="mosque_online_consent_title">在线搜索清真寺？</string>
+    <string name="mosque_online_consent_text">为查找你附近的清真寺，DND Scheduler 会将你的大致位置（取整到约 1 公里）发送给 Google 地图和 OpenStreetMap，不会发送你的其他任何信息。我们不会存储、出售你的位置，也不会将其用于广告。\n\n如果不同意，将只搜索手机内置的清真寺列表。</string>
+    <string name="mosque_online_consent_no">仅用内置列表</string>
+    <string name="mosque_none_builtin_only">内置列表中 3 公里内没有清真寺。同意在线搜索以查找更多，或从 Google 地图分享清真寺，或到达后点按“我现在就在清真寺”。</string>
+    <string name="privacy_policy_link">隐私政策</string>
+    <string name="salah_location_disclosure_title">使用你的位置计算礼拜时间？</string>
+    <string name="salah_location_disclosure_text">点按后，DND Scheduler 会读取一次你的大致位置，用来确定你所在的城市并计算礼拜时间。该地点只保存在你的手机上。你的位置不会被发送到任何地方，不会被出售，也不会用于广告。</string>
 </resources>

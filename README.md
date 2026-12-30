@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.3)</b></a>
+  <a href="https://github.com/shahemtiaj/DND-Scheduler/releases/latest"><b>Download the latest APK (5.0.4)</b></a>
   ·
   <a href="https://play.google.com/store/apps/details?id=com.emtiaj.dndscheduler"><b>Google Play</b></a>
   <br>
@@ -77,7 +77,8 @@ Download `DND-Scheduler-<version>.apk` and open it on your phone. Allow "Install
 
 | Version | Highlights |
 |---|---|
-| [5.0.3](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.3) | Mosques shared from the Google Maps app are read with their exact spot; "Mosques near me" lists the mosques Google Maps knows around you. The Google Play version |
+| [5.0.4](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.4) | Clearer location disclosure before Android asks, and the online mosque search asks first. The Google Play version |
+| [5.0.3](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.3) | Mosques shared from the Google Maps app are read with their exact spot; "Mosques near me" lists the mosques Google Maps knows around you |
 | [5.0.2](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.2) | Auto-silence at mosques fixed: Google Maps shares, village mosques, reliable arrival and leaving with location checks, a status line with "Check now". Simplified Chinese |
 | [5.0.1](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.1) | Sleep tracker page that checks every 30 minutes, works with every watch brand, setup steps per phone maker that tick themselves |
 | [5.0.0 "Sukoon"](https://github.com/shahemtiaj/DND-Scheduler/releases/tag/v5.0.0) | Auto-silence at mosques, Islamic calendar, smart sleep for every watch brand, Wear OS app, Sehri alarm, driving mode, Settings search, simpler Salah tab |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.4 (versionCode 12)
+- Location disclosure rewritten for Google Play's Prominent Disclosure rule. Before Android asks for location, the app now says plainly that it collects and uses location data, for what (auto-silence at saved mosques, also when the app is closed or not in use, and finding mosques near you), that an approximate position (about 1 km) is sent to Google Maps and OpenStreetMap for the mosque search, and that it is not stored by us, sold or used for ads. "Agree" and "No thanks", with a link to the privacy policy.
+- New: the online mosque search asks first. If you haven't agreed yet, "Mosques near me" and "Search a wider area" explain what is sent and offer "Built-in list only", which searches only the list on your phone.
+- New: "Use my location" for prayer times explains, before Android's prompt, that the location is read once to find your city and stays on your phone.
+
 ## 5.0.3 (versionCode 11)
 - Fixed: mosques shared from the Google Maps app (links like maps.app.goo.gl/…, which open a named place with no coordinates) are now read with their exact spot. The app loads the place's details the way the Maps page does, asks for them in readable form (signed links come back in a binary format) and unpacks gzip answers itself. Tested 30 times in a row on a real shared link.
 - Fixed: "Mosques near me" now lists the mosques Google Maps knows around you (in Gunoi, Habiganj, twenty within 3 km where OpenStreetMap has none within 5 km), together with OpenStreetMap and the built-in list. Only a position rounded to about 1 km is sent. "Search online" is now "Search a wider area".

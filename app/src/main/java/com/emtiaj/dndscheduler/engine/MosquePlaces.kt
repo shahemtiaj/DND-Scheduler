@@ -69,6 +69,10 @@ object MosquePlaces {
         if (presence(c)?.mosqueId == id) setPresence(c, null)
     }
 
+    /** The user agreed that "Mosques near me" may send a rounded position to Google Maps and OpenStreetMap. */
+    fun onlineOk(c: Context) = sp(c).getBoolean("online_ok", false)
+    fun setOnlineOk(c: Context, ok: Boolean) { sp(c).edit().putBoolean("online_ok", ok).apply() }
+
     fun settings(c: Context) = sp(c).let {
         Settings(it.getBoolean("on", false), it.getInt("r", 120), it.getBoolean("prayer", false), FocusMode.fromId(it.getInt("mode", FocusMode.PRIORITY.id)))
     }

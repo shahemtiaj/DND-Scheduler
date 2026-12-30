@@ -90,6 +90,12 @@ fun MosquesScreen(onBack: () -> Unit) {
     var fine by remember { mutableStateOf(MosquePlaces.hasFine(ctx)) }
     var background by remember { mutableStateOf(MosquePlaces.hasBackground(ctx)) }
     var disclosure by remember { mutableStateOf(false) }
+    // Asked before a rounded position is first sent to Google Maps and OpenStreetMap: (agree, decline).
+    var onlineAsk by remember { mutableStateOf<Pair<() -> Unit, () -> Unit>?>(null) }
+    fun withOnline(run: (Boolean) -> Unit) {
+        if (MosquePlaces.onlineOk(ctx)) run(true)
+        else onlineAsk = Pair({ MosquePlaces.setOnlineOk(ctx, true); run(true) }, { run(false) })
+    }
     var results by remember { mutableStateOf<List<Found>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -291,7 +297,7 @@ fun MosquesScreen(onBack: () -> Unit) {
                 ListRow(stringResource(R.string.mosque_near_me), subtitle = stringResource(R.string.mosque_near_me_sub),
                     leading = { IconTile(Icons.Rounded.NearMe, Color(0xFF2F6BFF)) }, chevron = true, modifier = Modifier.testTag("places-near")) {
                     if (!fine) { disclosure = true; return@ListRow }
-                    scope.launch {
+                    withOnline { useOnline -> scope.launch {
                         busy = true
                         message = null
                         val p = locate()
@@ -299,23 +305,24 @@ fun MosquesScreen(onBack: () -> Unit) {
                         // The built-in list first (instant, offline), then Google Maps and OpenStreetMap.
                         val local = MosqueDirectory.nearest(MosqueDirectory.all(ctx), p.first, p.second, 30, 3_000.0).map { it.first }
                         results = local.map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }
-                        val online = runCatching { MosqueDirectory.nearbyOnline(p.first, p.second) }.getOrNull()
+                        val online = if (!useOnline) null else runCatching { MosqueDirectory.nearbyOnline(p.first, p.second) }.getOrNull()
                         results = MosqueDirectory.dedupe(online.orEmpty() + local)
                             .map { Found(it, MosqueDirectory.metres(p.first, p.second, it.lat, it.lng)) }
                             .filter { (it.metres ?: 0.0) <= 10_000.0 }.sortedBy { it.metres }.take(40)
                         busy = false
                         message = when {
                             results.isNotEmpty() -> null
+                            !useOnline -> ctx.getString(R.string.mosque_none_builtin_only)
                             online == null -> ctx.getString(R.string.mosque_none_offline_noweb)
                             else -> ctx.getString(R.string.mosque_none_anywhere)
                         }
-                    }
+                    } }
                 }
                 RowDivider()
                 ListRow(stringResource(R.string.mosque_online), subtitle = stringResource(R.string.mosque_online_sub),
                     leading = { IconTile(Icons.Rounded.Cloud, Color(0xFF0EA5E9)) }, chevron = true, modifier = Modifier.testTag("places-online")) {
                     if (!fine) { disclosure = true; return@ListRow }
-                    scope.launch {
+                    withOnline { useOnline -> if (useOnline) scope.launch {
                         busy = true
                         message = null
                         val p = locate()
@@ -328,7 +335,7 @@ fun MosquesScreen(onBack: () -> Unit) {
                                 .filter { (it.metres ?: 0.0) <= 10_000.0 }.sortedBy { it.metres }.take(40)
                             if (results.isEmpty()) message = ctx.getString(R.string.mosque_none_anywhere)
                         }
-                    }
+                    } }
                 }
                 RowDivider()
                 ListRow(stringResource(R.string.mosque_from_maps), subtitle = stringResource(R.string.mosque_from_maps_sub),
@@ -400,14 +407,42 @@ fun MosquesScreen(onBack: () -> Unit) {
         }
     }
 
+    // Prominent disclosure: shown in the app before Android's location permission screens.
     if (disclosure) AlertDialog(
         onDismissRequest = { disclosure = false },
         icon = { Icon(Icons.Rounded.MyLocation, null, tint = Emerald) },
         title = { Text(stringResource(R.string.mosque_disclosure_title)) },
-        text = { Text(stringResource(R.string.mosque_disclosure_text)) },
-        confirmButton = { TextButton(onClick = { disclosure = false; askLocation() }, modifier = Modifier.testTag("places-allow")) { Text(stringResource(R.string.mosque_disclosure_ok)) } },
-        dismissButton = { TextButton(onClick = { disclosure = false }) { Text(stringResource(R.string.not_now)) } },
+        text = {
+            Column(Modifier.testTag("places-disclosure")) {
+                Text(stringResource(R.string.mosque_disclosure_text))
+                PrivacyLink()
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                disclosure = false
+                MosquePlaces.setOnlineOk(ctx, true)
+                askLocation()
+            }, modifier = Modifier.testTag("places-allow")) { Text(stringResource(R.string.mosque_disclosure_ok)) }
+        },
+        dismissButton = { TextButton(onClick = { disclosure = false }, modifier = Modifier.testTag("places-deny")) { Text(stringResource(R.string.mosque_disclosure_no)) } },
     )
+
+    onlineAsk?.let { (agree, decline) ->
+        AlertDialog(
+            onDismissRequest = { onlineAsk = null },
+            icon = { Icon(Icons.Rounded.Cloud, null, tint = Color(0xFF0EA5E9)) },
+            title = { Text(stringResource(R.string.mosque_online_consent_title)) },
+            text = {
+                Column(Modifier.testTag("places-online-consent")) {
+                    Text(stringResource(R.string.mosque_online_consent_text))
+                    PrivacyLink()
+                }
+            },
+            confirmButton = { TextButton(onClick = { onlineAsk = null; agree() }, modifier = Modifier.testTag("places-online-agree")) { Text(stringResource(R.string.mosque_disclosure_ok)) } },
+            dismissButton = { TextButton(onClick = { onlineAsk = null; decline() }, modifier = Modifier.testTag("places-online-decline")) { Text(stringResource(R.string.mosque_online_consent_no)) } },
+        )
+    }
 
     confirm?.let { c ->
         var name by remember(c) { mutableStateOf(c.name) }
@@ -461,3 +496,16 @@ fun statusText(ctx: android.content.Context, last: MosquePlaces.Check?, hereName
 fun distanceText(ctx: android.content.Context, m: Double): String =
     if (m < 1000) ctx.getString(R.string.metres, TimeFormat.number(ctx, (m / 10).toInt() * 10))
     else ctx.getString(R.string.km_one_decimal, TimeFormat.decimal(ctx, m / 1000.0))
+
+/** "Privacy policy" under a disclosure, opening the full policy online. */
+@Composable
+internal fun PrivacyLink() {
+    val ctx = LocalContext.current
+    Text(
+        stringResource(R.string.privacy_policy_link),
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 12.dp).clickable(role = Role.Button) {
+            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.emtiaj.dndscheduler.ui.settings.PRIVACY_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }.testTag("privacy-link"),
+    )
+}

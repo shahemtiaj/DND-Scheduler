@@ -856,6 +856,7 @@ fun PlaceDialog(cfg: PrayerConfig, onDismiss: () -> Unit, onSelect: (City) -> Un
     var q by remember { mutableStateOf("") }
     var locating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var askGps by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf(com.emtiaj.dndscheduler.engine.Cities.all) }
     androidx.compose.runtime.LaunchedEffect(q) {
         results = withContext(Dispatchers.Default) { WorldCities.search(ctx, q) }
@@ -874,6 +875,24 @@ fun PlaceDialog(cfg: PrayerConfig, onDismiss: () -> Unit, onSelect: (City) -> Un
         if (granted) locate() else error = ctx.getString(R.string.location_denied)
     }
 
+    if (askGps) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { askGps = false },
+        icon = { Icon(Icons.Rounded.MyLocation, null, tint = MaterialTheme.colorScheme.primary) },
+        title = { Text(stringResource(R.string.salah_location_disclosure_title)) },
+        text = {
+            Column(Modifier.testTag("salah-gps-disclosure")) {
+                Text(stringResource(R.string.salah_location_disclosure_text))
+                PrivacyLink()
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { askGps = false; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }, modifier = Modifier.testTag("salah-gps-agree")) {
+                Text(stringResource(R.string.mosque_disclosure_ok))
+            }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { askGps = false }) { Text(stringResource(R.string.mosque_disclosure_no)) } },
+    )
+
     // A plain Dialog, not AlertDialog: AlertDialog measures its content twice (intrinsics),
     // and a text field inside that can keep the layout busy on some screen sizes.
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
@@ -886,7 +905,8 @@ fun PlaceDialog(cfg: PrayerConfig, onDismiss: () -> Unit, onSelect: (City) -> Un
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Brand.Azure.copy(alpha = 0.10f))
                         .clickable(role = Role.Button) {
-                            if (LocationHelper.hasPermission(ctx)) locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            // Prominent disclosure first, then Android's permission screen.
+                            if (LocationHelper.hasPermission(ctx)) locate() else askGps = true
                         }
                         .testTag(SalahTags.USE_GPS)
                         .padding(horizontal = 12.dp, vertical = 12.dp),

@@ -29,6 +29,8 @@ import com.emtiaj.dndscheduler.ui.MainViewModel
 import com.emtiaj.dndscheduler.ui.theme.DNDSchedulerTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Assert.assertNotNull
@@ -180,6 +182,38 @@ class ButtonSweepTest {
         compose.onNodeWithTag("places-allow").performClick(); compose.waitForIdle()
         val i = shadowOf(ctx as Application).nextStartedActivity
         assertNotNull("a permission prompt opens", i)
+    }
+
+    @Test fun locationDisclosureSaysWhatIsCollectedBeforeAndroidAsks() {
+        com.emtiaj.dndscheduler.engine.MosquePlaces.run { setSettings(ctx, settings(ctx).copy(enabled = false)) }
+        restart { salahRow("places-card") }
+        compose.onAllNodesWithTag("places-switch", useUnmergedTree = true).onFirst().performClick(); compose.waitForIdle()
+        waitFor("places-disclosure")
+        // Play's Prominent Disclosure: the data, the purpose, background use and where it goes, in the app.
+        val text = compose.onAllNodes(hasAnyAncestor(hasTestTag("places-disclosure")), useUnmergedTree = true).fetchSemanticsNodes()
+            .joinToString(" ") { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty() }
+        listOf("collects and uses your location", "even when the app is closed or not in use", "approximate location",
+            "Google Maps", "OpenStreetMap", "not sold", "Allow all the time").forEach { assertTrue("disclosure mentions: $it", text.contains(it)) }
+        compose.onNodeWithTag("privacy-link").assertExists()
+        assertNull("no permission prompt before the user agrees", shadowOf(ctx as Application).peekNextStartedActivity())
+        compose.onNodeWithTag("places-allow").performClick(); compose.waitForIdle()
+        assertNotNull("Android's prompt follows the agreement", shadowOf(ctx as Application).nextStartedActivity)
+        assertTrue(com.emtiaj.dndscheduler.engine.MosquePlaces.onlineOk(ctx))
+    }
+
+    @Test fun onlineSearchAsksBeforeSendingAPosition() {
+        shadowOf(ctx as Application).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        com.emtiaj.dndscheduler.engine.MosquePlaces.setOnlineOk(ctx, false)
+        restart { salahRow("places-card") }
+        compose.onNodeWithTag("screen-list").performScrollToNode(hasTestTag("places-online"))
+        compose.onNodeWithTag("places-online").performClick(); compose.waitForIdle()
+        waitFor("places-online-consent")
+        compose.onNodeWithTag("places-online-decline").performClick(); compose.waitForIdle()
+        assertFalse("declining keeps the search on the phone", com.emtiaj.dndscheduler.engine.MosquePlaces.onlineOk(ctx))
+        compose.onNodeWithTag("places-online").performClick(); compose.waitForIdle()
+        waitFor("places-online-consent")
+        compose.onNodeWithTag("places-online-agree").performClick(); compose.waitForIdle()
+        assertTrue(com.emtiaj.dndscheduler.engine.MosquePlaces.onlineOk(ctx))
     }
 
     @Test fun mosqueSharedFromGoogleMaps() {

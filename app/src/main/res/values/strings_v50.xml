@@ -47,9 +47,9 @@ The mosque appears here, ready to add.</string>
     <string name="mosque_confirm_title">Add this mosque?</string>
     <string name="mosque_confirm_text">Location: %1$s</string>
     <string name="mosque_name">Mosque name</string>
-    <string name="mosque_disclosure_title">Location for auto-silence</string>
-    <string name="mosque_disclosure_text">DND Scheduler uses your location to turn on silent mode when you arrive at a mosque you’ve saved, and to turn it back off when you leave, even when the app is closed or not in use. Your location is checked on your phone and is never stored on a server, shared or used for ads.\n\nOn the next screens, choose “Allow all the time”.</string>
-    <string name="mosque_disclosure_ok">Continue</string>
+    <string name="mosque_disclosure_title">Location access for auto-silence</string>
+    <string name="mosque_disclosure_text">DND Scheduler collects and uses your location data to:\n\n• turn on silent mode when you arrive at a mosque you’ve saved, and turn the sound back on when you leave, even when the app is closed or not in use\n• find mosques near you when you tap “Mosques near me” or “Search a wider area”\n\nFor the mosque search, your approximate location (rounded to about 1 km) is sent to Google Maps and OpenStreetMap. Everything else is checked on your phone. Your location is not stored by us, not sold and not used for ads.\n\nTo use auto-silence, choose “Allow all the time” on the next screen.</string>
+    <string name="mosque_disclosure_ok">Agree</string>
     <string name="mosque_osm_credit">Mosque locations © OpenStreetMap contributors (ODbL). Something missing? Anyone can add it at openstreetmap.org.</string>
     <!-- 5.0: Islamic calendar -->
     <string name="ev_new_year">Islamic New Year</string>
@@ -189,4 +189,12 @@ The mosque appears here, ready to add.</string>
     <string name="mosque_check_not_near">You’re not at a saved mosque right now. The phone will go quiet when you get there.</string>
     <string name="pp_full_online">Read the full privacy policy online</string>
     <string name="mosque_auto_one">1 mosque saved</string>
+    <string name="mosque_disclosure_no">No thanks</string>
+    <string name="mosque_online_consent_title">Search for mosques online?</string>
+    <string name="mosque_online_consent_text">To find mosques near you, DND Scheduler sends your approximate location (rounded to about 1 km) to Google Maps and OpenStreetMap. Nothing else about you is sent. Your location is not stored by us, not sold and not used for ads.\n\nIf you don’t agree, only the built-in list on your phone is searched.</string>
+    <string name="mosque_online_consent_no">Built-in list only</string>
+    <string name="mosque_none_builtin_only">No mosque in the built-in list within 3 km. Allow the online search to find more, share your mosque from Google Maps, or tap “I’m at the mosque now” when you’re there.</string>
+    <string name="privacy_policy_link">Privacy policy</string>
+    <string name="salah_location_disclosure_title">Use your location for prayer times?</string>
+    <string name="salah_location_disclosure_text">DND Scheduler uses your approximate location once, when you tap this, to find your city and work out prayer times. The place is kept only on your phone. Your location is not sent anywhere, not sold and not used for ads.</string>
 </resources>
